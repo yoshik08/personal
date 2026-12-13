@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Projects — yoshik</title>
+<meta name="description" content="Things yoshik has built and shipped.">
+<meta name="theme-color" content="#100f0f">
+<script>
+(function () {
+  var r = document.documentElement;
+  r.className += " js";
+  try {
+    var t = localStorage.getItem("yk-theme");
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    r.setAttribute("data-theme", t);
+  } catch (e) {}
+})();
+</script>
+<link rel="preload" href="/assets/fonts/hanken-grotesk-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/style.css?v=v11">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yoshik.xyz/projects">
+<meta property="og:title" content="Projects — yoshik">
+<meta property="og:description" content="Things yoshik has built and shipped.">
+<meta property="og:image" content="https://yoshik.xyz/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.2-.4-1.3.1-2.6 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.3.2 2.4.1 2.6.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path fill="currentColor" d="M17.7 3H21l-7.3 8.3L22.2 21h-6.7l-5.2-6.2L4.4 21H1l7.8-8.9L1.8 3h6.9l4.7 5.7L17.7 3zm-1.2 16h1.9L6.6 4.9H4.6L16.5 19z"/></symbol>
+  <symbol id="i-ig" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 8.8A3.2 3.2 0 1 0 12 15.2 3.2 3.2 0 0 0 12 8.8z"/><rect x="4" y="4" width="16" height="16" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24"><path fill="currentColor" d="M6.9 8.6H3.6V21h3.3V8.6zM5.2 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM21 13.4c0-3.2-1.7-4.7-4-4.7-1.8 0-2.7 1-3.1 1.7V8.6h-3.3V21h3.3v-6.6c0-1.6.8-2.5 2.1-2.5 1.2 0 1.9.8 1.9 2.5V21H21v-7.6z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-web" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></g></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="s-in" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></g></symbol>
+  <symbol id="s-gh" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></g></symbol>
+  <symbol id="s-ig" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></g></symbol>
+  <symbol id="s-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></g></symbol>
+  <symbol id="s-x" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l11.7 16H20L8.3 4H4zM4 20l6.8-6.8M20 4l-6.6 6.6"/></g></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></g></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-quote" viewBox="0 0 32 32"><path d="M4 22.5C4 16 7.2 10.6 13 8l1.3 2.4c-3.4 1.8-5.3 4.4-5.6 7.6H13V26H4v-3.5zm14 0C18 16 21.2 10.6 27 8l1.3 2.4c-3.4 1.8-5.3 4.4-5.6 7.6H27V26h-9v-3.5z" fill="currentColor"/></symbol>
+</svg>
+
+<header class="nav">
+  <div class="container nav-in">
+    <nav class="nav-links" aria-label="primary">
+      <a href="/">Home</a>
+      <a href="/projects" aria-current="page">Projects</a>
+      <a href="/#about">About</a>
+      <a href="/#live">Live</a>
+    </nav>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle theme" title="Toggle theme">
+      <svg class="sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="moon" aria-hidden="true"><use href="#i-moon"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="stack">
+  <div class="container">
+    <section class="plist">
+      <div class="reveal">
+        <h1 class="page-h1">Projects</h1>
+        <p class="page-sub">Things I have built and shipped.</p>
+      </div>
+      <div class="pgrid reveal">
+        <article class="pcard">
+          <div class="pcard-shot"><img src="/assets/projects/attenly.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+          <div class="pcard-body">
+            <div class="pcard-head">
+              <div class="pcard-title"><h3><a href="/projects/attenly">Attenly</a></h3><span class="badge live"><i></i>Live</span></div>
+              <span class="pcard-year">2026</span>
+            </div>
+            <p class="pcard-desc">Pulls your college attendance from the ERP by itself, solves the captcha for you and tells you how many classes you can still skip.</p>
+            <div class="pcard-foot">
+              <ul class="techs"><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#nextdotjs"/></svg><span>Next.js</span></li><li class="ti" style="--c:#3178C6" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#typescript"/></svg><span>TypeScript</span></li><li class="ti" style="--c:#47A248" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#mongodb"/></svg><span>MongoDB</span></li><li class="ti" style="--c:#06B6D4" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#tailwindcss"/></svg><span>Tailwind CSS</span></li><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#vercel"/></svg><span>Vercel</span></li></ul>
+              <div class="pcard-links"><a href="/attenly" aria-label="Website" title="Website"><svg aria-hidden="true"><use href="#i-web"/></svg></a><a href="https://github.com/yoshik08/attenly" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg aria-hidden="true"><use href="#i-gh"/></svg></a></div>
+            </div>
+          </div>
+        </article>
+        <article class="pcard">
+          <div class="pcard-shot"><img src="/assets/projects/sexyval.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+          <div class="pcard-body">
+            <div class="pcard-head">
+              <div class="pcard-title"><h3><a href="/projects/sexyval">SexyVal</a></h3><span class="badge ship"><i></i>Shipped</span></div>
+              <span class="pcard-year">2026</span>
+            </div>
+            <p class="pcard-desc">Your daily store with skin videos, collection and loadout, missions, ranks, match history and a live view of the match, without touching the game.</p>
+            <div class="pcard-foot">
+              <ul class="techs"><li class="ti" style="--c:#47848F" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#electron"/></svg><span>Electron</span></li><li class="ti" style="--c:#3178C6" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#typescript"/></svg><span>TypeScript</span></li><li class="ti" style="--c:#61DAFB" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#react"/></svg><span>React</span></li><li class="ti" style="--c:#06B6D4" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#tailwindcss"/></svg><span>Tailwind CSS</span></li></ul>
+              <div class="pcard-links"><a href="https://github.com/yoshik08/sexyval/releases/latest" target="_blank" rel="noopener" aria-label="Download" title="Download"><svg aria-hidden="true"><use href="#i-dl"/></svg></a><a href="https://github.com/yoshik08/sexyval" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg aria-hidden="true"><use href="#i-gh"/></svg></a></div>
+            </div>
+          </div>
+        </article>
+        <article class="pcard">
+          <div class="pcard-shot"><img src="/assets/projects/cadence.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+          <div class="pcard-body">
+            <div class="pcard-head">
+              <div class="pcard-title"><h3><a href="/projects/cadence">Cadence</a></h3><span class="badge ship"><i></i>Shipped</span></div>
+              <span class="pcard-year">2026</span>
+            </div>
+            <p class="pcard-desc">No Electron, no Chromium, no webview. 320 kbps gapless playback, Spotify Connect and word-synced lyrics at a fraction of the official app's RAM.</p>
+            <div class="pcard-foot">
+              <ul class="techs"><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#rust"/></svg><span>Rust</span></li><li class="ti" style="--c:#5586A4" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#opengl"/></svg><span>OpenGL</span></li><li class="ti" style="--c:#1ED760" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#spotify"/></svg><span>Spotify API</span></li></ul>
+              <div class="pcard-links"><a href="https://github.com/yoshik08/cadence/releases/latest/download/cadence.exe" target="_blank" rel="noopener" aria-label="Download" title="Download"><svg aria-hidden="true"><use href="#i-dl"/></svg></a><a href="https://github.com/yoshik08/cadence" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg aria-hidden="true"><use href="#i-gh"/></svg></a></div>
+            </div>
+          </div>
+        </article>
+        <article class="pcard">
+          <div class="pcard-shot"><img src="/assets/projects/rosint.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+          <div class="pcard-body">
+            <div class="pcard-head">
+              <div class="pcard-title"><h3><a href="/projects/rosint">Rosint</a></h3><span class="badge ship"><i></i>Shipped</span></div>
+              <span class="pcard-year">2026</span>
+            </div>
+            <p class="pcard-desc">A Chrome and Firefox extension that fills a hidden Reddit profile back in with what public archives saved, styled like Reddit's own feed.</p>
+            <div class="pcard-foot">
+              <ul class="techs"><li class="ti" style="--c:#F7DF1E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#javascript"/></svg><span>JavaScript</span></li><li class="ti" style="--c:#4285F4" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#googlechrome"/></svg><span>Chrome</span></li><li class="ti" style="--c:#FF7139" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#firefoxbrowser"/></svg><span>Firefox</span></li></ul>
+              <div class="pcard-links"><a href="https://github.com/yoshik08/ROSINT-Extension/releases/latest" target="_blank" rel="noopener" aria-label="Download" title="Download"><svg aria-hidden="true"><use href="#i-dl"/></svg></a><a href="https://github.com/yoshik08/ROSINT-Extension" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg aria-hidden="true"><use href="#i-gh"/></svg></a></div>
+            </div>
+          </div>
+        </article>
+        <article class="pcard">
+          <div class="pcard-shot"><img src="/assets/projects/flick.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+          <div class="pcard-body">
+            <div class="pcard-head">
+              <div class="pcard-title"><h3><a href="/projects/flick">Flick</a></h3><span class="badge ship"><i></i>Shipped</span></div>
+              <span class="pcard-year">2026</span>
+            </div>
+            <p class="pcard-desc">Swipe in from a bottom corner and the search panel is on screen in about 20 ms, already showing your most-used apps.</p>
+            <div class="pcard-foot">
+              <ul class="techs"><li class="ti" style="--c:#7F52FF" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#kotlin"/></svg><span>Kotlin</span></li><li class="ti" style="--c:#3DDC84" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#android"/></svg><span>Android</span></li></ul>
+              <div class="pcard-links"><a href="https://github.com/yoshik08/flick/releases/latest" target="_blank" rel="noopener" aria-label="Download" title="Download"><svg aria-hidden="true"><use href="#i-dl"/></svg></a><a href="https://github.com/yoshik08/flick" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg aria-hidden="true"><use href="#i-gh"/></svg></a></div>
+            </div>
+          </div>
+        </article>
+        <article class="pcard">
+          <div class="pcard-shot"><img src="/assets/projects/gba.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+          <div class="pcard-body">
+            <div class="pcard-head">
+              <div class="pcard-title"><h3><a href="/projects/gba">GBA</a></h3><span class="badge live"><i></i>Live</span></div>
+              <span class="pcard-year">2026</span>
+            </div>
+            <p class="pcard-desc">A GBA emulator in the browser. Your ROMs live privately in Google Drive and your saves follow you to every device.</p>
+            <div class="pcard-foot">
+              <ul class="techs"><li class="ti" style="--c:#9135FF" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#vite"/></svg><span>Vite</span></li><li class="ti" style="--c:#F7DF1E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#javascript"/></svg><span>JavaScript</span></li><li class="ti" style="--c:#4285F4" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#googledrive"/></svg><span>Google Drive</span></li></ul>
+              <div class="pcard-links"><a href="/gba" aria-label="Website" title="Website"><svg aria-hidden="true"><use href="#i-web"/></svg></a><a href="https://github.com/yoshik08/gba" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg aria-hidden="true"><use href="#i-gh"/></svg></a></div>
+            </div>
+          </div>
+        </article>
+        <article class="pcard">
+          <div class="pcard-shot"><img src="/assets/projects/play.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+          <div class="pcard-body">
+            <div class="pcard-head">
+              <div class="pcard-title"><h3><a href="/projects/play">Play</a></h3><span class="badge live"><i></i>Live</span></div>
+              <span class="pcard-year">2026</span>
+            </div>
+            <p class="pcard-desc">Upload once, play anywhere: real search, word-level synced lyrics, liked songs and playlists per Google account.</p>
+            <div class="pcard-foot">
+              <ul class="techs"><li class="ti" style="--c:#5FA04E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#nodedotjs"/></svg><span>Node.js</span></li><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#express"/></svg><span>Express</span></li><li class="ti" style="--c:#47A248" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#mongodb"/></svg><span>MongoDB</span></li><li class="ti" style="--c:#F7DF1E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#javascript"/></svg><span>JavaScript</span></li></ul>
+              <div class="pcard-links"><a href="/play" aria-label="Website" title="Website"><svg aria-hidden="true"><use href="#i-web"/></svg></a><a href="https://github.com/yoshik08/play-backend" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg aria-hidden="true"><use href="#i-gh"/></svg></a></div>
+            </div>
+          </div>
+        </article>
+        <article class="pcard">
+          <div class="pcard-shot"><img src="/assets/projects/sportsphere.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+          <div class="pcard-body">
+            <div class="pcard-head">
+              <div class="pcard-title"><h3><a href="/projects/sportsphere">SportSphere</a></h3><span class="badge live"><i></i>Live</span></div>
+              <span class="pcard-year">2026</span>
+            </div>
+            <p class="pcard-desc">A booking platform for sports venues, programs and coaches, with Google login, Razorpay payments and an admin panel.</p>
+            <div class="pcard-foot">
+              <ul class="techs"><li class="ti" style="--c:#5FA04E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#nodedotjs"/></svg><span>Node.js</span></li><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#express"/></svg><span>Express</span></li><li class="ti" style="--c:#47A248" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#mongodb"/></svg><span>MongoDB</span></li><li class="ti" style="--c:#3395FF" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#razorpay"/></svg><span>Razorpay</span></li></ul>
+              <div class="pcard-links"><a href="/sportsphere" aria-label="Website" title="Website"><svg aria-hidden="true"><use href="#i-web"/></svg></a><a href="https://github.com/yoshik08/DBSE-PROJECT" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg aria-hidden="true"><use href="#i-gh"/></svg></a></div>
+            </div>
+          </div>
+        </article>
+      </div>
+      <section class="minis reveal">
+        <h2>Mini / Side projects</h2>
+        <ul class="mini-list">
+        <li class="mini">
+          <button class="mini-btn" type="button" aria-expanded="false" aria-controls="mini-0">
+            <span class="mini-title">Lyrics</span><span class="mini-year">2026</span><svg class="mini-chev" aria-hidden="true"><use href="#i-chev"/></svg>
+          </button>
+          <div class="mini-panel" id="mini-0" hidden>
+            <div class="mini-in">
+              <p>Connect your Spotify and get synced lyrics for whatever is playing, line by line or word by word, with playback controls.</p>
+              <div class="mini-foot"><ul class="techs"><li class="ti" style="--c:#1ED760" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#spotify"/></svg><span>Spotify API</span></li><li class="ti" style="--c:#FA243C" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#applemusic"/></svg><span>Apple Music</span></li><li class="ti" style="--c:#F7DF1E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#javascript"/></svg><span>JavaScript</span></li><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#vercel"/></svg><span>Vercel</span></li></ul><a class="mini-more" href="/projects/lyrics">Details <svg aria-hidden="true"><use href="#i-right"/></svg></a></div>
+            </div>
+          </div>
+        </li>
+        <li class="mini">
+          <button class="mini-btn" type="button" aria-expanded="false" aria-controls="mini-1">
+            <span class="mini-title">Engagement Predictor</span><span class="mini-year">2026</span><svg class="mini-chev" aria-hidden="true"><use href="#i-chev"/></svg>
+          </button>
+          <div class="mini-panel" id="mini-1" hidden>
+            <div class="mini-in">
+              <p>Drop in a CSV of post data and it trains a random forest in your browser. Charts, batch predictions and a playground, with no server and no upload.</p>
+              <div class="mini-foot"><ul class="techs"><li class="ti" style="--c:#F7DF1E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#javascript"/></svg><span>JavaScript</span></li><li class="ti" style="--c:#FF6384" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#chartdotjs"/></svg><span>Chart.js</span></li></ul><a class="mini-more" href="/projects/engagement">Details <svg aria-hidden="true"><use href="#i-right"/></svg></a></div>
+            </div>
+          </div>
+        </li>
+        <li class="mini">
+          <button class="mini-btn" type="button" aria-expanded="false" aria-controls="mini-2">
+            <span class="mini-title">GeminiSwitcher</span><span class="mini-year">2026</span><svg class="mini-chev" aria-hidden="true"><use href="#i-chev"/></svg>
+          </button>
+          <div class="mini-panel" id="mini-2" hidden>
+            <div class="mini-in">
+              <p>A terminal wrapper for Google's Antigravity CLI that juggles several Google AI Pro/Plus accounts and switches when one hits its limit.</p>
+              <div class="mini-foot"><ul class="techs"><li class="ti" style="--c:#5FA04E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#nodedotjs"/></svg><span>Node.js</span></li><li class="ti" style="--c:#3178C6" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#typescript"/></svg><span>TypeScript</span></li><li class="ti" style="--c:#CB3837" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#npm"/></svg><span>npm</span></li></ul><a class="mini-more" href="/projects/geminiswitcher">Details <svg aria-hidden="true"><use href="#i-right"/></svg></a></div>
+            </div>
+          </div>
+        </li>
+        </ul>
+      </section>
+    </section>
+  </div>
+</main>
+
+<div class="bottom-fade" aria-hidden="true"></div>
+
+<div class="container quote-wrap">
+  <figure class="quote reveal">
+    <svg class="quote-mark" aria-hidden="true"><use href="#i-quote"/></svg>
+    <blockquote>"you met me at a very claude time in my life"</blockquote>
+    <figcaption>— yoshik</figcaption>
+  </figure>
+</div>
+
+<footer class="foot">
+  <div class="container foot-in">
+    <div class="foot-cols">
+      <div class="foot-col">
+        <p class="label">Navigate</p>
+        <nav class="foot-nav" aria-label="footer">
+          <a href="/">Home</a>
+          <a href="/projects">Projects</a>
+          <a href="/#about">About</a>
+          <a href="/#live">Live</a>
+          <a href="/play">Play</a>
+          <a href="/type">Type</a>
+          <a href="/lyrics">Lyrics</a>
+          <a href="/attenly">Attenly</a>
+          <a href="/gba">GBA</a>
+          <a href="/engagement">Engagement</a>
+        </nav>
+      </div>
+      <div class="foot-col">
+        <p class="label">Connect</p>
+        <div class="foot-icons">
+          <a class="foot-icon" href="https://x.com/yoshik767" target="_blank" rel="noopener" title="X" aria-label="X"><svg aria-hidden="true"><use href="#s-x"/></svg></a>
+          <a class="foot-icon" href="https://www.linkedin.com/in/a-yoshik-212a75362/" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn"><svg aria-hidden="true"><use href="#s-in"/></svg></a>
+          <a class="foot-icon" href="https://github.com/yoshik08" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg aria-hidden="true"><use href="#s-gh"/></svg></a>
+          <a class="foot-icon" href="https://www.instagram.com/yoshik767/" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram"><svg aria-hidden="true"><use href="#s-ig"/></svg></a>
+          <a class="foot-icon" href="mailto:me@yoshik.xyz" title="Email" aria-label="Email"><svg aria-hidden="true"><use href="#s-mail"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <p>© 2026 yoshik. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+<script src="/site.js?v=v11" defer></script>
+</body>
+</html>
