@@ -600,9 +600,9 @@ export const projects = [
     kind: 'mini',
     page: false,
     status: 'ship',
-    desc: "A Chrome extension for practice quizzes: it finds the multiple-choice questions on the page, asks Google AI Mode in your own browser, and highlights the suggested option. It never ticks or submits anything, and handles Moodle, Canvas and Google Forms style pages.",
-    techs: [T.ts, T.chrome],
-    links: {},
+    desc: "A Chrome and Firefox extension for practice quizzes: it finds the multiple-choice questions on the page, asks Google AI Mode in your own browser, and highlights the suggested option. It never ticks or submits anything, and handles Moodle, Canvas and Google Forms style pages.",
+    techs: [T.ts, T.chrome, T.firefox],
+    links: { download: 'https://github.com/yoshik08/mcq-lens/releases/latest', github: 'https://github.com/yoshik08/mcq-lens' },
   },
   {
     slug: 'type',
