@@ -161,6 +161,9 @@ function envelopeTarget(win, now) {
       });
   }
 
+  /* quoted so a url with spaces, quotes or parentheses can't break (or inject into) the declaration */
+  function cssUrl(u) { return 'url("' + String(u).replace(/["\\\n]/g, encodeURIComponent) + '")'; }
+
   function renderSpotify(d) {
     var title = d && d.title ? d.title : null;
     var artist = d && d.artist ? d.artist : "";
@@ -173,6 +176,7 @@ function envelopeTarget(win, now) {
       spHeroArtists.textContent = "";
       spLabel.textContent = "last played —";
       spDot.classList.remove("on");
+      spArt.style.backgroundImage = ""; spArt.textContent = "♪"; /* don't leave the last cover up */
       var ab = document.getElementById("audioBars");
       if (ab) ab.classList.add("paused");
       lyricsBtn.style.display = "none";
@@ -189,7 +193,7 @@ function envelopeTarget(win, now) {
     spDot.classList.toggle("on", live);
     var audioBars = document.getElementById("audioBars");
     if (audioBars) audioBars.classList.toggle("paused", !live);
-    if (d.image) { spArt.style.backgroundImage = "url(" + d.image + ")"; spArt.textContent = ""; }
+    if (d.image) { spArt.style.backgroundImage = cssUrl(d.image); spArt.textContent = ""; }
     lyricsBtn.style.display = "";
     
     var key = d.trackId || (title + " :: " + artist);
@@ -205,7 +209,9 @@ function envelopeTarget(win, now) {
     spState.durationMs = d.durationMs;
     spState.isrc = d.isrc || null;
 
-    if (d && d.deviceId && d.deviceId !== spState.deviceId) {
+    /* decide this before deviceId is overwritten below (it was compared after, so it never fired) */
+    var deviceChanged = !!(d && d.deviceId && d.deviceId !== spState.deviceId);
+    if (deviceChanged) {
       spState.deviceId = d.deviceId;
       spState.deviceType = d.deviceType || "Device";
     } else if (d && !d.deviceId) {
@@ -213,7 +219,7 @@ function envelopeTarget(win, now) {
       spState.deviceType = null;
     }
 
-    if (isNewTrack || (d && d.deviceId && d.deviceId !== spState.deviceId)) {
+    if (isNewTrack || deviceChanged) {
       try {
         var savedLyr = lsInt("lLead:" + key, null);
         lTrackHasCustomLead = savedLyr !== null;
@@ -245,7 +251,7 @@ function envelopeTarget(win, now) {
       upgradeArtwork(title, artist, key, d.image, function(bestImg) {
         if (spState.key === key) {
           spState.image = bestImg;
-          spArt.style.backgroundImage = "url(" + bestImg + ")";
+          spArt.style.backgroundImage = cssUrl(bestImg);
           if (document.getElementById("lyricsOverlay").classList.contains("open")) {
             setLyricsHeader();
           }
@@ -502,7 +508,7 @@ function envelopeTarget(win, now) {
   // guns / street
   pistol:"🔫",strapped:"🔫",uzi:"🔫",chopper:"🚁",choppa:"🚁",draco:"🐉",knife:"🔪",kill:"🔪",block:"🧱",stop:"🛑",
   // body / flirt
-  ass:"🍑",dick:"🍆",sex:"🔞",naked:"🫣",bite:"🫦",lick:"👅",taste:"👅",nose:"👃",knees:"🧎",arms:"💪",breath:"😮💨",
+  ass:"🍑",dick:"🍆",sex:"🔞",naked:"🫣",bite:"🫦",lick:"👅",taste:"👅",nose:"👃",knees:"🧎",arms:"💪",breath:"😮‍💨",
   sweat:"💦",freak:"😜",freaky:"😜",
   // love / feels
   ring:"💍",ringing:"📞",girlfriend:"💞",boyfriend:"💞",true:"💯",mind:"🧠",lost:"🧭",hide:"🙈",scream:"😱",lame:"🥱",
@@ -1256,8 +1262,10 @@ function envelopeTarget(win, now) {
 
   var lastHeaderKey = null;
   function setLyricsHeader() {
-    if (lastHeaderKey === spState.key) return;
-    lastHeaderKey = spState.key;
+    /* key on the image too, so the hi-res artwork that arrives later actually replaces the thumbnail */
+    var headerKey = spState.key + "|" + (spState.image || "");
+    if (lastHeaderKey === headerKey) return;
+    lastHeaderKey = headerKey;
     lyricsTitle.textContent = spState.title || "";
     if (spState.trackUrl) {
       lyricsTitle.setAttribute("href", spState.trackUrl);
@@ -1276,7 +1284,7 @@ function envelopeTarget(win, now) {
     });
     if (spState.image) {
       lyricsArt.src = spState.image;
-      lyricsBg.style.backgroundImage = "url(" + spState.image + ")";
+      lyricsBg.style.backgroundImage = cssUrl(spState.image);
       if (kTopCover) kTopCover.src = spState.image;
       if (kTopTitle) kTopTitle.textContent = spState.title || "";
       if (kTopArtist) kTopArtist.textContent = spState.artist || "";
@@ -1372,7 +1380,13 @@ function envelopeTarget(win, now) {
       var idx = findLyricIndex(lines, pos, lyrActiveIdx);
       if (idx !== lyrActiveIdx) {
         var kids = lyricsLines.children;
-        if (lyrActiveIdx >= 0 && kids[lyrActiveIdx]) kids[lyrActiveIdx].className = "lyr-line past";
+        if (idx === lyrActiveIdx + 1) {
+          if (lyrActiveIdx >= 0 && kids[lyrActiveIdx]) kids[lyrActiveIdx].className = "lyr-line past";
+        } else {
+          /* a seek or skipped lines: restyle every line, otherwise seeking back left the lines
+             in between marked past and seeking forward left skipped lines unmarked */
+          for (var li = 0; li < kids.length; li++) kids[li].className = li < idx ? "lyr-line past" : "lyr-line";
+        }
         if (idx >= 0 && kids[idx]) {
           kids[idx].className = "lyr-line active";
           if (Date.now() - lyrUserScrollAt > 3000) {
@@ -1408,6 +1422,7 @@ function envelopeTarget(win, now) {
   }
 
   /* ---------- 11c. continuous sync loop ---------- */
+  var spEndPollAt = 0;
   function startSyncLoop() {
     bumpLoop("sync");
     var gen = loopGen("sync");
@@ -1420,8 +1435,11 @@ function envelopeTarget(win, now) {
         var progPct = Math.min(100, (p / spState.durationMs) * 100);
         spProg.style.width = progPct + "%";
         
-        if (p >= spState.durationMs && !spInflight) {
-          pollSpotify(true); /* track ended */
+        /* track ended: poll, but at most every 1.5s. the clock keeps running past the end, so
+           while Spotify still reports the old track this fired again on the very next frame */
+        if (p >= spState.durationMs && !spInflight && performance.now() - spEndPollAt > 1500) {
+          spEndPollAt = performance.now();
+          pollSpotify(true);
         }
       }
 
@@ -1500,14 +1518,15 @@ function envelopeTarget(win, now) {
         dcStatus.textContent = statusWord[d.status] || d.status || "offline";
         dcDot.classList.toggle("on", d.status === "online" || d.status === "idle" || d.status === "dnd");
         if (d.avatar) {
-          dcAva.style.backgroundImage = "url(" + d.avatar + ")";
+          dcAva.style.backgroundImage = cssUrl(d.avatar);
           dcAva.textContent = "";
         }
       })
       .catch(function () {});
   }
   pollDiscord();
-  setInterval(pollDiscord, 30000);
+  setInterval(function () { if (!document.hidden) pollDiscord(); }, 30000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) pollDiscord(); });
   /* copy the hardcoded 4L username */
   document.getElementById("dcCopyName").addEventListener("click", function () {
     var b = this;
