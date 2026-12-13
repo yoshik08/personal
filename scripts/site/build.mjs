@@ -9,7 +9,7 @@ import { projects } from './projects.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
 const read = (p) => readFileSync(join(HERE, p), 'utf8');
-const V = 'v12'; // bump to bust caches for style.css / site.js
+const V = 'v13'; // bump to bust caches for style.css / site.js
 
 const QUOTE = 'you met me at a very claude time in my life';
 const NAV = [['Home', '/'], ['Projects', '/projects'], ['About', '/#about'], ['Live', '/#live']];
@@ -96,6 +96,7 @@ function head({ title, desc, path, extraCss = '' }) {
     var t = localStorage.getItem("yk-theme");
     if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
     r.setAttribute("data-theme", t);
+    if (t === "light") document.querySelector('meta[name="theme-color"]').content = "#f9f9f9";
   } catch (e) {}
 })();
 </script>
@@ -276,7 +277,7 @@ ${featured.map(card).join('\n')}
     </section>
   </div>
 </main>
-` + foot({ quote: true, scripts: `\n${overlay}\n<script src="/karaoke.js?v=v7" defer></script>\n<script src="/live.js?v=v9" defer></script>\n` });
+` + foot({ quote: true, scripts: `\n${overlay}\n<script src="/karaoke.js?v=v7" defer></script>\n<script src="/live.js?v=v10" defer></script>\n` });
 
 // ---------- /projects ----------
 const grid = projects.filter((p) => p.kind === 'grid');

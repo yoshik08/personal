@@ -191,11 +191,15 @@ function syncVolume() {
 
 /* ---------- now playing ---------- */
 let npTab = store.get("play_nptab", "lyrics");
+let npClosing = 0; // token of a close animation still running (0 = none)
 function openNP(tab) {
   if (!player.current) return;
   const np = $("#np");
   if (tab) npTab = tab;
-  if (np.hidden) {
+  // reopening mid-close: drop the close (its onComplete used to hide the sheet) and play the open
+  const reopening = !!npClosing;
+  npClosing = 0;
+  if (np.hidden || reopening) {
     np.hidden = false;
     root.classList.add("np-open");
     const a = A();
@@ -213,11 +217,16 @@ function openNP(tab) {
 }
 function closeNP() {
   const np = $("#np");
-  if (np.hidden) return;
+  if (np.hidden || npClosing) return;
   lyricsView && lyricsView.setVisible(false);
   root.classList.remove("np-open");
   const a = A();
-  const done = () => { np.hidden = true; np.style.transform = ""; np.style.opacity = ""; };
+  const token = npClosing = Date.now();
+  const done = () => {
+    if (npClosing !== token) return; // reopened while closing
+    npClosing = 0;
+    np.hidden = true; np.style.transform = ""; np.style.opacity = "";
+  };
   if (!a) return done();
   if (phone()) a.animate(np, { translateY: "100%", duration: 320, ease: "inQuad", onComplete: done });
   else a.animate(np, { opacity: 0, duration: 200, ease: "inQuad", onComplete: done });

@@ -55,3 +55,13 @@ test("LRCLIB: a live version is still allowed when the listener is playing the l
   assert.strictEqual(out.source, "lrclib");
   assert.strictEqual(out.lines[0].text, "hello there");
 });
+
+test("word mode with fallback=0 skips the line fallback (the page already asked for line lyrics)", async () => {
+  const synced = [{ trackName: "Song", duration: 200, syncedLyrics: "[00:01.00]hello there" }];
+  const withFallback = await run({ artist: "Band", title: "Song", mode: "word" }, [["lrclib.net/api/search", synced]]);
+  assert.strictEqual(withFallback.out.wordSync, false);
+  assert.ok(withFallback.out.lines.length > 0);
+  const noFallback = await run({ artist: "Band", title: "Song", mode: "word", fallback: "0" }, [["lrclib.net/api/search", synced]]);
+  assert.strictEqual(noFallback.out.source, "none");
+  assert.match(noFallback.headers["Cache-Control"], /s-maxage=30\b/);
+});

@@ -15,6 +15,9 @@
     }
     var apply = function () {
       root.setAttribute("data-theme", next);
+      /* keep the browser chrome (mobile address bar) in step with the page */
+      var tc = document.querySelector('meta[name="theme-color"]');
+      if (tc) tc.content = next === "light" ? "#f9f9f9" : "#100f0f";
       try { localStorage.setItem("yk-theme", next); } catch (e) {}
     };
     if (!document.startViewTransition || reduce) { apply(); return; }
@@ -28,8 +31,10 @@
 
   /* copy email (homepage) */
   var mc = document.getElementById("mailCopy");
+  var mcTimer = 0;
   if (mc) mc.addEventListener("click", function () {
-    var done = function () { mc.classList.add("ok"); setTimeout(function () { mc.classList.remove("ok"); }, 1200); };
+    /* clear the previous timer, or a quick second click had its tick removed early by the first */
+    var done = function () { mc.classList.add("ok"); clearTimeout(mcTimer); mcTimer = setTimeout(function () { mc.classList.remove("ok"); }, 1200); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText("me@yoshik.xyz").then(done, function () { location.href = "mailto:me@yoshik.xyz"; });
     else location.href = "mailto:me@yoshik.xyz";
   });
@@ -48,18 +53,24 @@
   /* mini / side projects accordion (height animates like a collapsible) */
   document.querySelectorAll(".mini-btn").forEach(function (btn) {
     var panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel) return;
+    var anim = null;
     btn.addEventListener("click", function () {
       var open = btn.getAttribute("aria-expanded") === "true";
       btn.setAttribute("aria-expanded", String(!open));
+      /* start from wherever a running animation is, and drop it: its finish handler used to hide
+         a panel that had been reopened mid-close */
+      var from = panel.hidden ? 0 : panel.getBoundingClientRect().height;
+      if (anim) { anim.onfinish = null; anim.cancel(); anim = null; }
       if (!open) {
         panel.hidden = false;
         if (reduce) return;
-        var h = panel.scrollHeight;
-        panel.animate([{ height: "0px" }, { height: h + "px" }], { duration: 200, easing: "ease-out" });
+        anim = panel.animate([{ height: from + "px" }, { height: panel.scrollHeight + "px" }], { duration: 200, easing: "ease-out" });
+        anim.onfinish = function () { anim = null; };
       } else {
         if (reduce) { panel.hidden = true; return; }
-        var a = panel.animate([{ height: panel.scrollHeight + "px" }, { height: "0px" }], { duration: 200, easing: "ease-out" });
-        a.onfinish = function () { panel.hidden = true; };
+        anim = panel.animate([{ height: from + "px" }, { height: "0px" }], { duration: 200, easing: "ease-out" });
+        anim.onfinish = function () { anim = null; panel.hidden = true; };
       }
     });
   });
@@ -67,10 +78,20 @@
   /* case-study gallery tabs */
   document.querySelectorAll(".gallery").forEach(function (g) {
     var tabs = g.querySelectorAll("[role=tab]"), panes = g.querySelectorAll(".g-pane");
-    tabs.forEach(function (t) {
-      t.addEventListener("click", function () {
-        tabs.forEach(function (x) { x.setAttribute("aria-selected", String(x === t)); });
-        panes.forEach(function (p) { p.hidden = p.getAttribute("data-k") !== t.getAttribute("data-k"); });
+    var select = function (t) {
+      tabs.forEach(function (x) { x.setAttribute("aria-selected", String(x === t)); x.tabIndex = x === t ? 0 : -1; });
+      panes.forEach(function (p) { p.hidden = p.getAttribute("data-k") !== t.getAttribute("data-k"); });
+    };
+    tabs.forEach(function (t, i) {
+      t.tabIndex = t.getAttribute("aria-selected") === "true" ? 0 : -1;
+      t.addEventListener("click", function () { select(t); });
+      /* arrow keys move between tabs, as the tab pattern expects */
+      t.addEventListener("keydown", function (e) {
+        var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        var n = tabs[(i + d + tabs.length) % tabs.length];
+        select(n); n.focus();
       });
     });
   });
@@ -96,7 +117,7 @@
       ring.style.strokeDashoffset = String(100 - pct * 100);
     };
     addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-    addEventListener("resize", update);
+    addEventListener("resize", function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
     update();
   }
 })();

@@ -2,6 +2,12 @@
 (function () {
   "use strict";
   var MODEL = null, METRICS = null, DATA = null, CLEAN = null;
+  /* every header, cell and class label can come from the visitor's csv: escape before innerHTML */
+  function esc(v) {
+    return String(v === null || v === undefined ? "" : v).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
 
   /* ---------- model loading + inference ---------- */
   var nameToIdx = {};
@@ -311,12 +317,12 @@
   function renderPreview(rows, header) {
     var el = document.getElementById("preview");
     document.getElementById("previewwrap").hidden = false;
-    var h = "<tr>" + header.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "</tr>";
+    var h = "<tr>" + header.map(function (x) { return "<th>" + esc(x) + "</th>"; }).join("") + "</tr>";
     h += rows.map(function (r) {
       return "<tr>" + header.map(function (x) {
         var v = r[x];
-        if (x === "engagement_level") return '<td><span class="pill ' + v + '">' + v + "</span></td>";
-        return "<td>" + (v === null || v === undefined ? "" : v) + "</td>";
+        if (x === "engagement_level") return '<td><span class="pill ' + esc(v) + '">' + esc(v) + "</span></td>";
+        return "<td>" + esc(v) + "</td>";
       }).join("") + "</tr>";
     }).join("");
     el.innerHTML = h;
@@ -333,9 +339,16 @@
   }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
+  /* the pipeline awaits between steps: a second click mid-run used to start a second run whose
+     log lines and charts interleaved with the first */
+  var pipelineRunning = false;
   document.getElementById("runpipe").addEventListener("click", function () {
-    if (!CLEAN) return;
-    runPipeline();
+    if (!CLEAN || pipelineRunning) return;
+    pipelineRunning = true;
+    var btn = this;
+    btn.disabled = true;
+    Promise.resolve(runPipeline()).catch(function (e) { say("pipeline failed: " + esc(e && e.message), "wrk"); })
+      .then(function () { pipelineRunning = false; btn.disabled = !CLEAN; });
   });
 
   var activeModelLabel = "pre-trained";
@@ -396,7 +409,7 @@
       X.push(encoder.encode(r));
       y.push(classes.indexOf(String(r[target]).trim()));
     });
-    say("✓ " + X.length + " rows × " + encoder.features.length + " features · " + classes.join(" / "), "ok");
+    say("✓ " + X.length + " rows × " + encoder.features.length + " features · " + esc(classes.join(" / ")), "ok");
 
     /* stratified 80/20 split */
     var byClass = [], i, j;
@@ -529,9 +542,9 @@
     var flat = [];
     cm.forEach(function (row) { row.forEach(function (v) { flat.push(v); }); });
     var max = Math.max.apply(null, flat.concat([1]));
-    var h = '<table><tr><th></th>' + classes.map(function (k) { return "<th>pred " + k + "</th>"; }).join("") + "</tr>";
+    var h = '<table><tr><th></th>' + classes.map(function (k) { return "<th>pred " + esc(k) + "</th>"; }).join("") + "</tr>";
     classes.forEach(function (rk, i) {
-      h += "<tr><th>actual " + rk + "</th>" + classes.map(function (ck, j) {
+      h += "<tr><th>actual " + esc(rk) + "</th>" + classes.map(function (ck, j) {
         var v = cm[i][j], a = (.12 + .88 * v / max).toFixed(2);
         var col = i === j ? "61,220,132" : "255,107,107";
         return '<td style="background:rgba(' + col + "," + a + ');color:#0b0b0e">' + v + "</td>";
@@ -558,7 +571,7 @@
     var el = document.getElementById("predsummary");
     el.hidden = false;
     el.innerHTML = classes.map(function (c) {
-      return stat(counts[c] || 0, "predicted " + c.toLowerCase());
+      return stat(counts[c] || 0, "predicted " + esc(c.toLowerCase()));
     }).join("") +
       (hasActual ? stat(Math.round(100 * agree / hasActual) + "%", "match actual (" + hasActual + " rows)") : "");
     function stat(b, l) { return '<div class="stat"><b>' + b + '</b><span>' + l + '</span></div>'; }
@@ -571,14 +584,20 @@
             "<th>prediction</th><th>confidence</th></tr>";
     h += out.slice(0, 60).map(function (o) {
       var conf = Math.round(Math.max.apply(null, o.p.proba) * 100);
-      return "<tr>" + cols.map(function (x) { return "<td>" + o.r[x] + "</td>"; }).join("") +
-        '<td><span class="pill ' + o.p.cls + '">' + o.p.cls + "</span></td><td>" + conf + "%</td></tr>";
+      return "<tr>" + cols.map(function (x) { return "<td>" + esc(o.r[x]) + "</td>"; }).join("") +
+        '<td><span class="pill ' + esc(o.p.cls) + '">' + esc(o.p.cls) + "</span></td><td>" + conf + "%</td></tr>";
     }).join("");
-    t.innerHTML = h + (out.length > 60 ? "" : "");
-    if (out.length > 60) say2("showing first 60 of " + out.length + " rows");
-    function say2(x) {
-      t.insertAdjacentHTML("afterend", '<p class="dim" style="margin-top:8px">' + x + "</p>");
-    }
+    t.innerHTML = h;
+    /* one note, replaced on every run (it used to stack up a new line per click) */
+    var note = document.getElementById("predmore");
+    if (out.length > 60) {
+      if (!note) {
+        note = document.createElement("p");
+        note.id = "predmore"; note.className = "dim"; note.style.marginTop = "8px";
+        t.insertAdjacentElement("afterend", note);
+      }
+      note.textContent = "showing first 60 of " + out.length + " rows";
+    } else if (note) note.remove();
   });
 
   /* ---------- tabs ---------- */
@@ -624,7 +643,7 @@
       if (!cats.length) return;
       state[col] = cats[0];
       h += '<div class="ctl"><label>' + col.replace(/_/g, " ") + '</label><select id="d-' + col + '">' +
-        cats.map(function (x) { return '<option value="' + x + '">' + x + "</option>"; }).join("") +
+        cats.map(function (x) { return '<option value="' + esc(x) + '">' + esc(x) + "</option>"; }).join("") +
         "</select></div>";
     });
     c.innerHTML = h;
@@ -664,7 +683,7 @@
     var ci = MODEL.classes.indexOf(p.cls);
     var v = document.getElementById("verdict");
     v.className = "verdict";
-    v.innerHTML = '<span class="vlabel" style="color:' + clsColor(ci) + '">' + p.cls + "</span>";
+    v.innerHTML = '<span class="vlabel" style="color:' + clsColor(ci) + '">' + esc(p.cls) + "</span>";
     document.getElementById("verdictsub").textContent = "predicted " + String(p.cls).toLowerCase();
     var trees = MODEL.trees.length;
     document.getElementById("treenote").textContent =
@@ -672,7 +691,7 @@
     var bars = document.getElementById("probars");
     bars.innerHTML = MODEL.classes.map(function (k, i) {
       var pct = Math.round(p.proba[i] * 100);
-      return '<div class="prow"><span>' + k + '</span><div class="pbar"><i style="width:' + pct +
+      return '<div class="prow"><span>' + esc(k) + '</span><div class="pbar"><i style="width:' + pct +
         '%;background:' + clsColor(i) + '"></i></div><span>' + pct + "%</span></div>";
     }).join("");
   }

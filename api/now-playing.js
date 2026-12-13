@@ -2,14 +2,14 @@
 // env needed: SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REFRESH_TOKEN
 let cachedToken = null;
 let tokenExpiresAt = 0;
-let isrcCache = new Map();
+const isrcCache = new Map();
 
 export default async function handler(req, res) {
   const tStart = performance.now();
   res.setHeader("Cache-Control", "no-store");
   const { SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REFRESH_TOKEN } =
     process.env;
-  if (!SPOTIFY_CLIENT_ID || !SPOTIFY_REFRESH_TOKEN) {
+  if (!SPOTIFY_CLIENT_ID || !SPOTIFY_CLIENT_SECRET || !SPOTIFY_REFRESH_TOKEN) {
     return res.status(200).json({});
   }
   try {
@@ -99,13 +99,17 @@ export default async function handler(req, res) {
     if (now.status === 200) {
       const d = await now.json();
       if (d && d.item) {
+        /* resolve the track (may cost an extra isrc lookup) BEFORE stamping the timings:
+           measuring first under-reported how long the response was held, which made the
+           client place the first sample of a new track late by half that lookup */
+        const track = await pick(d.item, d);
         const tOut = performance.now();
         return res.status(200).json({
           playing: d.is_playing,
           timestamp: Date.now(),
           deviceId: d.device ? d.device.id : null,
           deviceType: d.device ? d.device.type : null,
-          ...(await pick(d.item, d)),
+          ...track,
           spotifyTs: d.timestamp || null,
           spotifyRtt: Math.round(spRecv - spSend),
           msSinceSpotifyResponse: Math.round(tOut - spRecv),
@@ -119,6 +123,11 @@ export default async function handler(req, res) {
       "https://api.spotify.com/v1/me/player/recently-played?limit=1",
       { headers: auth, cache: "no-store" }
     );
+    if (recent.status === 429) {
+      return res.status(200).json({ rateLimited: true, retryAfter: +recent.headers.get("retry-after") || 10 });
+    }
+    /* an upstream hiccup is not "nothing played": keep what the client is showing */
+    if (!recent.ok) return res.status(200).json({ transient: true });
     const r = await recent.json();
     if (r.items && r.items.length)
       return res.status(200).json({ playing: false, timestamp: Date.now(), ...(await pick(r.items[0].track)) });

@@ -4,8 +4,9 @@ import { parseAppleTTML } from "./_apple-ttml.js";
 
 // Three providers queried in parallel, each with a 4s timeout.
 // mode=line  → race: first provider with synced lyrics wins.
-// mode=word  → priority: lrcmux word > netease word > wordSync:false.
-// responses are edge-cached for a day per query+mode.
+// mode=word  → priority: apple > kugou/lrcmux/netease word (calibrated) > line lyrics with
+//              wordSync:false (skip that last step with fallback=0).
+// hits are edge-cached for an hour (stale for a day), misses for 30s.
 
 let appleDevToken = process.env.APPLE_DEV_TOKEN || null;
 let appleTokenExp = 0;
@@ -91,6 +92,10 @@ export default async function handler(req, res) {
   const title = String(req.query.title || "").slice(0, 200);
   const duration = parseFloat(req.query.duration) || 0; // seconds
   const mode = req.query.mode === "word" ? "word" : "line";
+  // word mode falls back to line lyrics by default; callers that already fetch mode=line in
+  // parallel (the home page) pass fallback=0 so a song without word timings answers right away
+  // instead of re-running every line provider in sequence
+  const lineFallback = req.query.fallback !== "0";
   const isrc = String(req.query.isrc || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
   if (!artist || !title)
     return res.status(400).json({ error: "artist and title required" });
@@ -546,7 +551,8 @@ export default async function handler(req, res) {
 
     if (mode === "word") {
       if (winner && winner.wordSync) { cacheHit(); return res.json(winner); }
-      
+      if (!lineFallback) { cacheMiss(); return res.json({ source: "none", wordSync: false, lines: [] }); }
+
       // Fallback: If every word candidate is rejected/invalid, return wordSync:false with line lyrics
       let lineWinner = await queryProvidersLine(cleanedTitle);
       if (!hasLines(lineWinner) && cleanedTitle !== title) lineWinner = await queryProvidersLine(title);

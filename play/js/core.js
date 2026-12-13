@@ -132,7 +132,7 @@ export const api = {
           reject(new Error((d && d.error) || "upload failed (" + x.status + ")"));
         }
       };
-      x.onerror = () => reject(new Error("upload interrupted — check your connection"));
+      x.onerror = x.onabort = x.ontimeout = () => reject(new Error("upload interrupted — check your connection"));
       x.send(form);
     });
   },
