@@ -1,6 +1,16 @@
 {
   "redirects": [
     {
+      "destination": "/projects",
+      "permanent": true,
+      "source": "/projects/"
+    },
+    {
+      "destination": "/projects/:slug",
+      "permanent": true,
+      "source": "/projects/:slug/"
+    },
+    {
       "destination": "/engagement",
       "permanent": true,
       "source": "/engagement/"
