@@ -9,7 +9,7 @@ import { projects } from './projects.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
 const read = (p) => readFileSync(join(HERE, p), 'utf8');
-const V = 'v13'; // bump to bust caches for style.css / site.js
+const V = 'v14'; // bump to bust caches for style.css / site.js
 
 const QUOTE = 'you met me at a very claude time in my life';
 const NAV = [['Home', '/'], ['Projects', '/projects'], ['About', '/#about'], ['Live', '/#live']];
@@ -51,8 +51,27 @@ function linkIcons(p) {
   return out.map(([h, l, i]) => `<a href="${h}"${ext(h)} aria-label="${l}" title="${l}"><svg aria-hidden="true"><use href="#${i}"/></svg></a>`).join('');
 }
 
+// Card thumbnail: a small poster per project. A dark or light ground (set per project so the grid
+// reads as a checkerboard), the project's name, and its real screenshots framed as a window,
+// phones or extension panels. Decorative: the card's h3 already names the project.
+const shotImg = (src) => `<img src="${src}" alt="" loading="lazy" decoding="async">`;
+function thumb(p) {
+  const t = p.thumb;
+  if (!t) return `          <div class="pcard-shot"><img src="${p.cover}" alt="" width="1280" height="720" loading="lazy"></div>`;
+  const layout = t.phones ? 'phones' : t.panels ? 'panels' : t.phone ? 'combo' : t.fit ? 'window pt-fit' : 'window';
+  let art = '';
+  if (t.win) art += `<div class="pt-win"${t.shift ? ` style="--shift:-${t.shift}cqw"` : ""}>${shotImg(t.win)}</div>`;
+  if (t.phone) art += `<div class="pt-phone">${shotImg(t.phone)}</div>`;
+  if (t.phones) art += t.phones.map((src, i) => `<div class="pt-phone n${i}">${shotImg(src)}</div>`).join('');
+  if (t.panels) art += t.panels.map((src, i) => `<div class="pt-panel n${i}">${shotImg(src)}</div>`).join('');
+  return `          <div class="pcard-shot pt pt-${t.theme} pt-${layout}" style="--a:${t.accent}" aria-hidden="true">
+            <div class="pt-type"><span class="pt-name">${p.title}</span><span class="pt-kick"><i></i>${t.kicker}</span></div>
+            <div class="pt-art">${art}</div>
+          </div>`;
+}
+
 const card = (p) => `        <article class="pcard">
-          <div class="pcard-shot"><img src="${p.cover}" alt="" width="1280" height="720" loading="lazy"></div>
+${thumb(p)}
           <div class="pcard-body">
             <div class="pcard-head">
               <div class="pcard-title"><h3><a href="/projects/${p.slug}">${p.title}</a></h3>${badge(p)}</div>
