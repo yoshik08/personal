@@ -14,7 +14,8 @@
     "any these give day most us is are was were been has had were said each make world still " +
     "learn should through before move right too mean same tell does set three under while " +
     "where much might down side been much own found house ever never always night light " +
-    "think great small large big little young old long high low").split(" ");
+    "think great small large big little young old long high low").split(" ")
+    .filter(function (w, i, a) { return a.indexOf(w) === i; }); /* some words were listed twice */
 
   var wordsInner = document.getElementById("wordsInner");
   var wordsWrap = document.getElementById("wordsWrap");
@@ -147,11 +148,22 @@
     focusInput();
   }
 
+  /* correct characters from what is actually typed now: counting per keystroke let a letter that
+     was deleted and typed again (or a word backspaced into and resubmitted) score twice */
+  function countCorrect() {
+    var n = 0;
+    for (var i = 0; i <= wordIndex && i < words.length; i++) {
+      var t = typedWords[i] || "", w = words[i];
+      if (i < wordIndex && t === w) { n += w.length + 1; continue; } /* letters + the space */
+      for (var c = 0; c < t.length && c < w.length; c++) if (t[c] === w[c]) n++;
+    }
+    return n;
+  }
   function liveWpm() {
     if (!started || finished) return 0;
     var mins = (performance.now() - startTime) / 60000;
     if (mins < 0.02) return 0;
-    return Math.round((correctChars / 5) / mins);
+    return Math.round((countCorrect() / 5) / mins);
   }
   function paintLiveWpm() {
     liveWpmEl.textContent = started && !finished ? liveWpm() : "";
@@ -187,6 +199,7 @@
     timerEl.textContent = "0";
     liveWpmEl.textContent = "";
     hiddenInput.blur();
+    correctChars = countCorrect();
     var wpm = Math.round((correctChars / 5) / (TIME / 60));
     var acc = totalKeys ? Math.round((correctKeys / totalKeys) * 100) : 100;
     saveScore(wpm, acc);
@@ -217,10 +230,12 @@
     if (val.charAt(val.length - 1) === " ") {
       /* word submitted */
       var typed = val.slice(0, -1);
+      /* a space before any letters skipped the whole word; ignore it like monkeytype does */
+      if (!typed) { hiddenInput.value = ""; return; }
       typedWords[wordIndex] = typed;
       totalKeys++; /* the space press */
       for (var m = typed.length; m < word.length; m++) totalKeys++; /* skipped letters */
-      if (typed === word) { correctKeys++; correctChars++; } /* the space */
+      if (typed === word) correctKeys++; /* the space */
       var submitted = wordIndex;
       wordIndex++;
       hiddenInput.value = "";
@@ -240,7 +255,7 @@
       for (var k = 0; k < added.length; k++) {
         var ch = added[k], pos = prev.length + k;
         totalKeys++;
-        if (pos < word.length && ch === word[pos]) { correctKeys++; correctChars++; }
+        if (pos < word.length && ch === word[pos]) correctKeys++;
       }
       typedWords[wordIndex] = val;
     } else {
@@ -248,6 +263,10 @@
     }
     refresh();
   });
+
+  /* no pasting or dropping text into the test */
+  hiddenInput.addEventListener("paste", function (e) { e.preventDefault(); });
+  hiddenInput.addEventListener("drop", function (e) { e.preventDefault(); });
 
   hiddenInput.addEventListener("keydown", function (e) {
     if (e.key === "Backspace" && hiddenInput.value === "" && wordIndex > 0 && !finished) {
@@ -261,7 +280,8 @@
   });
 
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Tab" && nameOverlay.classList.contains("hidden")) { e.preventDefault(); reset(); }
+    if (e.key === "Escape" && !lbOverlay.classList.contains("hidden")) { lbOverlay.classList.add("hidden"); focusInput(); return; }
+    if (e.key === "Tab" && nameOverlay.classList.contains("hidden")) { e.preventDefault(); lbOverlay.classList.add("hidden"); reset(); }
   });
   document.addEventListener("click", function (e) {
     if (e.target.closest(".overlay") || e.target.closest("button") || e.target.closest("a") || e.target.closest("input")) return;
@@ -280,8 +300,10 @@
   }
   nameInput.addEventListener("keydown", function (e) {
     if (e.key === "Enter") {
-      var v = nameInput.value.trim().toLowerCase().slice(0, 16);
-      if (!v) return;
+      /* same cleanup as the server, so the name shown locally is the one on the global board
+         (a name with other characters used to be dropped there without a word) */
+      var v = nameInput.value.toLowerCase().slice(0, 16).replace(/[^a-z0-9 _-]/g, "").trim();
+      if (!v) { nameInput.value = ""; nameInput.placeholder = "letters, numbers, _ or -"; return; }
       playerName = v;
       try { localStorage.setItem(NAME_KEY, v); } catch (err) {}
       nameOverlay.classList.add("hidden");
