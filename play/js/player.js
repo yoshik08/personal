@@ -72,6 +72,8 @@ export const player = {
     addEventListener("pagehide", () => this.saveSession());
     bus.on("song", (s) => { // metadata edits reach the queue too
       this.queue.forEach((q, i) => { if (q.id === s.id) this.queue[i] = s; });
+      // the un-shuffled order too: it is matched by identity when shuffle is turned off
+      if (this.original) this.original.forEach((q, i) => { if (q.id === s.id) this.original[i] = s; });
       if (this.current && this.current.id === s.id) { bus.emit("player:track", this); this.mediaMeta(); }
     });
     bus.on("song:removed", (id) => {
@@ -221,6 +223,8 @@ export const player = {
     audio.pause();
     audio.removeAttribute("src");
     audio.load();
+    // release the cached blob url, or each stop leaks the whole song in memory
+    if (this._objUrl) { URL.revokeObjectURL(this._objUrl); this._objUrl = null; }
     this.set("idle");
   },
   next(auto = false) {
@@ -268,7 +272,9 @@ export const player = {
       this.queue = before.concat(shuffled(after));
     } else if (!this.shuffle && this.original) {
       this.queue = this.original;
-      this.index = Math.max(0, this.queue.indexOf(cur));
+      let i = this.queue.indexOf(cur);
+      if (i < 0 && cur) i = this.queue.findIndex((s) => s.id === cur.id);
+      this.index = Math.max(0, i);
       this.original = null;
     }
     this.savePrefs();
