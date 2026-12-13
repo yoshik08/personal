@@ -5,18 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>yoshik — developer</title>
 <meta name="description" content="yoshik builds full-stack apps, android tools and ml models.">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#100f0f">
 <script>
 (function () {
+  var r = document.documentElement;
+  r.className += " js";
   try {
     var t = localStorage.getItem("yk-theme");
     if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", t);
+    r.setAttribute("data-theme", t);
   } catch (e) {}
 })();
 </script>
+<link rel="preload" href="/assets/fonts/hanken-grotesk-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts.css">
-<link rel="stylesheet" href="/style.css?v=v9">
+<link rel="stylesheet" href="/style.css?v=v10">
 <link rel="stylesheet" href="/karaoke.css?v=v7">
 <link rel="stylesheet" href="/lyrics.css?v=v7">
 <meta property="og:type" content="website">
@@ -38,281 +41,325 @@
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="s-in" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></g></symbol>
+  <symbol id="s-gh" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></g></symbol>
+  <symbol id="s-ig" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></g></symbol>
+  <symbol id="s-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></g></symbol>
+  <symbol id="s-x" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l11.7 16H20L8.3 4H4zM4 20l6.8-6.8M20 4l-6.6 6.6"/></g></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></g></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 </svg>
 
 <header class="nav">
-  <div class="wrap nav-in">
-    <a href="#top" class="nav-avatar" aria-label="home"><img src="/assets/pikachu.png" alt="" width="40" height="40"></a>
+  <div class="container nav-in">
     <nav class="nav-links" aria-label="primary">
+      <a href="#top">Home</a>
       <a href="#projects">Projects</a>
       <a href="#about">About</a>
-      <a href="#now">Now</a>
+      <a href="#live">Live</a>
       <a href="#contact">Contact</a>
     </nav>
-    <button class="theme-btn" id="themeBtn" aria-label="toggle theme" title="toggle theme">
-      <svg class="sun" viewBox="0 0 24 24"><use href="#i-sun"/></svg><svg class="moon" viewBox="0 0 24 24"><use href="#i-moon"/></svg>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle theme" title="Toggle theme">
+      <svg class="sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="moon" aria-hidden="true"><use href="#i-moon"/></svg>
     </button>
   </div>
 </header>
 
-<main id="top" class="wrap">
+<main id="top" class="stack">
 
-  <!-- HERO -->
-  <section class="hero">
-    <img class="avatar" src="/assets/pikachu.png" alt="yoshik" width="96" height="96">
-    <h1>Hi, I'm yoshik — <span class="muted">A full-stack developer.</span></h1>
-    <p class="hero-desc">I build full-stack apps, android tools and ML models using <span class="tech" style="--c:#5FA04E" tabindex="0" title="Node.js"><svg aria-hidden="true"><use href="/assets/tech.svg#nodedotjs"/></svg><span>Node.js</span></span> <span class="tech" style="--c:#3178C6" tabindex="0" title="TypeScript"><svg aria-hidden="true"><use href="/assets/tech.svg#typescript"/></svg><span>TypeScript</span></span> <span class="tech" tabindex="0" title="Next.js"><svg aria-hidden="true"><use href="/assets/tech.svg#nextdotjs"/></svg><span>Next.js</span></span> <span class="tech" style="--c:#47A248" tabindex="0" title="MongoDB"><svg aria-hidden="true"><use href="/assets/tech.svg#mongodb"/></svg><span>MongoDB</span></span> and <span class="tech" style="--c:#7F52FF" tabindex="0" title="Kotlin"><svg aria-hidden="true"><use href="/assets/tech.svg#kotlin"/></svg><span>Kotlin</span></span>. <b>18</b>, from <b>Hyderabad</b>. I ship things, break them, and ship them again.</p>
-    <div class="btns">
-      <a class="btn" href="https://github.com/yoshik08" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><use href="#i-gh"/></svg>GitHub</a>
-      <a class="btn btn-solid" href="mailto:me@yoshik.xyz"><svg viewBox="0 0 24 24"><use href="#i-mail"/></svg>Get in touch</a>
-    </div>
-    <div class="socials">
-      <a href="https://x.com/yoshik767" target="_blank" rel="noopener" title="X" aria-label="X"><svg viewBox="0 0 24 24"><use href="#i-x"/></svg></a>
-      <a href="https://www.linkedin.com/in/a-yoshik-212a75362/" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><use href="#i-in"/></svg></a>
-      <a href="https://github.com/yoshik08" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 24 24"><use href="#i-gh"/></svg></a>
-      <a href="https://www.instagram.com/yoshik767/" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram"><svg viewBox="0 0 24 24"><use href="#i-ig"/></svg></a>
-      <a href="mailto:me@yoshik.xyz" title="Email" aria-label="Email"><svg viewBox="0 0 24 24"><use href="#i-mail"/></svg></a>
-    </div>
-    <p class="sp-line">
-      <a href="https://open.spotify.com/user/31updzcpgn2v2oxgmn6jcijtmxyi" target="_blank" rel="noopener" aria-label="spotify profile"><img class="sp-glyph" src="/assets/spotify.png" alt="" width="16" height="16"></a>
-      <span id="spLabel">last played —</span>
-      <span class="sp-track"><a class="sp-song" id="spHeroLink" target="_blank" rel="noopener">quiet rn</a><span id="spHeroArtists"></span></span>
-    </p>
-  </section>
-
-  <!-- PROJECTS -->
-  <section id="projects" class="sec">
-    <p class="sub">Featured</p>
-    <h2>Projects</h2>
-    <div class="grid">
-      <article class="card">
-        <a class="shot" href="https://github.com/yoshik08/cadence/releases/latest/download/cadence.exe" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="/assets/projects/cadence.jpg" alt="" width="1280" height="720" loading="lazy"></a>
-        <div class="card-body">
-          <div class="card-head">
-            <h3>Cadence</h3>
-            <div class="card-links"><a class="icon-link" href="https://github.com/yoshik08/cadence/releases/latest/download/cadence.exe" target="_blank" rel="noopener" aria-label="Download for Windows" title="Download for Windows"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-dl"/></svg></a><a class="icon-link" href="https://github.com/yoshik08/cadence" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg></a></div>
-          </div>
-          <p class="muted">A native Spotify client for Windows with no Electron, no Chromium and no webview. 320 kbps gapless playback, Spotify Connect, word-synced lyrics, media keys, tray and a mini player, at roughly a tenth of the official app&#x27;s RAM.</p>
-          <div class="card-foot">
-            <span class="year">2026</span>
-            <div class="techs"><span class="tech tech-x" tabindex="0" title="Rust"><svg aria-hidden="true"><use href="/assets/tech.svg#rust"/></svg><span>Rust</span></span><span class="tech tech-x" style="--c:#5586A4" tabindex="0" title="OpenGL"><svg aria-hidden="true"><use href="/assets/tech.svg#opengl"/></svg><span>OpenGL</span></span><span class="tech tech-x" style="--c:#1ED760" tabindex="0" title="Spotify API"><svg aria-hidden="true"><use href="/assets/tech.svg#spotify"/></svg><span>Spotify API</span></span></div>
-          </div>
-          <span class="status ship">Shipped · .exe</span>
+  <!-- hero -->
+  <div class="container">
+    <div class="hero">
+      <div class="hero-top">
+        <a class="hero-avatar" href="#top" aria-label="yoshik"><img src="/assets/pikachu.png" alt="" width="96" height="96"></a>
+        <div>
+          <h1>yoshik</h1>
+          <p class="hero-sub">
+            <span class="md-only">Full-stack developer · 18 · Hyderabad</span><span class="sm-only">Developer · Hyderabad</span>
+            <span>·</span>
+            <button class="mail-copy" id="mailCopy" type="button" title="Copy email"><span class="md-only">me@yoshik.xyz</span><span class="sm-only">Email</span><span class="mail-ico"><svg class="ico-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="ico-check" aria-hidden="true"><use href="#i-check"/></svg></span></button>
+          </p>
         </div>
-      </article>
-      <article class="card">
-        <a class="shot" href="https://github.com/yoshik08/sexyval/releases/latest" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="/assets/projects/sexyval.jpg" alt="" width="1280" height="720" loading="lazy"></a>
-        <div class="card-body">
-          <div class="card-head">
-            <h3>SexyVal</h3>
-            <div class="card-links"><a class="icon-link" href="https://github.com/yoshik08/sexyval/releases/latest" target="_blank" rel="noopener" aria-label="Download for Windows" title="Download for Windows"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-dl"/></svg></a><a class="icon-link" href="https://github.com/yoshik08/sexyval" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg></a></div>
-          </div>
-          <p class="muted">A Valorant companion app for Windows that talks to the Riot client directly. Daily store with skin videos and prices, collection and loadout editor, missions, party, match history, friends and lineups, plus a live agent-select view. No instalock, no automation.</p>
-          <div class="card-foot">
-            <span class="year">2026</span>
-            <div class="techs"><span class="tech tech-x" style="--c:#47848F" tabindex="0" title="Electron"><svg aria-hidden="true"><use href="/assets/tech.svg#electron"/></svg><span>Electron</span></span><span class="tech tech-x" style="--c:#3178C6" tabindex="0" title="TypeScript"><svg aria-hidden="true"><use href="/assets/tech.svg#typescript"/></svg><span>TypeScript</span></span><span class="tech tech-x" style="--c:#61DAFB" tabindex="0" title="React"><svg aria-hidden="true"><use href="/assets/tech.svg#react"/></svg><span>React</span></span><span class="tech tech-x" style="--c:#06B6D4" tabindex="0" title="Tailwind CSS"><svg aria-hidden="true"><use href="/assets/tech.svg#tailwindcss"/></svg><span>Tailwind CSS</span></span></div>
-          </div>
-          <span class="status ship">Shipped · .exe</span>
-        </div>
-      </article>
-      <article class="card">
-        <a class="shot" href="/attenly" tabindex="-1" aria-hidden="true"><img src="/assets/projects/attenly.jpg" alt="" width="1280" height="720" loading="lazy"></a>
-        <div class="card-body">
-          <div class="card-head">
-            <h3>Attenly</h3>
-            <div class="card-links"><a class="icon-link" href="/attenly" aria-label="Website" title="Website"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-web"/></svg></a><a class="icon-link" href="https://github.com/yoshik08/attenly" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg></a></div>
-          </div>
-          <p class="muted">Pulls your college attendance from the ERP by itself: automatic captcha solving, background sync every 5 minutes and a safe-bunk calculator that tells you how many classes you can still skip. One login and it just works.</p>
-          <div class="card-foot">
-            <span class="year">2026</span>
-            <div class="techs"><span class="tech tech-x" tabindex="0" title="Next.js"><svg aria-hidden="true"><use href="/assets/tech.svg#nextdotjs"/></svg><span>Next.js</span></span><span class="tech tech-x" style="--c:#3178C6" tabindex="0" title="TypeScript"><svg aria-hidden="true"><use href="/assets/tech.svg#typescript"/></svg><span>TypeScript</span></span><span class="tech tech-x" style="--c:#47A248" tabindex="0" title="MongoDB"><svg aria-hidden="true"><use href="/assets/tech.svg#mongodb"/></svg><span>MongoDB</span></span><span class="tech tech-x" style="--c:#06B6D4" tabindex="0" title="Tailwind CSS"><svg aria-hidden="true"><use href="/assets/tech.svg#tailwindcss"/></svg><span>Tailwind CSS</span></span><span class="tech tech-x" tabindex="0" title="Vercel"><svg aria-hidden="true"><use href="/assets/tech.svg#vercel"/></svg><span>Vercel</span></span></div>
-          </div>
-          <span class="status live"><i class="dot"></i>Live</span>
-        </div>
-      </article>
-      <article class="card">
-        <a class="shot" href="https://github.com/yoshik08/ROSINT-Extension/releases/latest" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="/assets/projects/rosint.jpg" alt="" width="1280" height="720" loading="lazy"></a>
-        <div class="card-body">
-          <div class="card-head">
-            <h3>Rosint</h3>
-            <div class="card-links"><a class="icon-link" href="https://github.com/yoshik08/ROSINT-Extension/releases/latest" target="_blank" rel="noopener" aria-label="Download" title="Download"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-dl"/></svg></a><a class="icon-link" href="https://github.com/yoshik08/ROSINT-Extension" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg></a></div>
-          </div>
-          <p class="muted">A Chrome and Firefox extension that fills a hidden Reddit profile back in with the posts and comments public archives saved, styled like Reddit&#x27;s own feed. Honest about where every row comes from, respects removal requests, zero tracking.</p>
-          <div class="card-foot">
-            <span class="year">2026</span>
-            <div class="techs"><span class="tech tech-x" style="--c:#F7DF1E" tabindex="0" title="JavaScript"><svg aria-hidden="true"><use href="/assets/tech.svg#javascript"/></svg><span>JavaScript</span></span><span class="tech tech-x" style="--c:#4285F4" tabindex="0" title="Chrome"><svg aria-hidden="true"><use href="/assets/tech.svg#googlechrome"/></svg><span>Chrome</span></span><span class="tech tech-x" style="--c:#FF7139" tabindex="0" title="Firefox"><svg aria-hidden="true"><use href="/assets/tech.svg#firefoxbrowser"/></svg><span>Firefox</span></span></div>
-          </div>
-          <span class="status ship">Shipped · extension</span>
-        </div>
-      </article>
-      <article class="card">
-        <a class="shot" href="/sportsphere" tabindex="-1" aria-hidden="true"><img src="/assets/projects/sportsphere.jpg" alt="" width="1280" height="720" loading="lazy"></a>
-        <div class="card-body">
-          <div class="card-head">
-            <h3>SportSphere</h3>
-            <div class="card-links"><a class="icon-link" href="/sportsphere" aria-label="Website" title="Website"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-web"/></svg></a><a class="icon-link" href="https://github.com/yoshik08/DBSE-PROJECT" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg></a></div>
-          </div>
-          <p class="muted">A booking platform for sports venues, programs and coaches. Google login, Razorpay payments and an admin panel with live invoice sync, on a Node/Express backend with MongoDB Atlas.</p>
-          <div class="card-foot">
-            <span class="year">2026</span>
-            <div class="techs"><span class="tech tech-x" style="--c:#5FA04E" tabindex="0" title="Node.js"><svg aria-hidden="true"><use href="/assets/tech.svg#nodedotjs"/></svg><span>Node.js</span></span><span class="tech tech-x" tabindex="0" title="Express"><svg aria-hidden="true"><use href="/assets/tech.svg#express"/></svg><span>Express</span></span><span class="tech tech-x" style="--c:#47A248" tabindex="0" title="MongoDB"><svg aria-hidden="true"><use href="/assets/tech.svg#mongodb"/></svg><span>MongoDB</span></span><span class="tech tech-x" style="--c:#3395FF" tabindex="0" title="Razorpay"><svg aria-hidden="true"><use href="/assets/tech.svg#razorpay"/></svg><span>Razorpay</span></span></div>
-          </div>
-          <span class="status live"><i class="dot"></i>Live</span>
-        </div>
-      </article>
-      <article class="card">
-        <a class="shot" href="/gba" tabindex="-1" aria-hidden="true"><img src="/assets/projects/gba.jpg" alt="" width="1280" height="720" loading="lazy"></a>
-        <div class="card-body">
-          <div class="card-head">
-            <h3>GBA</h3>
-            <div class="card-links"><a class="icon-link" href="/gba" aria-label="Website" title="Website"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-web"/></svg></a><a class="icon-link" href="https://github.com/yoshik08/gba" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg></a></div>
-          </div>
-          <p class="muted">A Game Boy Advance emulator in the browser. Google login, your ROM library on Google Drive, GameShark / Action Replay cheats, 2x fast-forward and on-screen controls for touch.</p>
-          <div class="card-foot">
-            <span class="year">2026</span>
-            <div class="techs"><span class="tech tech-x" style="--c:#9135FF" tabindex="0" title="Vite"><svg aria-hidden="true"><use href="/assets/tech.svg#vite"/></svg><span>Vite</span></span><span class="tech tech-x" style="--c:#F7DF1E" tabindex="0" title="JavaScript"><svg aria-hidden="true"><use href="/assets/tech.svg#javascript"/></svg><span>JavaScript</span></span><span class="tech tech-x" style="--c:#4285F4" tabindex="0" title="Google Drive"><svg aria-hidden="true"><use href="/assets/tech.svg#googledrive"/></svg><span>Google Drive</span></span></div>
-          </div>
-          <span class="status live"><i class="dot"></i>Live</span>
-        </div>
-      </article>
-      <article class="card">
-        <a class="shot" href="/play" tabindex="-1" aria-hidden="true"><img src="/assets/projects/play.jpg" alt="" width="1280" height="720" loading="lazy"></a>
-        <div class="card-body">
-          <div class="card-head">
-            <h3>Play</h3>
-            <div class="card-links"><a class="icon-link" href="/play" aria-label="Website" title="Website"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-web"/></svg></a><a class="icon-link" href="https://github.com/yoshik08/play-backend" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg></a></div>
-          </div>
-          <p class="muted">A music player with real search, word-level synced lyrics, liked songs and playlists per Google account. Audio is cached in the browser for instant replay.</p>
-          <div class="card-foot">
-            <span class="year">2026</span>
-            <div class="techs"><span class="tech tech-x" style="--c:#5FA04E" tabindex="0" title="Node.js"><svg aria-hidden="true"><use href="/assets/tech.svg#nodedotjs"/></svg><span>Node.js</span></span><span class="tech tech-x" tabindex="0" title="Express"><svg aria-hidden="true"><use href="/assets/tech.svg#express"/></svg><span>Express</span></span><span class="tech tech-x" style="--c:#47A248" tabindex="0" title="MongoDB"><svg aria-hidden="true"><use href="/assets/tech.svg#mongodb"/></svg><span>MongoDB</span></span><span class="tech tech-x" style="--c:#F7DF1E" tabindex="0" title="JavaScript"><svg aria-hidden="true"><use href="/assets/tech.svg#javascript"/></svg><span>JavaScript</span></span></div>
-          </div>
-          <span class="status live"><i class="dot"></i>Live</span>
-        </div>
-      </article>
-      <article class="card">
-        <a class="shot" href="/engagement" tabindex="-1" aria-hidden="true"><img src="/assets/projects/engagement.jpg" alt="" width="1280" height="720" loading="lazy"></a>
-        <div class="card-body">
-          <div class="card-head">
-            <h3>Engagement Predictor</h3>
-            <div class="card-links"><a class="icon-link" href="/engagement" aria-label="Website" title="Website"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-web"/></svg></a><a class="icon-link" href="https://github.com/yoshik08/engagement-predictor" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg></a></div>
-          </div>
-          <p class="muted">Drop in a CSV of post data and it trains a real random forest on it, right in the tab. Charts, batch predictions and a playground, with no server and no upload.</p>
-          <div class="card-foot">
-            <span class="year">2026</span>
-            <div class="techs"><span class="tech tech-x" style="--c:#F7DF1E" tabindex="0" title="JavaScript"><svg aria-hidden="true"><use href="/assets/tech.svg#javascript"/></svg><span>JavaScript</span></span><span class="tech tech-x" style="--c:#FF6384" tabindex="0" title="Chart.js"><svg aria-hidden="true"><use href="/assets/tech.svg#chartdotjs"/></svg><span>Chart.js</span></span></div>
-          </div>
-          <span class="status live"><i class="dot"></i>Live</span>
-        </div>
-      </article>
-      <article class="card">
-        <a class="shot" href="/lyrics" tabindex="-1" aria-hidden="true"><img src="/assets/projects/lyrics.jpg" alt="" width="1280" height="720" loading="lazy"></a>
-        <div class="card-body">
-          <div class="card-head">
-            <h3>Lyrics</h3>
-            <div class="card-links"><a class="icon-link" href="/lyrics" aria-label="Website" title="Website"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-web"/></svg></a><a class="icon-link" href="https://github.com/yoshik08/lyrics" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg></a></div>
-          </div>
-          <p class="muted">Connect your Spotify and get word-level synced lyrics with a karaoke mode, powered by Apple Music syllable timings. Per-user OAuth, playback controls and automatic offset calibration.</p>
-          <div class="card-foot">
-            <span class="year">2026</span>
-            <div class="techs"><span class="tech tech-x" style="--c:#1ED760" tabindex="0" title="Spotify API"><svg aria-hidden="true"><use href="/assets/tech.svg#spotify"/></svg><span>Spotify API</span></span><span class="tech tech-x" style="--c:#FA243C" tabindex="0" title="Apple Music"><svg aria-hidden="true"><use href="/assets/tech.svg#applemusic"/></svg><span>Apple Music</span></span><span class="tech tech-x" style="--c:#F7DF1E" tabindex="0" title="JavaScript"><svg aria-hidden="true"><use href="/assets/tech.svg#javascript"/></svg><span>JavaScript</span></span><span class="tech tech-x" tabindex="0" title="Vercel"><svg aria-hidden="true"><use href="/assets/tech.svg#vercel"/></svg><span>Vercel</span></span></div>
-          </div>
-          <span class="status live"><i class="dot"></i>Live</span>
-        </div>
-      </article>
-      <article class="card">
-        <a class="shot" href="https://www.npmjs.com/package/geminiswitcher" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="/assets/projects/geminiswitcher.jpg" alt="" width="1280" height="720" loading="lazy"></a>
-        <div class="card-body">
-          <div class="card-head">
-            <h3>GeminiSwitcher</h3>
-            <div class="card-links"><a class="icon-link" href="https://www.npmjs.com/package/geminiswitcher" target="_blank" rel="noopener" aria-label="npm" title="npm"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-web"/></svg></a><a class="icon-link" href="https://github.com/yoshik08/agy-switcher" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg></a></div>
-          </div>
-          <p class="muted">A terminal wrapper for Google&#x27;s Antigravity CLI that juggles multiple Google AI Pro/Plus accounts, switches automatically when one hits its limit and resumes where you left off. Slash commands, OS keyring token storage, zero telemetry.</p>
-          <div class="card-foot">
-            <span class="year">2026</span>
-            <div class="techs"><span class="tech tech-x" style="--c:#5FA04E" tabindex="0" title="Node.js"><svg aria-hidden="true"><use href="/assets/tech.svg#nodedotjs"/></svg><span>Node.js</span></span><span class="tech tech-x" style="--c:#3178C6" tabindex="0" title="TypeScript"><svg aria-hidden="true"><use href="/assets/tech.svg#typescript"/></svg><span>TypeScript</span></span><span class="tech tech-x" style="--c:#CB3837" tabindex="0" title="npm"><svg aria-hidden="true"><use href="/assets/tech.svg#npm"/></svg><span>npm</span></span></div>
-          </div>
-          <span class="status live"><i class="dot"></i>On npm</span>
-        </div>
-      </article>
-      <article class="card">
-        <a class="shot" href="/assets/spotlight-debug.apk" tabindex="-1" aria-hidden="true"><img src="/assets/projects/spotlight.jpg" alt="" width="1280" height="720" loading="lazy"></a>
-        <div class="card-body">
-          <div class="card-head">
-            <h3>Spotlight Launcher</h3>
-            <div class="card-links"><a class="icon-link" href="/assets/spotlight-debug.apk" download aria-label="Download APK" title="Download APK"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-dl"/></svg></a></div>
-          </div>
-          <p class="muted">A native Android launcher that opens straight into search in under a second, filters installed apps as you type and launches with one tap. Zero bloat.</p>
-          <div class="card-foot">
-            <span class="year">2026</span>
-            <div class="techs"><span class="tech tech-x" style="--c:#7F52FF" tabindex="0" title="Kotlin"><svg aria-hidden="true"><use href="/assets/tech.svg#kotlin"/></svg><span>Kotlin</span></span><span class="tech tech-x" style="--c:#3DDC84" tabindex="0" title="Android"><svg aria-hidden="true"><use href="/assets/tech.svg#android"/></svg><span>Android</span></span></div>
-          </div>
-          <span class="status ship">Shipped · .apk</span>
-        </div>
-      </article>
-    </div>
-  </section>
-
-  <!-- ABOUT -->
-  <section id="about" class="sec">
-    <p class="sub">About</p>
-    <h2>Me</h2>
-    <div class="about">
-      <img class="about-img" src="/assets/pikachu.png" alt="" width="240" height="240">
-      <div>
-        <h3>yoshik</h3>
-        <p class="muted">I'm 18, from Hyderabad. I like building things that actually run: apps people tap, models that predict, and tools that save me five minutes every day. No work experience yet, just 11 shipped projects.</p>
-        <p class="label">Skills</p>
-        <div class="techs techs-wrap"><span class="tech tech-x" style="--c:#F7DF1E" tabindex="0" title="JavaScript"><svg aria-hidden="true"><use href="/assets/tech.svg#javascript"/></svg><span>JavaScript</span></span><span class="tech tech-x" style="--c:#3178C6" tabindex="0" title="TypeScript"><svg aria-hidden="true"><use href="/assets/tech.svg#typescript"/></svg><span>TypeScript</span></span><span class="tech tech-x" style="--c:#5FA04E" tabindex="0" title="Node.js"><svg aria-hidden="true"><use href="/assets/tech.svg#nodedotjs"/></svg><span>Node.js</span></span><span class="tech tech-x" tabindex="0" title="Express"><svg aria-hidden="true"><use href="/assets/tech.svg#express"/></svg><span>Express</span></span><span class="tech tech-x" tabindex="0" title="Next.js"><svg aria-hidden="true"><use href="/assets/tech.svg#nextdotjs"/></svg><span>Next.js</span></span><span class="tech tech-x" style="--c:#61DAFB" tabindex="0" title="React"><svg aria-hidden="true"><use href="/assets/tech.svg#react"/></svg><span>React</span></span><span class="tech tech-x" style="--c:#47A248" tabindex="0" title="MongoDB"><svg aria-hidden="true"><use href="/assets/tech.svg#mongodb"/></svg><span>MongoDB</span></span><span class="tech tech-x" style="--c:#4479A1" tabindex="0" title="SQL"><svg aria-hidden="true"><use href="/assets/tech.svg#mysql"/></svg><span>SQL</span></span><span class="tech tech-x" style="--c:#06B6D4" tabindex="0" title="Tailwind CSS"><svg aria-hidden="true"><use href="/assets/tech.svg#tailwindcss"/></svg><span>Tailwind CSS</span></span><span class="tech tech-x" style="--c:#E34F26" tabindex="0" title="HTML"><svg aria-hidden="true"><use href="/assets/tech.svg#html5"/></svg><span>HTML</span></span><span class="tech tech-x" style="--c:#663399" tabindex="0" title="CSS"><svg aria-hidden="true"><use href="/assets/tech.svg#css"/></svg><span>CSS</span></span><span class="tech tech-x" style="--c:#3776AB" tabindex="0" title="Python"><svg aria-hidden="true"><use href="/assets/tech.svg#python"/></svg><span>Python</span></span><span class="tech tech-x" tabindex="0" title="pandas"><svg aria-hidden="true"><use href="/assets/tech.svg#pandas"/></svg><span>pandas</span></span><span class="tech tech-x" style="--c:#F7931E" tabindex="0" title="scikit-learn"><svg aria-hidden="true"><use href="/assets/tech.svg#scikitlearn"/></svg><span>scikit-learn</span></span><span class="tech tech-x" tabindex="0" title="Flask"><svg aria-hidden="true"><use href="/assets/tech.svg#flask"/></svg><span>Flask</span></span><span class="tech tech-x" style="--c:#7F52FF" tabindex="0" title="Kotlin"><svg aria-hidden="true"><use href="/assets/tech.svg#kotlin"/></svg><span>Kotlin</span></span><span class="tech tech-x" style="--c:#3DDC84" tabindex="0" title="Android"><svg aria-hidden="true"><use href="/assets/tech.svg#android"/></svg><span>Android</span></span><span class="tech tech-x" tabindex="0" title="Rust"><svg aria-hidden="true"><use href="/assets/tech.svg#rust"/></svg><span>Rust</span></span><span class="tech tech-x" style="--c:#47848F" tabindex="0" title="Electron"><svg aria-hidden="true"><use href="/assets/tech.svg#electron"/></svg><span>Electron</span></span><span class="tech tech-x" style="--c:#F03C2E" tabindex="0" title="Git"><svg aria-hidden="true"><use href="/assets/tech.svg#git"/></svg><span>Git</span></span><span class="tech tech-x" tabindex="0" title="GitHub"><svg aria-hidden="true"><use href="/assets/tech.svg#github"/></svg><span>GitHub</span></span><span class="tech tech-x" tabindex="0" title="Vercel"><svg aria-hidden="true"><use href="/assets/tech.svg#vercel"/></svg><span>Vercel</span></span><span class="tech tech-x" tabindex="0" title="Render"><svg aria-hidden="true"><use href="/assets/tech.svg#render"/></svg><span>Render</span></span><span class="tech tech-x" style="--c:#FF6C37" tabindex="0" title="Postman"><svg aria-hidden="true"><use href="/assets/tech.svg#postman"/></svg><span>Postman</span></span><span class="tech tech-x" style="--c:#3395FF" tabindex="0" title="Razorpay"><svg aria-hidden="true"><use href="/assets/tech.svg#razorpay"/></svg><span>Razorpay</span></span></div>
+      </div>
+      <p class="hero-desc">I build full-stack apps, Android tools and ML models with <span class="skill" style="--c:#5FA04E"><svg aria-hidden="true"><use href="/assets/tech.svg#nodedotjs"/></svg><b>Node.js</b></span> <span class="skill" style="--c:#3178C6"><svg aria-hidden="true"><use href="/assets/tech.svg#typescript"/></svg><b>TypeScript</b></span> <span class="skill"><svg aria-hidden="true"><use href="/assets/tech.svg#nextdotjs"/></svg><b>Next.js</b></span> <span class="skill" style="--c:#47A248"><svg aria-hidden="true"><use href="/assets/tech.svg#mongodb"/></svg><b>MongoDB</b></span> and <span class="skill" style="--c:#7F52FF"><svg aria-hidden="true"><use href="/assets/tech.svg#kotlin"/></svg><b>Kotlin</b></span>. I ship things, break them, and ship them again.</p>
+      <div class="sp-row">
+        <p class="sp-line">
+          <a class="sp-glyph" href="https://open.spotify.com/user/31updzcpgn2v2oxgmn6jcijtmxyi" target="_blank" rel="noopener" aria-label="Spotify profile"><img src="/assets/spotify.png" alt="" width="16" height="16"></a>
+          <span class="sp-label" id="spLabel">last played —</span>
+          <span class="sp-track"><a class="sp-song" id="spHeroLink" target="_blank" rel="noopener">quiet rn</a><span id="spHeroArtists"></span></span>
+        </p>
+      </div>
+      <div class="socials">
+        <a class="social" href="https://x.com/yoshik767" target="_blank" rel="noopener" title="X" aria-label="X"><svg aria-hidden="true"><use href="#s-x"/></svg></a>
+        <a class="social" href="https://www.linkedin.com/in/a-yoshik-212a75362/" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn"><svg aria-hidden="true"><use href="#s-in"/></svg></a>
+        <a class="social" href="https://github.com/yoshik08" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg aria-hidden="true"><use href="#s-gh"/></svg></a>
+        <a class="social" href="https://www.instagram.com/yoshik767/" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram"><svg aria-hidden="true"><use href="#s-ig"/></svg></a>
+        <a class="social" href="mailto:me@yoshik.xyz" title="Email" aria-label="Email"><svg aria-hidden="true"><use href="#s-mail"/></svg></a>
       </div>
     </div>
-  </section>
+  </div>
 
-  <!-- NOW: spotify + discord (live) -->
-  <section id="now" class="sec">
-    <p class="sub">Right now</p>
-    <h2>Live</h2>
-    <div class="live-grid">
-      <article class="panel np">
-        <div class="np-art" id="spArt">♪</div>
-        <div class="np-body">
-          <p class="card-title">Now playing <span class="live-dot" id="spDot"></span><span class="audio-bars paused" id="audioBars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></p>
-          <p class="np-track" id="spTrack">nothing playing rn</p>
-          <p class="np-artist" id="spArtist">spotify</p>
-          <div class="np-bar"><i id="spProg"></i></div>
-          <button class="btn btn-solid btn-sm" id="lyricsBtn" style="display:none">Lyrics <svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg></button>
-        </div>
-      </article>
-      <article class="panel dc">
-        <p class="card-title">Discord <span class="live-dot" id="dcDot"></span></p>
-        <div class="dc-body">
-          <div class="dc-ava" id="dcAva">y</div>
-          <div>
-            <p class="dc-name" id="dcName">yoshik08</p>
-            <p class="dc-status muted" id="dcStatus">offline</p>
+  <!-- projects -->
+  <div class="container">
+    <section id="projects" class="sec">
+      <h2 class="reveal">Projects</h2>
+      <div class="pgrid reveal">
+        <article class="pcard">
+          <div class="pcard-shot"><img src="/assets/projects/cadence.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+          <div class="pcard-body">
+            <div class="pcard-head">
+              <div class="pcard-title"><h3><a href="https://github.com/yoshik08/cadence/releases/latest/download/cadence.exe" target="_blank" rel="noopener">Cadence</a></h3><span class="badge ship"><i></i>Shipped</span></div>
+              <span class="pcard-year">2026</span>
+            </div>
+            <p class="pcard-desc">A native Spotify client for Windows with no Electron, no Chromium and no webview. 320 kbps gapless playback, Spotify Connect, word-synced lyrics, media keys, tray and a mini player, at roughly a tenth of the official app&#x27;s RAM.</p>
+            <div class="pcard-foot">
+              <ul class="techs"><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#rust"/></svg><span>Rust</span></li><li class="ti" style="--c:#5586A4" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#opengl"/></svg><span>OpenGL</span></li><li class="ti" style="--c:#1ED760" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#spotify"/></svg><span>Spotify API</span></li></ul>
+              <div class="pcard-links"><a href="https://github.com/yoshik08/cadence/releases/latest/download/cadence.exe" target="_blank" rel="noopener" aria-label="Download for Windows" title="Download for Windows"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-dl"/></svg></a><a href="https://github.com/yoshik08/cadence" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg></a></div>
+            </div>
           </div>
-        </div>
-        <div class="dc-actions">
-          <a class="btn btn-sm" id="dcOpen" href="https://discord.com/users/746561388612157460" target="_blank" rel="noopener">Open Discord</a>
-          <button class="btn btn-sm copy-ico" id="dcCopyName" aria-label="copy discord username" title="copy username"><svg class="ico-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ico-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
-        </div>
-      </article>
-    </div>
-  </section>
+        </article>
+        <article class="pcard">
+          <div class="pcard-shot"><img src="/assets/projects/sexyval.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+          <div class="pcard-body">
+            <div class="pcard-head">
+              <div class="pcard-title"><h3><a href="https://github.com/yoshik08/sexyval/releases/latest" target="_blank" rel="noopener">SexyVal</a></h3><span class="badge ship"><i></i>Shipped</span></div>
+              <span class="pcard-year">2026</span>
+            </div>
+            <p class="pcard-desc">A Valorant companion app for Windows that talks to the Riot client directly. Daily store with skin videos and prices, collection and loadout editor, missions, party, match history, friends and lineups, plus a live agent-select view. No instalock, no automation.</p>
+            <div class="pcard-foot">
+              <ul class="techs"><li class="ti" style="--c:#47848F" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#electron"/></svg><span>Electron</span></li><li class="ti" style="--c:#3178C6" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#typescript"/></svg><span>TypeScript</span></li><li class="ti" style="--c:#61DAFB" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#react"/></svg><span>React</span></li><li class="ti" style="--c:#06B6D4" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#tailwindcss"/></svg><span>Tailwind CSS</span></li></ul>
+              <div class="pcard-links"><a href="https://github.com/yoshik08/sexyval/releases/latest" target="_blank" rel="noopener" aria-label="Download for Windows" title="Download for Windows"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-dl"/></svg></a><a href="https://github.com/yoshik08/sexyval" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg></a></div>
+            </div>
+          </div>
+        </article>
+        <article class="pcard">
+          <div class="pcard-shot"><img src="/assets/projects/attenly.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+          <div class="pcard-body">
+            <div class="pcard-head">
+              <div class="pcard-title"><h3><a href="/attenly">Attenly</a></h3><span class="badge live"><i></i>Live</span></div>
+              <span class="pcard-year">2026</span>
+            </div>
+            <p class="pcard-desc">Pulls your college attendance from the ERP by itself: automatic captcha solving, background sync every 5 minutes and a safe-bunk calculator that tells you how many classes you can still skip. One login and it just works.</p>
+            <div class="pcard-foot">
+              <ul class="techs"><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#nextdotjs"/></svg><span>Next.js</span></li><li class="ti" style="--c:#3178C6" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#typescript"/></svg><span>TypeScript</span></li><li class="ti" style="--c:#47A248" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#mongodb"/></svg><span>MongoDB</span></li><li class="ti" style="--c:#06B6D4" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#tailwindcss"/></svg><span>Tailwind CSS</span></li><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#vercel"/></svg><span>Vercel</span></li></ul>
+              <div class="pcard-links"><a href="/attenly" aria-label="Website" title="Website"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-web"/></svg></a><a href="https://github.com/yoshik08/attenly" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg></a></div>
+            </div>
+          </div>
+        </article>
+        <article class="pcard">
+          <div class="pcard-shot"><img src="/assets/projects/rosint.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+          <div class="pcard-body">
+            <div class="pcard-head">
+              <div class="pcard-title"><h3><a href="https://github.com/yoshik08/ROSINT-Extension/releases/latest" target="_blank" rel="noopener">Rosint</a></h3><span class="badge ship"><i></i>Shipped</span></div>
+              <span class="pcard-year">2026</span>
+            </div>
+            <p class="pcard-desc">A Chrome and Firefox extension that fills a hidden Reddit profile back in with the posts and comments public archives saved, styled like Reddit&#x27;s own feed. Honest about where every row comes from, respects removal requests, zero tracking.</p>
+            <div class="pcard-foot">
+              <ul class="techs"><li class="ti" style="--c:#F7DF1E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#javascript"/></svg><span>JavaScript</span></li><li class="ti" style="--c:#4285F4" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#googlechrome"/></svg><span>Chrome</span></li><li class="ti" style="--c:#FF7139" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#firefoxbrowser"/></svg><span>Firefox</span></li></ul>
+              <div class="pcard-links"><a href="https://github.com/yoshik08/ROSINT-Extension/releases/latest" target="_blank" rel="noopener" aria-label="Download" title="Download"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-dl"/></svg></a><a href="https://github.com/yoshik08/ROSINT-Extension" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg></a></div>
+            </div>
+          </div>
+        </article>
+        <article class="pcard">
+          <div class="pcard-shot"><img src="/assets/projects/sportsphere.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+          <div class="pcard-body">
+            <div class="pcard-head">
+              <div class="pcard-title"><h3><a href="/sportsphere">SportSphere</a></h3><span class="badge live"><i></i>Live</span></div>
+              <span class="pcard-year">2026</span>
+            </div>
+            <p class="pcard-desc">A booking platform for sports venues, programs and coaches. Google login, Razorpay payments and an admin panel with live invoice sync, on a Node/Express backend with MongoDB Atlas.</p>
+            <div class="pcard-foot">
+              <ul class="techs"><li class="ti" style="--c:#5FA04E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#nodedotjs"/></svg><span>Node.js</span></li><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#express"/></svg><span>Express</span></li><li class="ti" style="--c:#47A248" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#mongodb"/></svg><span>MongoDB</span></li><li class="ti" style="--c:#3395FF" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#razorpay"/></svg><span>Razorpay</span></li></ul>
+              <div class="pcard-links"><a href="/sportsphere" aria-label="Website" title="Website"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-web"/></svg></a><a href="https://github.com/yoshik08/DBSE-PROJECT" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg></a></div>
+            </div>
+          </div>
+        </article>
+        <article class="pcard">
+          <div class="pcard-shot"><img src="/assets/projects/gba.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+          <div class="pcard-body">
+            <div class="pcard-head">
+              <div class="pcard-title"><h3><a href="/gba">GBA</a></h3><span class="badge live"><i></i>Live</span></div>
+              <span class="pcard-year">2026</span>
+            </div>
+            <p class="pcard-desc">A Game Boy Advance emulator in the browser. Google login, your ROM library on Google Drive, GameShark / Action Replay cheats, 2x fast-forward and on-screen controls for touch.</p>
+            <div class="pcard-foot">
+              <ul class="techs"><li class="ti" style="--c:#9135FF" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#vite"/></svg><span>Vite</span></li><li class="ti" style="--c:#F7DF1E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#javascript"/></svg><span>JavaScript</span></li><li class="ti" style="--c:#4285F4" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#googledrive"/></svg><span>Google Drive</span></li></ul>
+              <div class="pcard-links"><a href="/gba" aria-label="Website" title="Website"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-web"/></svg></a><a href="https://github.com/yoshik08/gba" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg></a></div>
+            </div>
+          </div>
+        </article>
+        <article class="pcard">
+          <div class="pcard-shot"><img src="/assets/projects/play.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+          <div class="pcard-body">
+            <div class="pcard-head">
+              <div class="pcard-title"><h3><a href="/play">Play</a></h3><span class="badge live"><i></i>Live</span></div>
+              <span class="pcard-year">2026</span>
+            </div>
+            <p class="pcard-desc">A music player with real search, word-level synced lyrics, liked songs and playlists per Google account. Audio is cached in the browser for instant replay.</p>
+            <div class="pcard-foot">
+              <ul class="techs"><li class="ti" style="--c:#5FA04E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#nodedotjs"/></svg><span>Node.js</span></li><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#express"/></svg><span>Express</span></li><li class="ti" style="--c:#47A248" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#mongodb"/></svg><span>MongoDB</span></li><li class="ti" style="--c:#F7DF1E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#javascript"/></svg><span>JavaScript</span></li></ul>
+              <div class="pcard-links"><a href="/play" aria-label="Website" title="Website"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-web"/></svg></a><a href="https://github.com/yoshik08/play-backend" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg></a></div>
+            </div>
+          </div>
+        </article>
+        <article class="pcard">
+          <div class="pcard-shot"><img src="/assets/projects/engagement.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+          <div class="pcard-body">
+            <div class="pcard-head">
+              <div class="pcard-title"><h3><a href="/engagement">Engagement Predictor</a></h3><span class="badge live"><i></i>Live</span></div>
+              <span class="pcard-year">2026</span>
+            </div>
+            <p class="pcard-desc">Drop in a CSV of post data and it trains a real random forest on it, right in the tab. Charts, batch predictions and a playground, with no server and no upload.</p>
+            <div class="pcard-foot">
+              <ul class="techs"><li class="ti" style="--c:#F7DF1E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#javascript"/></svg><span>JavaScript</span></li><li class="ti" style="--c:#FF6384" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#chartdotjs"/></svg><span>Chart.js</span></li></ul>
+              <div class="pcard-links"><a href="/engagement" aria-label="Website" title="Website"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-web"/></svg></a><a href="https://github.com/yoshik08/engagement-predictor" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg></a></div>
+            </div>
+          </div>
+        </article>
+        <article class="pcard">
+          <div class="pcard-shot"><img src="/assets/projects/lyrics.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+          <div class="pcard-body">
+            <div class="pcard-head">
+              <div class="pcard-title"><h3><a href="/lyrics">Lyrics</a></h3><span class="badge live"><i></i>Live</span></div>
+              <span class="pcard-year">2026</span>
+            </div>
+            <p class="pcard-desc">Connect your Spotify and get word-level synced lyrics with a karaoke mode, powered by Apple Music syllable timings. Per-user OAuth, playback controls and automatic offset calibration.</p>
+            <div class="pcard-foot">
+              <ul class="techs"><li class="ti" style="--c:#1ED760" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#spotify"/></svg><span>Spotify API</span></li><li class="ti" style="--c:#FA243C" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#applemusic"/></svg><span>Apple Music</span></li><li class="ti" style="--c:#F7DF1E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#javascript"/></svg><span>JavaScript</span></li><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#vercel"/></svg><span>Vercel</span></li></ul>
+              <div class="pcard-links"><a href="/lyrics" aria-label="Website" title="Website"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-web"/></svg></a><a href="https://github.com/yoshik08/lyrics" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg></a></div>
+            </div>
+          </div>
+        </article>
+        <article class="pcard">
+          <div class="pcard-shot"><img src="/assets/projects/geminiswitcher.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+          <div class="pcard-body">
+            <div class="pcard-head">
+              <div class="pcard-title"><h3><a href="https://www.npmjs.com/package/geminiswitcher" target="_blank" rel="noopener">GeminiSwitcher</a></h3><span class="badge ship"><i></i>Shipped</span></div>
+              <span class="pcard-year">2026</span>
+            </div>
+            <p class="pcard-desc">A terminal wrapper for Google&#x27;s Antigravity CLI that juggles multiple Google AI Pro/Plus accounts, switches automatically when one hits its limit and resumes where you left off. Slash commands, OS keyring token storage, zero telemetry.</p>
+            <div class="pcard-foot">
+              <ul class="techs"><li class="ti" style="--c:#5FA04E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#nodedotjs"/></svg><span>Node.js</span></li><li class="ti" style="--c:#3178C6" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#typescript"/></svg><span>TypeScript</span></li><li class="ti" style="--c:#CB3837" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#npm"/></svg><span>npm</span></li></ul>
+              <div class="pcard-links"><a href="https://www.npmjs.com/package/geminiswitcher" target="_blank" rel="noopener" aria-label="npm" title="npm"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-web"/></svg></a><a href="https://github.com/yoshik08/agy-switcher" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg></a></div>
+            </div>
+          </div>
+        </article>
+        <article class="pcard">
+          <div class="pcard-shot"><img src="/assets/projects/spotlight.jpg" alt="" width="1280" height="720" loading="lazy"></div>
+          <div class="pcard-body">
+            <div class="pcard-head">
+              <div class="pcard-title"><h3><a href="/assets/spotlight-debug.apk">Spotlight Launcher</a></h3><span class="badge ship"><i></i>Shipped</span></div>
+              <span class="pcard-year">2026</span>
+            </div>
+            <p class="pcard-desc">A native Android launcher that opens straight into search in under a second, filters installed apps as you type and launches with one tap. Zero bloat.</p>
+            <div class="pcard-foot">
+              <ul class="techs"><li class="ti" style="--c:#7F52FF" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#kotlin"/></svg><span>Kotlin</span></li><li class="ti" style="--c:#3DDC84" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#android"/></svg><span>Android</span></li></ul>
+              <div class="pcard-links"><a href="/assets/spotlight-debug.apk" download aria-label="Download APK" title="Download APK"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-dl"/></svg></a></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
 
-  <!-- CTA -->
-  <section id="contact" class="sec">
-    <div class="cta">
-      <img src="/assets/pikachu.png" alt="" width="40" height="40">
-      <p>Hey, you scrolled this far, let's talk.</p>
-      <a class="btn btn-solid" href="mailto:me@yoshik.xyz"><svg viewBox="0 0 24 24"><use href="#i-mail"/></svg>me@yoshik.xyz</a>
-    </div>
-  </section>
+  <!-- about -->
+  <div class="container">
+    <section id="about" class="sec">
+      <h2 class="reveal">About</h2>
+      <div class="about reveal">
+        <div class="about-img"><img src="/assets/pikachu.png" alt="" width="160" height="160" loading="lazy"></div>
+        <div class="about-body">
+          <h3>yoshik</h3>
+          <p>I'm 18, from Hyderabad. I like building things that actually run: apps people tap, models that predict, and tools that save me five minutes every day. No work experience yet, just 11 shipped projects.</p>
+          <p class="label">Skills</p>
+          <ul class="techs techs-lg"><li class="ti" style="--c:#F7DF1E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#javascript"/></svg><span>JavaScript</span></li><li class="ti" style="--c:#3178C6" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#typescript"/></svg><span>TypeScript</span></li><li class="ti" style="--c:#5FA04E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#nodedotjs"/></svg><span>Node.js</span></li><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#express"/></svg><span>Express</span></li><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#nextdotjs"/></svg><span>Next.js</span></li><li class="ti" style="--c:#61DAFB" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#react"/></svg><span>React</span></li><li class="ti" style="--c:#47A248" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#mongodb"/></svg><span>MongoDB</span></li><li class="ti" style="--c:#4479A1" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#mysql"/></svg><span>SQL</span></li><li class="ti" style="--c:#06B6D4" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#tailwindcss"/></svg><span>Tailwind CSS</span></li><li class="ti" style="--c:#E34F26" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#html5"/></svg><span>HTML</span></li><li class="ti" style="--c:#663399" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#css"/></svg><span>CSS</span></li><li class="ti" style="--c:#3776AB" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#python"/></svg><span>Python</span></li><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#pandas"/></svg><span>pandas</span></li><li class="ti" style="--c:#F7931E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#scikitlearn"/></svg><span>scikit-learn</span></li><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#flask"/></svg><span>Flask</span></li><li class="ti" style="--c:#7F52FF" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#kotlin"/></svg><span>Kotlin</span></li><li class="ti" style="--c:#3DDC84" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#android"/></svg><span>Android</span></li><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#rust"/></svg><span>Rust</span></li><li class="ti" style="--c:#47848F" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#electron"/></svg><span>Electron</span></li><li class="ti" style="--c:#F03C2E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#git"/></svg><span>Git</span></li><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#github"/></svg><span>GitHub</span></li><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#vercel"/></svg><span>Vercel</span></li><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#render"/></svg><span>Render</span></li><li class="ti" style="--c:#FF6C37" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#postman"/></svg><span>Postman</span></li><li class="ti" style="--c:#3395FF" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#razorpay"/></svg><span>Razorpay</span></li></ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- live: spotify + discord -->
+  <div class="container">
+    <section id="live" class="sec">
+      <h2 class="reveal">Live</h2>
+      <div class="live-grid reveal">
+        <article class="row-card np">
+          <div class="np-art" id="spArt">♪</div>
+          <div class="np-body">
+            <p class="label">Now playing <span class="live-dot" id="spDot"></span><span class="audio-bars paused" id="audioBars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></p>
+            <p class="np-track" id="spTrack">nothing playing rn</p>
+            <p class="np-artist" id="spArtist">spotify</p>
+            <div class="np-bar"><i id="spProg"></i></div>
+          </div>
+          <button class="btn-outline np-lyrics" id="lyricsBtn" type="button" style="display:none">Lyrics <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </article>
+        <article class="row-card dc">
+          <div class="dc-ava" id="dcAva">y</div>
+          <div class="dc-body">
+            <p class="label">Discord <span class="live-dot" id="dcDot"></span></p>
+            <p class="dc-name" id="dcName">yoshik08</p>
+            <p class="dc-status" id="dcStatus">offline</p>
+          </div>
+          <div class="dc-actions">
+            <a class="btn-outline" id="dcOpen" href="https://discord.com/users/746561388612157460" target="_blank" rel="noopener">Open</a>
+            <button class="btn-outline btn-icon copy-ico" id="dcCopyName" type="button" aria-label="copy discord username" title="copy username"><svg class="ico-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="ico-check" aria-hidden="true"><use href="#i-check"/></svg></button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
 </main>
 
-<footer class="wrap foot">
-  <p class="muted">© 2026 yoshik</p>
-  <p class="muted">Design inspired by <a href="https://ramx.in" target="_blank" rel="noopener">ramx.in</a></p>
+<div class="bottom-fade" aria-hidden="true"></div>
+
+<!-- cta -->
+<div class="container cta-wrap" id="contact">
+  <div class="cta reveal">
+    <p class="cta-text">Hey, you scrolled this far, let's talk.</p>
+    <a class="cta-chip" href="mailto:me@yoshik.xyz">
+      <span class="cta-inner">
+        <span class="cta-me"><img src="/assets/pikachu.png" alt="" width="20" height="20"></span>
+        <span class="cta-you"><svg aria-hidden="true"><use href="#i-plus"/></svg><span>You</span></span>
+        <span class="cta-label">Send me an email</span>
+      </span>
+    </a>
+  </div>
+</div>
+
+<footer class="foot">
+  <div class="container foot-in">
+    <div class="foot-cols">
+      <div class="foot-col">
+        <p class="label">Navigate</p>
+        <nav class="foot-nav" aria-label="footer">
+          <a href="#top">Home</a>
+          <a href="#projects">Projects</a>
+          <a href="#about">About</a>
+          <a href="#live">Live</a>
+          <a href="/play">Play</a>
+          <a href="/type">Type</a>
+          <a href="/lyrics">Lyrics</a>
+          <a href="/attenly">Attenly</a>
+          <a href="/gba">GBA</a>
+          <a href="/engagement">Engagement</a>
+        </nav>
+      </div>
+      <div class="foot-col">
+        <p class="label">Connect</p>
+        <div class="foot-icons">
+          <a class="foot-icon" href="https://x.com/yoshik767" target="_blank" rel="noopener" title="X" aria-label="X"><svg aria-hidden="true"><use href="#s-x"/></svg></a>
+          <a class="foot-icon" href="https://www.linkedin.com/in/a-yoshik-212a75362/" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn"><svg aria-hidden="true"><use href="#s-in"/></svg></a>
+          <a class="foot-icon" href="https://github.com/yoshik08" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg aria-hidden="true"><use href="#s-gh"/></svg></a>
+          <a class="foot-icon" href="https://www.instagram.com/yoshik767/" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram"><svg aria-hidden="true"><use href="#s-ig"/></svg></a>
+          <a class="foot-icon" href="mailto:me@yoshik.xyz" title="Email" aria-label="Email"><svg aria-hidden="true"><use href="#s-mail"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <p>© 2026 yoshik. All rights reserved.</p>
+    </div>
+  </div>
 </footer>
 
 <!-- synced lyrics overlay -->
@@ -369,11 +416,36 @@
 
 
 <script>
-document.getElementById("themeBtn").addEventListener("click", function () {
-  var r = document.documentElement, t = r.getAttribute("data-theme") === "light" ? "dark" : "light";
-  r.setAttribute("data-theme", t);
-  try { localStorage.setItem("yk-theme", t); } catch (e) {}
-});
+(function () {
+  var root = document.documentElement;
+  /* theme toggle: circle reveal from the button (view transitions where supported) */
+  document.getElementById("themeBtn").addEventListener("click", function (e) {
+    var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+    var apply = function () {
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("yk-theme", next); } catch (err) {}
+    };
+    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) { apply(); return; }
+    var r = this.getBoundingClientRect();
+    root.style.setProperty("--vt-x", (r.left + r.width / 2) + "px");
+    root.style.setProperty("--vt-y", (r.top + r.height / 2) + "px");
+    document.startViewTransition(apply);
+  });
+  /* copy email */
+  var mc = document.getElementById("mailCopy");
+  mc.addEventListener("click", function () {
+    var done = function () { mc.classList.add("ok"); setTimeout(function () { mc.classList.remove("ok"); }, 1200); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText("me@yoshik.xyz").then(done, function () { location.href = "mailto:me@yoshik.xyz"; });
+    else location.href = "mailto:me@yoshik.xyz";
+  });
+  /* fade-in-up on view */
+  var els = document.querySelectorAll(".reveal");
+  if (!("IntersectionObserver" in window)) { els.forEach(function (el) { el.classList.add("in-view"); }); return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in-view"); io.unobserve(en.target); } });
+  }, { rootMargin: "0px 0px -40px 0px" });
+  els.forEach(function (el) { io.observe(el); });
+})();
 </script>
 <script src="/karaoke.js?v=v7" defer></script>
 <script src="/live.js?v=v9" defer></script>
