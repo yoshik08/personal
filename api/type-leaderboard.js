@@ -34,19 +34,27 @@ function cleanName(raw) {
 }
 
 const ipMap = new Map();
+const RATE_MS = 10000;
 
 export default async function handler(req, res) {
+  if (req.method !== "GET" && req.method !== "HEAD" && req.method !== "POST") {
+    res.setHeader("Allow", "GET, HEAD, POST");
+    return res.status(405).json({ error: "method not allowed" });
+  }
   try {
     const c = await col();
 
     if (req.method === "POST") {
-      const ip = req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown";
+      /* x-forwarded-for can be a list ("client, proxy1, ..."): the client is the first entry */
+      const ip = String(req.headers["x-forwarded-for"] || (req.socket && req.socket.remoteAddress) || "unknown")
+        .split(",")[0].trim();
       const now = Date.now();
-      if (ipMap.has(ip) && now - ipMap.get(ip) < 10000) {
+      if (ipMap.has(ip) && now - ipMap.get(ip) < RATE_MS) {
         return res.status(429).json({ error: "rate limited" });
       }
       ipMap.set(ip, now);
-      if (ipMap.size > 1000) ipMap.clear(); // simple eviction
+      /* evict only expired entries; clearing the whole map reset everyone's limit at once */
+      if (ipMap.size > 1000) for (const [k, t] of ipMap) if (now - t >= RATE_MS) ipMap.delete(k);
 
       const body = req.body || {};
       const name = cleanName(body.name);
@@ -54,16 +62,20 @@ export default async function handler(req, res) {
       const acc = Math.round(Number(body.acc));
       if (!name || !(wpm >= 0 && wpm <= 250) || !(acc >= 0 && acc <= 100))
         return res.status(400).json({ error: "bad score" });
-      const existing = await c.findOne({ name }, { projection: { wpm: 1 } });
-      if (!existing || wpm > existing.wpm) {
-        await c.updateOne(
-          { name },
+      /* atomic: only matches a row with a lower score (or none). a read-then-write here let two
+         concurrent submissions overwrite a personal best with the slower run */
+      try {
+        const r = await c.updateOne(
+          { name, wpm: { $lt: wpm } },
           { $set: { name, wpm, acc, ts: Date.now() } },
           { upsert: true }
         );
-        return res.status(200).json({ ok: true, best: true });
+        return res.status(200).json({ ok: true, best: r.modifiedCount > 0 || r.upsertedCount > 0 });
+      } catch (e) {
+        /* the name exists with an equal or better score: the upsert hits the unique index */
+        if (e && e.code === 11000) return res.status(200).json({ ok: true, best: false });
+        throw e;
       }
-      return res.status(200).json({ ok: true, best: false });
     }
 
     /* dedupe by name as a safety net — best score per name wins */
