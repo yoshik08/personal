@@ -73,7 +73,7 @@ const miniRow = (p, i) => `        <li class="mini">
           <div class="mini-panel" id="mini-${i}" hidden>
             <div class="mini-in">
               <p>${p.desc}</p>
-              <div class="mini-foot"><ul class="techs">${p.techs.map(chip).join('')}</ul><a class="mini-more" href="/projects/${p.slug}">Details <svg aria-hidden="true"><use href="#i-right"/></svg></a></div>
+              <div class="mini-foot"><ul class="techs">${p.techs.map(chip).join('')}</ul>${p.page === false ? `<div class="pcard-links">${linkIcons(p)}</div>` : `<a class="mini-more" href="/projects/${p.slug}">Details <svg aria-hidden="true"><use href="#i-right"/></svg></a>`}</div>
             </div>
           </div>
         </li>`;
@@ -237,7 +237,7 @@ ${featured.map(card).join('\n')}
         <div class="about-img"><img src="/assets/avatar.jpg" alt="" width="160" height="160" loading="lazy"></div>
         <div class="about-body">
           <h3>yoshik</h3>
-          <p>I'm 18, from Hyderabad. I like building things that actually run: apps people tap, models that predict, and tools that save me five minutes every day. No work experience yet, just ${projects.length} shipped projects.</p>
+          <p>I'm 18, from Hyderabad. I like building things that actually run: apps people tap, models that predict, and tools that save me five minutes every day. No work experience yet, just ${projects.length} projects so far.</p>
           <p class="label">Skills</p>
           <ul class="techs techs-lg">${SKILLS.map(chip).join('')}</ul>
         </div>
@@ -305,9 +305,10 @@ ${minis.map(miniRow).join('\n')}
 
 // ---------- case studies ----------
 const slugId = (s) => strip(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const paged = projects.filter((p) => p.page !== false);
 function caseStudy(p, i) {
-  const prev = projects[(i - 1 + projects.length) % projects.length];
-  const next = projects[(i + 1) % projects.length];
+  const prev = paged[(i - 1 + paged.length) % paged.length];
+  const next = paged[(i + 1) % paged.length];
   const sections = [];
   const h2 = (t) => `<h2 class="cs-h2" id="${slugId(t)}">${t}</h2>`;
   const para = (t) => `<p class="cs-p">${t}</p>`;
@@ -376,4 +377,4 @@ const out = (rel, html) => {
 };
 out('index.html', home);
 out('projects/index.html', list);
-projects.forEach((p, i) => out(`projects/${p.slug}/index.html`, caseStudy(p, i)));
+paged.forEach((p, i) => out(`projects/${p.slug}/index.html`, caseStudy(p, i)));
