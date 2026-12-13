@@ -1175,7 +1175,7 @@ function envelopeTarget(win, now) {
         return r.json();
       }).catch(function () { return { failed: true }; });
     }
-    Promise.all([getJson(base + "&mode=line"), getJson(base + "&mode=word")]).then(function(results) {
+    Promise.all([getJson(base + "&mode=line"), getJson(base + "&mode=word&fallback=0")]).then(function(results) {
       delete lyrInflight[key];
       var dLine = results[0], dWord = results[1];
       if ((dLine && dLine.rateLimited) || (dWord && dWord.rateLimited)) { var e = new Error("rate-limited"); e.rate = true; throw e; }
@@ -1203,7 +1203,7 @@ function envelopeTarget(win, now) {
          in the background so karaoke can still switch on, instead of staying line-only forever */
       if (entry.wordFailed && entry.lines) {
         setTimeout(function () {
-          getJson(base + "&mode=word").then(function (dw) {
+          getJson(base + "&mode=word&fallback=0").then(function (dw) {
             if (dw && dw.lines && dw.lines.length && dw.wordSync) {
               entry.wordLines = dw.lines;
               entry.calibProvider = dw.calib ? dw.calib.provider : null;
