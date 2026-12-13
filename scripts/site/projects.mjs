@@ -594,6 +594,17 @@ export const projects = [
     outro: 'Install it with <code>npm install -g geminiswitcher</code>.',
   },
   {
+    slug: 'mcq-lens',
+    title: 'MCQ Lens',
+    year: 2026,
+    kind: 'mini',
+    page: false,
+    status: 'ship',
+    desc: "A Chrome extension for practice quizzes: it finds the multiple-choice questions on the page, asks Google AI Mode in your own browser, and highlights the suggested option. It never ticks or submits anything, and handles Moodle, Canvas and Google Forms style pages.",
+    techs: [T.ts, T.chrome],
+    links: {},
+  },
+  {
     slug: 'type',
     title: 'Type',
     year: 2026,
