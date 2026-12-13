@@ -92,6 +92,9 @@
   var pose = "sit", frame = 0, lastFrame = 0, lastMove = performance.now();
   var jumpT = -1, hearts = [], blinkUntil = 0;
   var W = GW * SCALE, H = GH * SCALE;
+  /* a position saved in a wider window can be off screen in this one */
+  x = tx = Math.max(4, Math.min(innerWidth - W - 4, x)); y = ty = Math.max(4, Math.min(innerHeight - H - 4, y));
+  var lastSig = "", lastTf = "", lastVis = "";
 
   function setTarget(cx, cy) {
     /* sit just below-left of the cursor so it never covers what you're pointing at */
@@ -130,13 +133,21 @@
     if (pose === "sit" && Math.random() < 0.004) blinkUntil = now + 140;
 
     var hop = jumpT >= 0 ? Math.sin(jumpT / 24 * Math.PI) * 10 : (pose === "fly" ? Math.sin(now / 90) * 2 : 0);
-    cv.style.transform = "translate3d(" + x.toFixed(1) + "px," + (y - hop).toFixed(1) + "px,0)";
-    cv.style.visibility = overlay && overlay.classList.contains("open") ? "hidden" : "visible";
+    /* only touch the dom and redraw when something changed: sitting or asleep, most frames are
+       identical, and this used to clear and repaint the canvas 60 times a second regardless */
+    var tf = "translate3d(" + x.toFixed(1) + "px," + (y - hop).toFixed(1) + "px,0)";
+    if (tf !== lastTf) { cv.style.transform = tf; lastTf = tf; }
+    var vis = overlay && overlay.classList.contains("open") ? "hidden" : "visible";
+    if (vis !== lastVis) { cv.style.visibility = vis; lastVis = vis; }
+    var drawPose = jumpT >= 0 ? "jump" : pose, blinking = now < blinkUntil;
+    var sig = drawPose + frame + face + blinking + (pose === "sleep" ? Math.floor((now / 700) % 3 * 8) : "");
+    if (sig === lastSig && !hearts.length) { requestAnimationFrame(tick); return; }
+    lastSig = sig;
 
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.save();
     if (face < 0) { ctx.translate(cv.width, 0); ctx.scale(-1, 1); }
-    drawDog(jumpT >= 0 ? "jump" : pose, frame, now < blinkUntil);
+    drawDog(drawPose, frame, blinking);
     ctx.restore();
     /* hearts float up from the dog; z's while asleep */
     hearts = hearts.filter(function (hh) { hh.t += dt; return hh.t < 40; });
