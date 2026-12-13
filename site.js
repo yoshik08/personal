@@ -8,6 +8,11 @@
   var themeBtn = document.getElementById("themeBtn");
   if (themeBtn) themeBtn.addEventListener("click", function () {
     var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+    if (!reduce) {
+      themeBtn.classList.remove("pop");
+      void themeBtn.offsetWidth; /* restart the animation on quick repeat clicks */
+      themeBtn.classList.add("pop");
+    }
     var apply = function () {
       root.setAttribute("data-theme", next);
       try { localStorage.setItem("yk-theme", next); } catch (e) {}
@@ -18,6 +23,8 @@
     root.style.setProperty("--vt-y", (r.top + r.height / 2) + "px");
     document.startViewTransition(apply);
   });
+
+  if (themeBtn) themeBtn.addEventListener("animationend", function () { themeBtn.classList.remove("pop"); });
 
   /* copy email (homepage) */
   var mc = document.getElementById("mailCopy");

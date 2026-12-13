@@ -9,7 +9,7 @@ import { projects } from './projects.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
 const read = (p) => readFileSync(join(HERE, p), 'utf8');
-const V = 'v11'; // bump to bust caches for style.css / site.js
+const V = 'v12'; // bump to bust caches for style.css / site.js
 
 const QUOTE = 'you met me at a very claude time in my life';
 const NAV = [['Home', '/'], ['Projects', '/projects'], ['About', '/#about'], ['Live', '/#live']];
@@ -24,7 +24,7 @@ const SOCIALS = [
 const extraSymbols = `  <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-quote" viewBox="0 0 32 32"><path d="M4 22.5C4 16 7.2 10.6 13 8l1.3 2.4c-3.4 1.8-5.3 4.4-5.6 7.6H13V26H4v-3.5zm14 0C18 16 21.2 10.6 27 8l1.3 2.4c-3.4 1.8-5.3 4.4-5.6 7.6H27V26h-9v-3.5z" fill="currentColor"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M9 13h6M7 16h10"/></g></symbol>
 </svg>
 `;
 const sprite = read('partials/sprite.svg.html').replace(/<\/svg>\n$/, extraSymbols);
@@ -38,7 +38,6 @@ const ext = (h) => (isExt(h) ? ' target="_blank" rel="noopener"' : '');
 // ---------- small partials ----------
 const chip = ([id, name, c]) => `<li class="ti"${c ? ` style="--c:${c}"` : ''} tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#${id}"/></svg><span>${name}</span></li>`;
 const tchip = ([id, name, c]) => `<span class="tchip"${c ? ` style="--c:${c}"` : ''} tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#${id}"/></svg><span>${name}</span></span>`;
-const skill = (id, name, c) => `<span class="skill"${c ? ` style="--c:${c}"` : ''}><svg aria-hidden="true"><use href="/assets/tech.svg#${id}"/></svg><b>${name}</b></span>`;
 const socialA = (cls, [n, h, i]) => `<a class="${cls}" href="${h}"${ext(h)} title="${n}" aria-label="${n}"><svg aria-hidden="true"><use href="#${i}"/></svg></a>`;
 const badge = (p) => (p.status === 'live' ? '<span class="badge live"><i></i>Live</span>' : '<span class="badge ship"><i></i>Shipped</span>');
 
@@ -117,26 +116,29 @@ ${sprite}
     <nav class="nav-links" aria-label="primary">
       ${NAV.map(([l, h]) => `<a href="${h}"${(h === path || (h === '/projects' && path.startsWith('/projects'))) ? ' aria-current="page"' : ''}>${l}</a>`).join('\n      ')}
     </nav>
-    <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle theme" title="Toggle theme">
-      <svg class="sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="moon" aria-hidden="true"><use href="#i-moon"/></svg>
-    </button>
+    <div class="nav-r">
+      ${path === '/' ? '<a class="type-cta" href="/type"><svg aria-hidden="true"><use href="#i-key"/></svg><span class="md-only">Beat me in a typing test</span><span class="sm-only">Typing test</span></a>' : ''}
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle theme" title="Toggle theme">
+        <svg class="sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="moon" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+    </div>
   </div>
 </header>
 `;
 }
 
-function foot({ scripts = '' } = {}) {
-  return `
-<div class="bottom-fade" aria-hidden="true"></div>
-
+function foot({ scripts = '', quote = false } = {}) {
+  const q = quote ? `
 <div class="container quote-wrap">
   <figure class="quote reveal">
-    <svg class="quote-mark" aria-hidden="true"><use href="#i-quote"/></svg>
     <blockquote>"${QUOTE}"</blockquote>
     <figcaption>— yoshik</figcaption>
   </figure>
 </div>
-
+` : '\n<div class="pre-foot" aria-hidden="true"></div>\n';
+  return `
+<div class="bottom-fade" aria-hidden="true"></div>
+${q}
 <footer class="foot">
   <div class="container foot-in">
     <div class="foot-cols">
@@ -168,6 +170,7 @@ function foot({ scripts = '' } = {}) {
   </div>
 </footer>
 ${scripts}<script src="/site.js?v=${V}" defer></script>
+<script src="/dog.js?v=${V}" defer></script>
 </body>
 </html>
 `;
@@ -201,7 +204,7 @@ const home = head({ title: 'yoshik — developer', desc: 'yoshik builds full-sta
           </p>
         </div>
       </div>
-      <p class="hero-desc">I build full-stack apps, Android tools and ML models with ${skill('nodedotjs', 'Node.js', '#5FA04E')} ${skill('typescript', 'TypeScript', '#3178C6')} ${skill('nextdotjs', 'Next.js')} ${skill('mongodb', 'MongoDB', '#47A248')} and ${skill('kotlin', 'Kotlin', '#7F52FF')}. I ship things, break them, and ship them again.</p>
+      <p class="hero-desc">I build full-stack apps, Android apps and ML models.</p>
       <div class="sp-row">
         <p class="sp-line">
           <a class="sp-glyph" href="https://open.spotify.com/user/31updzcpgn2v2oxgmn6jcijtmxyi" target="_blank" rel="noopener" aria-label="Spotify profile"><img src="/assets/spotify.png" alt="" width="16" height="16"></a>
@@ -273,7 +276,7 @@ ${featured.map(card).join('\n')}
     </section>
   </div>
 </main>
-` + foot({ scripts: `\n${overlay}\n<script src="/karaoke.js?v=v7" defer></script>\n<script src="/live.js?v=v9" defer></script>\n` });
+` + foot({ quote: true, scripts: `\n${overlay}\n<script src="/karaoke.js?v=v7" defer></script>\n<script src="/live.js?v=v9" defer></script>\n` });
 
 // ---------- /projects ----------
 const grid = projects.filter((p) => p.kind === 'grid');
