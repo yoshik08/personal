@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="assets/og-image.png" width="100%" alt="yoshik.xyz">
-</p>
+
 
 <p align="center">
   <img alt="Static site" src="https://img.shields.io/badge/site-static%20HTML%20%C2%B7%20CSS%20%C2%B7%20JS-f5f5f7?style=for-the-badge&labelColor=1c1c1e">
