@@ -1,0 +1,33 @@
+# yoshik.xyz
+
+> Personal site of Yoshik, a developer who builds desktop apps, Android tools, browser extensions, web apps and ML models. Each project below has its own page on this site and, where public, its source on GitHub (github.com/yoshik08).
+
+## Apps and tools
+
+- [SexyVal](https://yoshik.xyz/projects/sexyval): free Valorant companion app for Windows and Android (store, Night Market, collection, ranks, live match info). Source: https://github.com/yoshik08/sexyval
+- [Cadence](https://yoshik.xyz/projects/cadence): lightweight Spotify desktop client for Windows, written in Rust. Source: https://github.com/yoshik08/cadence
+- [Flick](https://yoshik.xyz/projects/flick): Spotlight-style universal search for Android. Source: https://github.com/yoshik08/flick
+- [Attenly](https://yoshik.xyz/attenly): KL University attendance tracker (attendance, classes you can skip, timetable, CGPA). Project page: https://yoshik.xyz/projects/attenly. Source: https://github.com/yoshik08/attenly
+- [GeminiSwitcher](https://yoshik.xyz/projects/geminiswitcher): CLI wrapper for the Google Antigravity CLI with several Google accounts. Source: https://github.com/yoshik08/agy-switcher
+
+## Browser extensions
+
+- [TheGram](https://yoshik.xyz/projects/thegram): open source extension that customizes Instagram Web in your existing session (Chrome, Firefox). Source: https://github.com/yoshik08/TheGram-Extension
+- [Rosint](https://yoshik.xyz/projects/rosint): shows the posts and comments of Reddit profiles that hide their history, from public archives (Chromium, Firefox). Source: https://github.com/yoshik08/ROSINT-Extension
+
+## Web apps
+
+- [GBA](https://yoshik.xyz/gba): Game Boy Advance emulator in the browser (mGBA in WebAssembly, cloud saves). Source: https://github.com/yoshik08/gba
+- [Lyrics](https://yoshik.xyz/lyrics): synced, word-level karaoke lyrics for what you play on Spotify. Source: https://github.com/yoshik08/lyrics
+- [Notely](https://yoshik.xyz/notes): handwritten notes on an infinite page, made for Apple Pencil. Source: https://github.com/yoshik08/yoshik-notes
+- [Play](https://yoshik.xyz/projects/play): a private library for the songs you own.
+
+## Student projects
+
+- [Engagement Predictor](https://yoshik.xyz/engagement): trains a model on your post data in the browser. Source: https://github.com/yoshik08/Team21-Engagement-Classification
+- [SportSphere](https://yoshik.xyz/sportsphere): sports venue, program and coach booking. Source: https://github.com/yoshik08/DBSE-PROJECT
+
+## Optional
+
+- [All projects](https://yoshik.xyz/projects)
+- [Source of this site](https://github.com/yoshik08/personal)
