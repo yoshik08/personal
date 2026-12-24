@@ -69,7 +69,7 @@ if (wall) {
     trades.forEach((t) => t.stop()); wall.textContent = ''; trades = [];
     // Lines of 4 and 3 in turn, and never a single one left over
     for (let i = 0, r = 0; i < show.length; r++) {
-      let q = n === 1 ? 1 : r % 2 ? n - 1 : n; const left = show.length - i; if (left <= n) q = left; else if (left - q === 1) q -= 1;
+      let q = n === 1 ? 1 : r % 2 ? n - 1 : n; const left = show.length - i; if (left <= n) q = left; else if (q > 2 && left - q === 1) q -= 1;
       const line = Object.assign(document.createElement('div'), { className: 'trade covers' }); line.dataset.n = q; line.append(...show.slice(i, i + q)); wall.append(line); i += q; trades.push(new Trade(line));
     }
   };
@@ -125,7 +125,7 @@ $$('[data-embed]').forEach((f) => f.querySelector('.embed-go').addEventListener(
 
 // ---------- the cover becomes the page, and the page the cover again ----------
 const slug = (u) => (new URL(u).pathname.match(/^\/projects\/([\w-]+)/) || [])[1];
-const mark = (el, vt) => { if (!el) return; el.style.viewTransitionName = 'cover'; vt.finished.finally(() => { el.style.viewTransitionName = ''; }); };
+const mark = (el, vt) => { if (!el) return; el.style.viewTransitionName = 'cover'; const off = () => { el.style.viewTransitionName = ''; }; vt.finished.then(off, off); };
 const inView = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
 addEventListener('pageswap', (e) => { const to = e.viewTransition && e.activation?.entry?.url && slug(e.activation.entry.url); if (!to) { const t = document.querySelector('.top'); if (e.viewTransition && t && inView(t)) mark(t, e.viewTransition); return; } mark($$(`.cov[data-slug="${to}"]`).find(inView), e.viewTransition); });
 addEventListener('pagereveal', (e) => {

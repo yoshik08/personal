@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { front, lamps, work } from './catalog.mjs';
-import { esc, ext, id, kit, strip } from './kit.mjs';
+import { esc, ext, kit, stamp, strip } from './kit.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
@@ -28,7 +28,7 @@ const LINKS = [['GitHub', 'https://github.com/yoshik08'], ['LinkedIn', 'https://
 
 // ---------- a cover: the thumbnail of a project, the same everywhere ----------
 const has = (p, f) => existsSync(join(ROOT, 'assets/work', p.slug, f));
-const src = (p, f) => `/assets/work/${p.slug}/${f}`;
+const src = (p, f) => stamp(ROOT, `/assets/work/${p.slug}/${f}`);
 function shot(p, name) {
   if (!has(p, name + '.webp')) { if (draft) return '<div class="m none"></div>'; throw new Error(`${p.slug}: no ${name}.webp`); }
   return has(p, name + '.mp4')
@@ -54,6 +54,7 @@ function page({ path, name, desc, image, body, css = [], js = [], cls = '', head
 <meta name="description" content="${esc(desc)}">
 <meta name="theme-color" content="${color}">
 <meta name="color-scheme" content="dark">
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 <link rel="canonical" href="${url}">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/full.woff2" as="font" type="font/woff2" crossorigin>
@@ -102,7 +103,7 @@ const home = page({
   <canvas aria-hidden="true"></canvas>
   ${nav('', true)}
   <h1 class="sr">yoshik, software developer</h1>
-  <div class="lamps">${lamps.map((s, i) => { const p = by[s]; return `<a class="lamp" href="/projects/${s}" data-name="${p.title}" data-line="${esc(p.line)}" data-c="${p.c}" data-cover="/assets/room/${s}.webp"${existsSync(join(ROOT, `assets/room/${s}.mp4`)) ? ` data-film="/assets/room/${s}.mp4"` : ''}><span class="lamp-t" aria-hidden="true">${'YOSHIK'[i]}</span><span class="sr">${p.title}</span></a>`; }).join('')}</div>
+  <div class="lamps">${lamps.map((s, i) => { const p = by[s]; return `<a class="lamp" href="/projects/${s}" data-name="${p.title}" data-line="${esc(p.line)}" data-c="${p.c}" data-cover="${stamp(ROOT, `/assets/room/${s}.webp`)}"${existsSync(join(ROOT, `assets/room/${s}.mp4`)) ? ` data-film="${stamp(ROOT, `/assets/room/${s}.mp4`)}"` : ''}><span class="lamp-t" aria-hidden="true">${'YOSHIK'[i]}</span><span class="sr">${p.title}</span></a>`; }).join('')}</div>
   <div class="under"><p class="say">Software developer</p><div class="tell" inert><p class="tell-n"></p><p class="tell-l"></p><a class="tell-a" href="/projects">Open</a></div></div>
   <button class="pause" type="button" aria-label="Stop the letters from opening by themselves">Pause</button>
 </div>
@@ -139,7 +140,8 @@ ${foot()}`,
 for (const [i, p] of work.entries()) {
   const file = join(HERE, 'work', p.slug + '.mjs');
   if (!existsSync(file)) { if (draft) { console.log('no page yet:', p.slug); continue; } throw new Error('no page: ' + p.slug); }
-  const blocks = (await import(pathToFileURL(file))).default(kit(p, ROOT), p).filter(Boolean).join('\n');
+  let blocks;
+  try { blocks = (await import(pathToFileURL(file))).default(kit(p, ROOT), p).filter(Boolean).join('\n'); } catch (e) { if (!draft) throw e; console.log('SKIPPED', p.slug, '-', e.message); continue; }
   const css = existsSync(join(HERE, 'work', p.slug + '.css')), js = existsSync(join(HERE, 'work', p.slug + '.js'));
   if (css) put(`projects/${p.slug}/page.css`, readFileSync(join(HERE, 'work', p.slug + '.css'), 'utf8'));
   if (js) put(`projects/${p.slug}/page.js`, readFileSync(join(HERE, 'work', p.slug + '.js'), 'utf8'));

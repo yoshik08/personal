@@ -1,5 +1,6 @@
 // The building blocks of a project page. work/<slug>.mjs exports default (k) => [ ...blocks ] and gets this kit, bound to its slug.
 import { existsSync, readFileSync, openSync, readSync, closeSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -16,6 +17,9 @@ export function size(file) {
   if (t === 'VP8L') { const v = b.readUInt32LE(21); return [(v & 0x3fff) + 1, ((v >> 14) & 0x3fff) + 1]; }
   throw new Error('not a WebP: ' + file);
 }
+
+/** The address of a file with its own fingerprint, because /assets is cached for a year. */
+export const stamp = (ROOT, url) => `${url}?v=${createHash('md5').update(readFileSync(join(ROOT, url))).digest('hex').slice(0, 6)}`;
 
 const KEY = {
   rust: 'as async await break const continue crate dyn else enum extern false fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait true type unsafe use where while',
@@ -48,8 +52,8 @@ export function kit(p, ROOT) {
     if (!existsSync(real(name + '.webp'))) throw new Error(`${p.slug}: assets/work/${p.slug}/${name}.webp is missing`);
     const [w, h] = size(real(name + '.webp'));
     const st = ` style="aspect-ratio:${w}/${h}${fit}"`;
-    if (existsSync(real(name + '.mp4'))) return `<video class="m" src="${dir}${name}.mp4" poster="${dir}${name}.webp" width="${w}" height="${h}"${st} muted loop playsinline preload="none" aria-label="${esc(alt)}"></video>`;
-    return `<img class="m" src="${dir}${name}.webp" alt="${esc(alt)}" width="${w}" height="${h}"${st} ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+    if (existsSync(real(name + '.mp4'))) return `<video class="m" src="${stamp(ROOT, `${dir}${name}.mp4`)}" poster="${stamp(ROOT, `${dir}${name}.webp`)}" width="${w}" height="${h}"${st} muted loop playsinline preload="none" aria-label="${esc(alt)}"></video>`;
+    return `<img class="m" src="${stamp(ROOT, `${dir}${name}.webp`)}" alt="${esc(alt)}" width="${w}" height="${h}"${st} ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
   };
   const cap = (t) => (t ? `<figcaption>${t}</figcaption>` : '');
   const paras = (t) => [].concat(t).map((x) => (/^\s*<(ul|ol|p|div|table|dl|figure)/.test(x) ? x : `<p>${x}</p>`)).join('\n');
