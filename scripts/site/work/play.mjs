@@ -1,7 +1,6 @@
 export default (k) => [
-  k.text('The title is the seek bar', [
-    'A song plays, and its name runs across the whole screen, bright as far as the song has got. Drag along the letters to move through it.',
-    'The words stand above it on a wall, lit one at a time as they are sung. They are found on their own when a song is added, from open sources, and kept with it.',
+  k.text('The words find themselves', [
+    'When a song is added, its words are looked up in open sources and kept with it. They stand on a wall and light up one at a time as they are sung, or a line at a time when nobody has timed the words.',
   ]),
   k.film('queue', 'A favourite is marked, the queue opens, a song is moved up and played', 'The queue. A song without a cover gets one drawn from its name. Songs here are invented, and Play opens with them for anyone without an account.'),
   k.demo('Three songs that do not exist', [

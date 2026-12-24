@@ -5,7 +5,6 @@ import { auth } from "./auth.js";
 import { lib } from "./library.js";
 import { player } from "./player.js";
 import { LyricsView, timingSheet, warmLyrics } from "./lyrics.js";
-import { fitLine, fontReady } from "./fit.js";
 import { demo } from "./demo.js";
 import { artOf, fallbackOf, accentOf } from "./art.js";
 import { reviewUploads, chooseFiles } from "./upload.js";
@@ -21,8 +20,7 @@ const transport = (big) => `
   <button class="pp${big ? " xxl" : ""}" data-act="toggle" aria-label="Play">${icon("play", true, "i-play")}${icon("pause", true, "i-pause")}<span class="pp-spin"></span></button>
   <button class="iconbtn${big ? " xl" : ""}" data-act="next" aria-label="Next">${icon("skip-forward", true)}</button>
   <button class="iconbtn tog" data-act="repeat" aria-label="Repeat">${icon("repeat", false, "i-rep")}${icon("repeat-once", false, "i-rep1")}</button>`;
-/* the title of the song is the seek bar: as wide as the room, bright as far as the song has got */
-const titleBar = `<div class="title" data-scrub="seek"><b class="tt-dim" aria-hidden="true"></b><b class="tt-lit" aria-hidden="true"></b><i class="s-tip"></i></div>`;
+const seekBar = `<div class="seek"><span class="t-cur">0:00</span><div class="scrub" data-scrub="seek"></div><span class="t-dur">0:00</span></div>`;
 
 function shell() {
   const nav = [["library", "#/", "vinyl-record", "Songs"], ["liked", "#/favourites", "heart", "Favourites"], ["playlists", "#/playlists", "playlist", "Playlists"], ["settings", "#/settings", "gear-six", "Settings"]];
@@ -34,13 +32,12 @@ function shell() {
   $("#side [data-add]").onclick = () => auth.user ? chooseFiles() : auth.signIn();
 
   $("#dock").innerHTML = `
-    ${titleBar}
+    ${seekBar}
     <div class="dk-row">
       <button class="dk-now" data-open aria-label="Open now playing"><img alt=""><span><b class="dk-t"></b><span class="dk-a"></span></span></button>
       <button class="iconbtn tog like" data-act="like" aria-label="Favourite">${icon("heart", false, "l0")}${icon("heart", true, "l1")}</button>
       <div class="dk-ctrls">${transport()}</div>
       <div class="dk-right">
-        <span class="dk-time"><span class="t-cur">0:00</span> / <span class="t-dur">0:00</span></span>
         <button class="btn soft sm tog" data-act="lyrics">Lyrics</button>
         <button class="btn soft sm tog" data-act="queue">Queue</button>
         <div class="vol"><button class="iconbtn" data-act="mute" aria-label="Mute">${icon("speaker-high", false, "i-vol")}${icon("speaker-x", false, "i-mute")}</button><div class="scrub" data-scrub="vol"></div></div>
@@ -60,39 +57,23 @@ function shell() {
       <div class="np-panel lyrics" id="lyrics"></div>
       <div class="np-panel queue" id="queue" hidden></div>
     </div>
-    <div class="np-foot">${titleBar}
-      <div class="np-times"><span class="t-cur">0:00</span><span class="t-left">-0:00</span></div>
+    <div class="np-foot">${seekBar}
       <div class="np-ctrls">${transport(true)}</div>
       <div class="np-extra"><button class="iconbtn lg tog like" data-act="like" aria-label="Favourite">${icon("heart", false, "l0")}${icon("heart", true, "l1")}</button><button class="iconbtn lg" data-np-more aria-label="More">${icon("dots-three")}</button></div>
     </div>`;
 }
 
-/* ---------- the title ---------- */
-function fitTitles() {
-  const s = player.current;
-  if (!s) return;
-  const text = s.name.toUpperCase();
-  $$(".title").forEach((el) => {
-    const w = el.clientWidth, cap = parseFloat(getComputedStyle(el.firstElementChild).fontSize);
-    if (!w || !cap) return;
-    const f = fitLine(text, w, cap);
-    el.querySelectorAll("b").forEach((b) => { b.textContent = text; b.style.fontStretch = f.stretch.toFixed(1) + "%"; b.style.transform = `scaleX(${f.scale.toFixed(4)})`; });
-  });
-}
-
 /* ---------- scrubbers (seek + volume), pointer + keyboard ---------- */
 const scrubs = [];
 function makeScrub(el, { get, set, step, label, preview }) {
-  const title = el.classList.contains("title");
-  if (!title) el.innerHTML = `<div class="s-track"><i class="s-fill"></i><i class="s-knob"></i></div>`;
+  el.innerHTML = `<div class="s-track"><i class="s-fill"></i><i class="s-knob"></i></div>${preview ? `<span class="s-tip"></span>` : ""}`;
   el.tabIndex = 0;
   el.setAttribute("role", "slider");
   el.setAttribute("aria-label", label);
   const fill = el.querySelector(".s-fill"), knob = el.querySelector(".s-knob"), tip = el.querySelector(".s-tip");
   let drag = null;
   const frac = (e) => { const r = el.getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width, 0, 1); };
-  const lit = el.querySelector(".tt-lit");
-  const paint = (f) => { if (title) { lit.parentNode.style.setProperty("--p", (f * 100).toFixed(2) + "%"); return; } fill.style.transform = `scaleX(${f})`; knob.style.left = f * 100 + "%"; };
+  const paint = (f) => { fill.style.transform = `scaleX(${f})`; knob.style.left = f * 100 + "%"; };
   el.addEventListener("pointerdown", (e) => {
     if (e.button) return;
     drag = frac(e);
@@ -149,9 +130,7 @@ function syncTrack() {
   $$("#dock img, #np .np-art img, #np .np-thumb, #np .np-bg img").forEach((im) => { if (im.src !== art) { im.dataset.fb = fb; im.src = art; } });
   $$(".dk-t, .np-t").forEach((e) => { e.textContent = s.name; });
   $$(".dk-a, .np-a").forEach((e) => { e.textContent = s.artist || "Unknown artist"; });
-  $$(".title").forEach((e) => e.setAttribute("aria-label", "Seek in " + s.name));
   $$("[data-act=like]").forEach((b) => { b.classList.toggle("on", !!s.liked); b.setAttribute("aria-pressed", String(!!s.liked)); });
-  fitTitles();
   warmLyrics(s); warmLyrics(player.queue[player.index + 1]);
   document.title = `${s.name}${s.artist ? ", " + s.artist : ""}`;
   accentOf(s).then((c) => {
@@ -179,7 +158,6 @@ function syncTime() {
   const d = player.duration, t = player.time;
   $$(".t-cur").forEach((e) => { e.textContent = fmtTime(t); });
   $$(".t-dur").forEach((e) => { e.textContent = fmtTime(d); });
-  $$(".t-left").forEach((e) => { e.textContent = "-" + fmtTime(Math.max(0, d - t)); });
   scrubs.forEach((x) => x.update());
 }
 function syncVolume() {
@@ -208,7 +186,7 @@ function openNP(tab) {
     }
   }
   setTab(npTab);
-  syncTrack(); syncState(); syncTime(); fitTitles();
+  syncTrack(); syncState(); syncTime();
 }
 function closeNP() {
   const np = $("#np");
@@ -263,7 +241,7 @@ function renderQueue() {
 function swipeToClose(np) {
   let y0 = null, dy = 0, t0 = 0;
   np.addEventListener("pointerdown", (e) => {
-    if (!phone() || e.target.closest(".scrub, .title, .np-panel, button, input")) return;
+    if (!phone() || e.target.closest(".scrub, .np-panel, button, input")) return;
     y0 = e.clientY; dy = 0; t0 = performance.now();
   });
   np.addEventListener("pointermove", (e) => {
@@ -413,7 +391,7 @@ function wire() {
   });
   // mini-player on phones: the whole bar opens now playing
   $("#dock").addEventListener("click", (e) => {
-    if (phone() && !e.target.closest("[data-act], [data-open], .title")) openNP();
+    if (phone() && !e.target.closest("[data-act], [data-open], .scrub")) openNP();
   });
 
   $$("[data-scrub=seek]").forEach((el) => makeScrub(el, {
@@ -439,7 +417,6 @@ function wire() {
     else { player.reset(); lib.reset(); }
     route();
   });
-  addEventListener("resize", fitTitles); fontReady.then(fitTitles);
   bus.on("lib", () => { if (lib.status === "ready" && !player.current) player.restore(); });
   bus.on("storage:fallback", () => toast("Google Drive is offline, so these went to backup storage. They play normally.", { ms: 6000 }));
 
