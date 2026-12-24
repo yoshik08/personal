@@ -1,320 +1,105 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>yoshik — developer</title>
-<meta name="description" content="yoshik builds full-stack apps, android tools and ml models.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>yoshik</title>
+<meta name="description" content="Software developer">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://yoshik.xyz/">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Person","name":"Yoshik","url":"https://yoshik.xyz/","sameAs":["https://github.com/yoshik08"],"knowsAbout":["Web development","Android development","Rust","TypeScript","Machine learning"]}
-</script>
-<meta name="theme-color" content="#100f0f">
-<script>
-(function () {
-  var r = document.documentElement;
-  r.className += " js";
-  try {
-    var t = localStorage.getItem("yk-theme");
-    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-    r.setAttribute("data-theme", t);
-    if (t === "light") document.querySelector('meta[name="theme-color"]').content = "#f9f9f9";
-  } catch (e) {}
-})();
-</script>
-<link rel="preload" href="/assets/fonts/hanken-grotesk-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/fonts.css">
-<link rel="stylesheet" href="/style.css?v=v14">
-<link rel="stylesheet" href="/karaoke.css?v=v7">
-<link rel="stylesheet" href="/lyrics.css?v=v7">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/full.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/room/letters.png" as="image">
+<link rel="stylesheet" href="/site.css?v=00a5a6ac">
+<link rel="stylesheet" href="/karaoke.css?v=f93ccb33">
+<link rel="stylesheet" href="/lyrics.css?v=3b9eb1c4">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yoshik.xyz/">
-<meta property="og:title" content="yoshik — developer">
-<meta property="og:description" content="yoshik builds full-stack apps, android tools and ml models.">
-<meta property="og:image" content="https://yoshik.xyz/assets/og-image.png">
+<meta property="og:title" content="yoshik">
+<meta property="og:description" content="Software developer">
+<meta property="og:image" content="https://yoshik.xyz/assets/embed.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Yoshik","alternateName":"yoshik08","url":"https://yoshik.xyz/","jobTitle":"Software developer","sameAs":["https://github.com/yoshik08","https://www.linkedin.com/in/a-yoshik-212a75362/","https://x.com/yoshik767","https://www.instagram.com/yoshik767/"]}</script>
 </head>
-<body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.2-.4-1.3.1-2.6 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.3.2 2.4.1 2.6.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></symbol>
-  <symbol id="i-x" viewBox="0 0 24 24"><path fill="currentColor" d="M17.7 3H21l-7.3 8.3L22.2 21h-6.7l-5.2-6.2L4.4 21H1l7.8-8.9L1.8 3h6.9l4.7 5.7L17.7 3zm-1.2 16h1.9L6.6 4.9H4.6L16.5 19z"/></symbol>
-  <symbol id="i-ig" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 8.8A3.2 3.2 0 1 0 12 15.2 3.2 3.2 0 0 0 12 8.8z"/><rect x="4" y="4" width="16" height="16" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor"/></symbol>
-  <symbol id="i-in" viewBox="0 0 24 24"><path fill="currentColor" d="M6.9 8.6H3.6V21h3.3V8.6zM5.2 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM21 13.4c0-3.2-1.7-4.7-4-4.7-1.8 0-2.7 1-3.1 1.7V8.6h-3.3V21h3.3v-6.6c0-1.6.8-2.5 2.1-2.5 1.2 0 1.9.8 1.9 2.5V21H21v-7.6z"/></symbol>
-  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
-  <symbol id="i-web" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></g></symbol>
-  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></symbol>
-  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-  <symbol id="s-in" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></g></symbol>
-  <symbol id="s-gh" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></g></symbol>
-  <symbol id="s-ig" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></g></symbol>
-  <symbol id="s-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></g></symbol>
-  <symbol id="s-x" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l11.7 16H20L8.3 4H4zM4 20l6.8-6.8M20 4l-6.6 6.6"/></g></symbol>
-  <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></g></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-  <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M9 13h6M7 16h10"/></g></symbol>
-</svg>
-
-<header class="nav">
-  <div class="container nav-in">
-    <nav class="nav-links" aria-label="primary">
-      <a href="/" aria-current="page">Home</a>
-      <a href="/projects">Projects</a>
-      <a href="/#about">About</a>
-      <a href="/#live">Live</a>
-    </nav>
-    <div class="nav-r">
-      <a class="type-cta" href="/type"><svg aria-hidden="true"><use href="#i-key"/></svg><span class="md-only">Beat me in a typing test</span><span class="sm-only">Typing test</span></a>
-      <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle theme" title="Toggle theme">
-        <svg class="sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="moon" aria-hidden="true"><use href="#i-moon"/></svg>
-      </button>
-    </div>
-  </div>
-</header>
-
-<main id="top" class="stack">
-
-  <!-- hero -->
-  <div class="container">
-    <div class="hero">
-      <div class="hero-top">
-        <a class="hero-avatar" href="/" aria-label="yoshik"><img src="/assets/avatar.jpg" alt="" width="96" height="96"></a>
-        <div>
-          <h1>yoshik</h1>
-          <p class="hero-sub">
-            <span class="md-only">Full-stack developer · 18 · Hyderabad</span><span class="sm-only">Developer · Hyderabad</span>
-            <span>·</span>
-            <button class="mail-copy" id="mailCopy" type="button" title="Copy email"><span class="md-only">me@yoshik.xyz</span><span class="sm-only">Email</span><span class="mail-ico"><svg class="ico-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="ico-check" aria-hidden="true"><use href="#i-check"/></svg></span></button>
-          </p>
-        </div>
-      </div>
-      <p class="hero-desc">I build full-stack apps, Android apps and ML models.</p>
-      <div class="sp-row">
-        <p class="sp-line">
-          <a class="sp-glyph" href="https://open.spotify.com/user/31updzcpgn2v2oxgmn6jcijtmxyi" target="_blank" rel="noopener" aria-label="Spotify profile"><img src="/assets/spotify.png" alt="" width="16" height="16"></a>
-          <span class="sp-label" id="spLabel">last played —</span>
-          <span class="sp-track"><a class="sp-song" id="spHeroLink" target="_blank" rel="noopener">quiet rn</a><span id="spHeroArtists"></span></span>
-        </p>
-      </div>
-      <div class="socials">
-        <a class="social" href="https://x.com/yoshik767" target="_blank" rel="noopener" title="X" aria-label="X"><svg aria-hidden="true"><use href="#s-x"/></svg></a>
-        <a class="social" href="https://www.linkedin.com/in/a-yoshik-212a75362/" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn"><svg aria-hidden="true"><use href="#s-in"/></svg></a>
-        <a class="social" href="https://github.com/yoshik08" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg aria-hidden="true"><use href="#s-gh"/></svg></a>
-        <a class="social" href="https://www.instagram.com/yoshik767/" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram"><svg aria-hidden="true"><use href="#s-ig"/></svg></a>
-        <a class="social" href="mailto:me@yoshik.xyz" title="Email" aria-label="Email"><svg aria-hidden="true"><use href="#s-mail"/></svg></a>
-      </div>
-    </div>
-  </div>
-
-  <!-- projects -->
-  <div class="container">
-    <section id="projects" class="sec">
-      <h2 class="reveal">Projects</h2>
-      <div class="pgrid reveal">
-        <article class="pcard">
-          <div class="pcard-shot pt pt-dark pt-window" style="--a:#3b82f6" aria-hidden="true">
-            <div class="pt-type"><span class="pt-name">Attenly</span><span class="pt-kick"><i></i>Web app</span></div>
-            <div class="pt-art"><div class="pt-win"><img src="/assets/projects/attenly/v2-attendance.webp" alt="" loading="lazy" decoding="async"></div></div>
-          </div>
-          <div class="pcard-body">
-            <div class="pcard-head">
-              <div class="pcard-title"><h3><a href="/projects/attenly">Attenly</a></h3><span class="badge live"><i></i>Live</span></div>
-              <span class="pcard-year">2026</span>
-            </div>
-            <p class="pcard-desc">Pulls your college attendance from the ERP by itself, solves the captcha for you and tells you how many classes you can still skip.</p>
-            <div class="pcard-foot">
-              <ul class="techs"><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#nextdotjs"/></svg><span>Next.js</span></li><li class="ti" style="--c:#3178C6" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#typescript"/></svg><span>TypeScript</span></li><li class="ti" style="--c:#47A248" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#mongodb"/></svg><span>MongoDB</span></li><li class="ti" style="--c:#06B6D4" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#tailwindcss"/></svg><span>Tailwind CSS</span></li><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#vercel"/></svg><span>Vercel</span></li></ul>
-              <div class="pcard-links"><a href="/attenly" aria-label="Website" title="Website"><svg aria-hidden="true"><use href="#i-web"/></svg></a><a href="https://github.com/yoshik08/attenly" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg aria-hidden="true"><use href="#i-gh"/></svg></a></div>
-            </div>
-          </div>
-        </article>
-        <article class="pcard">
-          <div class="pcard-shot pt pt-light pt-combo" style="--a:#ff4655" aria-hidden="true">
-            <div class="pt-type"><span class="pt-name">SexyVal</span><span class="pt-kick"><i></i>Windows · Android</span></div>
-            <div class="pt-art"><div class="pt-win"><img src="/assets/projects/sexyval/store.webp" alt="" loading="lazy" decoding="async"></div><div class="pt-phone"><img src="/assets/projects/sexyval/phone.webp" alt="" loading="lazy" decoding="async"></div></div>
-          </div>
-          <div class="pcard-body">
-            <div class="pcard-head">
-              <div class="pcard-title"><h3><a href="/projects/sexyval">SexyVal</a></h3><span class="badge ship"><i></i>Shipped</span></div>
-              <span class="pcard-year">2026</span>
-            </div>
-            <p class="pcard-desc">Your daily store with skin videos, collection and loadout, missions, ranks, match history and a live view of the match, without touching the game.</p>
-            <div class="pcard-foot">
-              <ul class="techs"><li class="ti" style="--c:#47848F" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#electron"/></svg><span>Electron</span></li><li class="ti" style="--c:#3178C6" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#typescript"/></svg><span>TypeScript</span></li><li class="ti" style="--c:#61DAFB" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#react"/></svg><span>React</span></li><li class="ti" style="--c:#06B6D4" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#tailwindcss"/></svg><span>Tailwind CSS</span></li></ul>
-              <div class="pcard-links"><a href="https://github.com/yoshik08/sexyval/releases/latest" target="_blank" rel="noopener" aria-label="Download" title="Download"><svg aria-hidden="true"><use href="#i-dl"/></svg></a><a href="https://github.com/yoshik08/sexyval" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg aria-hidden="true"><use href="#i-gh"/></svg></a></div>
-            </div>
-          </div>
-        </article>
-        <article class="pcard">
-          <div class="pcard-shot pt pt-light pt-window" style="--a:#1ed760" aria-hidden="true">
-            <div class="pt-type"><span class="pt-name">Cadence</span><span class="pt-kick"><i></i>Windows</span></div>
-            <div class="pt-art"><div class="pt-win" style="--shift:-12cqw"><img src="/assets/projects/cadence/karaoke.webp" alt="" loading="lazy" decoding="async"></div></div>
-          </div>
-          <div class="pcard-body">
-            <div class="pcard-head">
-              <div class="pcard-title"><h3><a href="/projects/cadence">Cadence</a></h3><span class="badge ship"><i></i>Shipped</span></div>
-              <span class="pcard-year">2026</span>
-            </div>
-            <p class="pcard-desc">No Electron, no Chromium, no webview. 320 kbps gapless playback, Spotify Connect and word-synced lyrics at a fraction of the official app's RAM.</p>
-            <div class="pcard-foot">
-              <ul class="techs"><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#rust"/></svg><span>Rust</span></li><li class="ti" style="--c:#5586A4" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#opengl"/></svg><span>OpenGL</span></li><li class="ti" style="--c:#1ED760" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#spotify"/></svg><span>Spotify API</span></li></ul>
-              <div class="pcard-links"><a href="https://github.com/yoshik08/cadence/releases/latest/download/cadence.exe" target="_blank" rel="noopener" aria-label="Download" title="Download"><svg aria-hidden="true"><use href="#i-dl"/></svg></a><a href="https://github.com/yoshik08/cadence" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg aria-hidden="true"><use href="#i-gh"/></svg></a></div>
-            </div>
-          </div>
-        </article>
-        <article class="pcard">
-          <div class="pcard-shot pt pt-dark pt-panels" style="--a:#ff4500" aria-hidden="true">
-            <div class="pt-type"><span class="pt-name">Rosint</span><span class="pt-kick"><i></i>Chrome · Firefox</span></div>
-            <div class="pt-art"><div class="pt-panel n0"><img src="/assets/projects/rosint/restored.webp" alt="" loading="lazy" decoding="async"></div><div class="pt-panel n1"><img src="/assets/projects/rosint/archive.webp" alt="" loading="lazy" decoding="async"></div></div>
-          </div>
-          <div class="pcard-body">
-            <div class="pcard-head">
-              <div class="pcard-title"><h3><a href="/projects/rosint">Rosint</a></h3><span class="badge ship"><i></i>Shipped</span></div>
-              <span class="pcard-year">2026</span>
-            </div>
-            <p class="pcard-desc">A Chrome and Firefox extension that fills a hidden Reddit profile back in with what public archives saved, styled like Reddit's own feed.</p>
-            <div class="pcard-foot">
-              <ul class="techs"><li class="ti" style="--c:#F7DF1E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#javascript"/></svg><span>JavaScript</span></li><li class="ti" style="--c:#4285F4" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#googlechrome"/></svg><span>Chrome</span></li><li class="ti" style="--c:#FF7139" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#firefoxbrowser"/></svg><span>Firefox</span></li></ul>
-              <div class="pcard-links"><a href="https://github.com/yoshik08/ROSINT-Extension/releases/latest" target="_blank" rel="noopener" aria-label="Download" title="Download"><svg aria-hidden="true"><use href="#i-dl"/></svg></a><a href="https://github.com/yoshik08/ROSINT-Extension" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg aria-hidden="true"><use href="#i-gh"/></svg></a></div>
-            </div>
-          </div>
-        </article>
-        <article class="pcard">
-          <div class="pcard-shot pt pt-dark pt-window" style="--a:#c13584" aria-hidden="true">
-            <div class="pt-type"><span class="pt-name">TheGram</span><span class="pt-kick"><i></i>Chrome extension</span></div>
-            <div class="pt-art"><div class="pt-win"><img src="/assets/projects/thegram/dashboard.webp" alt="" loading="lazy" decoding="async"></div></div>
-          </div>
-          <div class="pcard-body">
-            <div class="pcard-head">
-              <div class="pcard-title"><h3><a href="/projects/thegram">TheGram</a></h3><span class="badge ship"><i></i>Shipped</span></div>
-              <span class="pcard-year">2026</span>
-            </div>
-            <p class="pcard-desc">A browser extension that customizes Instagram Web in the session you already use: ghost mode, a clean feed, downloads, a private Gallery and more.</p>
-            <div class="pcard-foot">
-              <ul class="techs"><li class="ti" style="--c:#3178C6" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#typescript"/></svg><span>TypeScript</span></li><li class="ti" style="--c:#4285F4" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#googlechrome"/></svg><span>Chrome</span></li><li class="ti" style="--c:#FF7139" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#firefoxbrowser"/></svg><span>Firefox</span></li></ul>
-              <div class="pcard-links"><a href="https://github.com/yoshik08/TheGram-Extension/releases/latest" target="_blank" rel="noopener" aria-label="Download" title="Download"><svg aria-hidden="true"><use href="#i-dl"/></svg></a><a href="https://github.com/yoshik08/TheGram-Extension" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg aria-hidden="true"><use href="#i-gh"/></svg></a></div>
-            </div>
-          </div>
-        </article>
-        <article class="pcard">
-          <div class="pcard-shot pt pt-light pt-phones" style="--a:#6366f1" aria-hidden="true">
-            <div class="pt-type"><span class="pt-name">Flick</span><span class="pt-kick"><i></i>Android</span></div>
-            <div class="pt-art"><div class="pt-phone n0"><img src="/assets/projects/flick/open.webp" alt="" loading="lazy" decoding="async"></div><div class="pt-phone n1"><img src="/assets/projects/flick/typing.webp" alt="" loading="lazy" decoding="async"></div><div class="pt-phone n2"><img src="/assets/projects/flick/calculator.webp" alt="" loading="lazy" decoding="async"></div></div>
-          </div>
-          <div class="pcard-body">
-            <div class="pcard-head">
-              <div class="pcard-title"><h3><a href="/projects/flick">Flick</a></h3><span class="badge ship"><i></i>Shipped</span></div>
-              <span class="pcard-year">2026</span>
-            </div>
-            <p class="pcard-desc">Swipe in from a bottom corner and the search panel is on screen in about 20 ms, already showing your most-used apps.</p>
-            <div class="pcard-foot">
-              <ul class="techs"><li class="ti" style="--c:#7F52FF" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#kotlin"/></svg><span>Kotlin</span></li><li class="ti" style="--c:#3DDC84" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#android"/></svg><span>Android</span></li></ul>
-              <div class="pcard-links"><a href="https://github.com/yoshik08/flick/releases/latest" target="_blank" rel="noopener" aria-label="Download" title="Download"><svg aria-hidden="true"><use href="#i-dl"/></svg></a><a href="https://github.com/yoshik08/flick" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg aria-hidden="true"><use href="#i-gh"/></svg></a></div>
-            </div>
-          </div>
-        </article>
-      </div>
-      <div class="sec-more reveal"><a class="btn-outline" href="/projects">Show all projects</a></div>
-    </section>
-  </div>
-
-  <!-- about -->
-  <div class="container">
-    <section id="about" class="sec">
-      <h2 class="reveal">About</h2>
-      <div class="about reveal">
-        <div class="about-img"><img src="/assets/avatar.jpg" alt="" width="160" height="160" loading="lazy"></div>
-        <div class="about-body">
-          <h3>yoshik</h3>
-          <p>I'm 18, from Hyderabad. I like building things that actually run: apps people tap, models that predict, and tools that save me five minutes every day. No work experience yet, just 25 projects so far.</p>
-          <p class="label">Skills</p>
-          <ul class="techs techs-lg"><li class="ti" style="--c:#F7DF1E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#javascript"/></svg><span>JavaScript</span></li><li class="ti" style="--c:#3178C6" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#typescript"/></svg><span>TypeScript</span></li><li class="ti" style="--c:#5FA04E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#nodedotjs"/></svg><span>Node.js</span></li><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#express"/></svg><span>Express</span></li><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#nextdotjs"/></svg><span>Next.js</span></li><li class="ti" style="--c:#61DAFB" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#react"/></svg><span>React</span></li><li class="ti" style="--c:#47A248" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#mongodb"/></svg><span>MongoDB</span></li><li class="ti" style="--c:#4479A1" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#mysql"/></svg><span>SQL</span></li><li class="ti" style="--c:#06B6D4" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#tailwindcss"/></svg><span>Tailwind CSS</span></li><li class="ti" style="--c:#E34F26" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#html5"/></svg><span>HTML</span></li><li class="ti" style="--c:#663399" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#css"/></svg><span>CSS</span></li><li class="ti" style="--c:#3776AB" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#python"/></svg><span>Python</span></li><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#pandas"/></svg><span>pandas</span></li><li class="ti" style="--c:#F7931E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#scikitlearn"/></svg><span>scikit-learn</span></li><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#flask"/></svg><span>Flask</span></li><li class="ti" style="--c:#7F52FF" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#kotlin"/></svg><span>Kotlin</span></li><li class="ti" style="--c:#3DDC84" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#android"/></svg><span>Android</span></li><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#rust"/></svg><span>Rust</span></li><li class="ti" style="--c:#47848F" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#electron"/></svg><span>Electron</span></li><li class="ti" style="--c:#F03C2E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#git"/></svg><span>Git</span></li><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#github"/></svg><span>GitHub</span></li><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#vercel"/></svg><span>Vercel</span></li><li class="ti" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#render"/></svg><span>Render</span></li><li class="ti" style="--c:#FF6C37" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#postman"/></svg><span>Postman</span></li><li class="ti" style="--c:#3395FF" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#razorpay"/></svg><span>Razorpay</span></li></ul>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- live: spotify + discord -->
-  <div class="container">
-    <section id="live" class="sec">
-      <h2 class="reveal">Live</h2>
-      <div class="live-grid reveal">
-        <article class="row-card np">
-          <div class="np-art" id="spArt">♪</div>
-          <div class="np-body">
-            <p class="label">Now playing <span class="live-dot" id="spDot"></span><span class="audio-bars paused" id="audioBars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></p>
-            <p class="np-track" id="spTrack">nothing playing rn</p>
-            <p class="np-artist" id="spArtist">spotify</p>
-            <div class="np-bar"><i id="spProg"></i></div>
-          </div>
-          <button class="btn-outline np-lyrics" id="lyricsBtn" type="button" style="display:none">Lyrics <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
-        </article>
-        <article class="row-card dc">
-          <div class="dc-ava" id="dcAva">y</div>
-          <div class="dc-body">
-            <p class="label">Discord <span class="live-dot" id="dcDot"></span></p>
-            <p class="dc-name" id="dcName">yoshik08</p>
-            <p class="dc-status" id="dcStatus">offline</p>
-          </div>
-          <div class="dc-actions">
-            <a class="btn-outline" id="dcOpen" href="https://discord.com/users/746561388612157460" target="_blank" rel="noopener">Open</a>
-            <button class="btn-outline btn-icon copy-ico" id="dcCopyName" type="button" aria-label="copy discord username" title="copy username"><svg class="ico-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="ico-check" aria-hidden="true"><use href="#i-check"/></svg></button>
-          </div>
-        </article>
-      </div>
-    </section>
-  </div>
-</main>
-
-<div class="bottom-fade" aria-hidden="true"></div>
-
-<div class="container quote-wrap">
-  <figure class="quote reveal">
-    <blockquote>"you met me at a very claude time in my life"</blockquote>
-    <figcaption>— yoshik</figcaption>
-  </figure>
+<body class="home">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="hero" data-sdf="/assets/room/letters.png">
+  <canvas aria-hidden="true"></canvas>
+  <header class="nav"><nav aria-label="Main"><a href="/projects">Projects</a><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="#contact">Contact</a></nav></header>
+  <h1 class="sr">yoshik, software developer</h1>
+  <div class="lamps"><a class="lamp" href="/projects/fever-road" data-name="Fever Road" data-line="A dream-driving game in the browser. Every picture, sound and letter in it is made by code." data-c="#9763ff" data-cover="/assets/room/fever-road.webp"><span class="lamp-t" aria-hidden="true">Y</span><span class="sr">Fever Road</span></a><a class="lamp" href="/projects/cadence" data-name="Cadence" data-line="A native Spotify client for Windows, written in Rust. No browser engine inside." data-c="#1ed760" data-cover="/assets/room/cadence.webp"><span class="lamp-t" aria-hidden="true">O</span><span class="sr">Cadence</span></a><a class="lamp" href="/projects/sexyval" data-name="SexyVal" data-line="A free Valorant companion: your store, your ranks and the match you are in, without opening the game." data-c="#ff4655" data-cover="/assets/room/sexyval.webp"><span class="lamp-t" aria-hidden="true">S</span><span class="sr">SexyVal</span></a><a class="lamp" href="/projects/attenly" data-name="Attenly" data-line="University attendance without the university website. It even reads the captcha for you." data-c="#4590ff" data-cover="/assets/room/attenly.webp"><span class="lamp-t" aria-hidden="true">H</span><span class="sr">Attenly</span></a><a class="lamp" href="/projects/notely" data-name="Notely" data-line="Handwriting on an endless page, in the browser, made for Apple Pencil." data-c="#ffd23c" data-cover="/assets/room/notely.webp"><span class="lamp-t" aria-hidden="true">I</span><span class="sr">Notely</span></a><a class="lamp" href="/projects/flick" data-name="Flick" data-line="Spotlight for Android. Swipe in from a corner, type, gone." data-c="#c9b8ff" data-cover="/assets/room/flick.webp"><span class="lamp-t" aria-hidden="true">K</span><span class="sr">Flick</span></a></div>
+  <div class="under"><p class="say">Software developer</p><div class="tell" inert><p class="tell-n"></p><p class="tell-l"></p><a class="tell-a" href="/projects">Open</a></div></div>
+  <button class="pause" type="button" aria-label="Stop the letters from opening by themselves">Pause</button>
 </div>
-
-<footer class="foot">
-  <div class="container foot-in">
-    <div class="foot-cols">
-      <div class="foot-col">
-        <p class="label">Navigate</p>
-        <nav class="foot-nav" aria-label="footer">
-          <a href="/">Home</a>
-          <a href="/projects">Projects</a>
-          <a href="/#about">About</a>
-          <a href="/#live">Live</a>
-          <a href="/play">Play</a>
-          <a href="/type">Type</a>
-          <a href="/lyrics">Lyrics</a>
-          <a href="/attenly">Attenly</a>
-          <a href="/gba">GBA</a>
-          <a href="/engagement">Engagement</a>
-        </nav>
-      </div>
-      <div class="foot-col">
-        <p class="label">Connect</p>
-        <div class="foot-icons">
-          <a class="foot-icon" href="https://x.com/yoshik767" target="_blank" rel="noopener" title="X" aria-label="X"><svg aria-hidden="true"><use href="#s-x"/></svg></a>
-          <a class="foot-icon" href="https://www.linkedin.com/in/a-yoshik-212a75362/" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn"><svg aria-hidden="true"><use href="#s-in"/></svg></a>
-          <a class="foot-icon" href="https://github.com/yoshik08" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg aria-hidden="true"><use href="#s-gh"/></svg></a>
-          <a class="foot-icon" href="https://www.instagram.com/yoshik767/" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram"><svg aria-hidden="true"><use href="#s-ig"/></svg></a>
-          <a class="foot-icon" href="mailto:me@yoshik.xyz" title="Email" aria-label="Email"><svg aria-hidden="true"><use href="#s-mail"/></svg></a>
-        </div>
-      </div>
-    </div>
-    <div class="foot-bottom">
-      <p>© 2026 yoshik. All rights reserved.</p>
-    </div>
-  </div>
+<main id="main">
+  <section class="rows" aria-label="Projects">
+    <div class="trade covers" data-n="2"><article class="cell" style="--c:#9763ff" data-on="Web|Game" data-made="TypeScript|Three.js|WebGL|Web Audio|Vite" data-grow="1.45">
+  <a class="cov" href="/projects/fever-road" data-slug="fever-road"><span class="ti" aria-hidden="true"><span class="ln">Fever</span><span class="ln">Road</span></span><div class="win"><img class="m" src="/assets/work/fever-road/cover.webp" alt="" loading="lazy" decoding="async"></div></a>
+  <h2 class="sr">Fever Road</h2><p class="cov-l">A dream-driving game in the browser. Every picture, sound and letter in it is made by code.</p>
+</article>
+<article class="cell" style="--c:#ff4655" data-on="Windows|Android|Web" data-made="TypeScript|React|Electron|Tailwind CSS">
+  <a class="cov" href="/projects/sexyval" data-slug="sexyval"><span class="ti" aria-hidden="true"><span class="ln">SexyVal</span></span><div class="win"><img class="m" src="/assets/work/sexyval/cover.webp" alt="" loading="lazy" decoding="async"></div></a>
+  <h2 class="sr">SexyVal</h2><p class="cov-l">A free Valorant companion: your store, your ranks and the match you are in, without opening the game.</p>
+</article></div>
+    <div class="trade covers" data-n="3"><article class="cell" style="--c:#1ed760" data-on="Windows" data-made="Rust|Slint|OpenGL|Spotify API">
+  <a class="cov" href="/projects/cadence" data-slug="cadence"><span class="ti" aria-hidden="true"><span class="ln">Cadence</span></span><div class="win"><img class="m" src="/assets/work/cadence/cover.webp" alt="" loading="lazy" decoding="async"></div></a>
+  <h2 class="sr">Cadence</h2><p class="cov-l">A native Spotify client for Windows, written in Rust. No browser engine inside.</p>
+</article>
+<article class="cell" style="--c:#4590ff" data-on="Web|Android" data-made="TypeScript|Next.js|MongoDB|Tailwind CSS|ONNX">
+  <a class="cov" href="/projects/attenly" data-slug="attenly"><span class="ti" aria-hidden="true"><span class="ln">Attenly</span></span><div class="win"><img class="m" src="/assets/work/attenly/cover.webp" alt="" loading="lazy" decoding="async"></div></a>
+  <h2 class="sr">Attenly</h2><p class="cov-l">University attendance without the university website. It even reads the captcha for you.</p>
+</article>
+<article class="cell" style="--c:#c9b8ff" data-on="Android" data-made="Kotlin|Android SDK">
+  <a class="cov" href="/projects/flick" data-slug="flick"><span class="ti" aria-hidden="true"><span class="ln">Flick</span></span><div class="win"><img class="m" src="/assets/work/flick/cover.webp" alt="" loading="lazy" decoding="async"></div></a>
+  <h2 class="sr">Flick</h2><p class="cov-l">Spotlight for Android. Swipe in from a corner, type, gone.</p>
+</article></div>
+    <div class="trade covers" data-n="3"><article class="cell" style="--c:#ff6a1f" data-on="Browser extension" data-made="JavaScript|WebExtensions">
+  <a class="cov" href="/projects/rosint" data-slug="rosint"><span class="ti" aria-hidden="true"><span class="ln">Rosint</span></span><div class="win"><img class="m" src="/assets/work/rosint/cover.webp" alt="" loading="lazy" decoding="async"></div></a>
+  <h2 class="sr">Rosint</h2><p class="cov-l">Fills hidden Reddit profiles back in from public archives, right on the profile.</p>
+</article>
+<article class="cell" style="--c:#ff5fb4" data-on="Browser extension" data-made="TypeScript|WebExtensions">
+  <a class="cov" href="/projects/thegram" data-slug="thegram"><span class="ti" aria-hidden="true"><span class="ln">The</span><span class="ln">Gram</span></span><div class="win"><img class="m" src="/assets/work/thegram/cover.webp" alt="" loading="lazy" decoding="async"></div></a>
+  <h2 class="sr">TheGram</h2><p class="cov-l">Instagram on the web, the way you want it: no ads, no read receipts, no autoplay.</p>
+</article>
+<article class="cell" style="--c:#ffd23c" data-on="Web" data-made="TypeScript|Next.js|Canvas|MongoDB">
+  <a class="cov" href="/projects/notely" data-slug="notely"><span class="ti" aria-hidden="true"><span class="ln">Notely</span></span><div class="win"><img class="m" src="/assets/work/notely/cover.webp" alt="" loading="lazy" decoding="async"></div></a>
+  <h2 class="sr">Notely</h2><p class="cov-l">Handwriting on an endless page, in the browser, made for Apple Pencil.</p>
+</article></div>
+    <div class="trade covers" data-n="4"><article class="cell" style="--c:#a7f03c" data-on="Web" data-made="JavaScript|WebAssembly|Vite|Google Drive API">
+  <a class="cov" href="/projects/gba" data-slug="gba"><span class="ti" aria-hidden="true"><span class="ln">GBA</span></span><div class="win"><img class="m" src="/assets/work/gba/cover.webp" alt="" loading="lazy" decoding="async"></div></a>
+  <h2 class="sr">GBA</h2><p class="cov-l">A Game Boy Advance in a browser tab, with saves that follow you to every device.</p>
+</article>
+<article class="cell" style="--c:#4fd98a" data-on="Web|Game" data-made="TypeScript|WebGL|Web Audio">
+  <a class="cov" href="/projects/meadow" data-slug="meadow"><span class="ti" aria-hidden="true"><span class="ln">Meadow</span></span><div class="win"><div class="m none"></div></div></a>
+  <h2 class="sr">MEADOW</h2><p class="cov-l">A quiet, endless 2D nature world where every sprite and sound is made by code.</p>
+</article>
+<article class="cell" style="--c:#8f9bff" data-on="Web" data-made="JavaScript|Node.js|Express|MongoDB">
+  <a class="cov" href="/projects/play" data-slug="play"><span class="ti" aria-hidden="true"><span class="ln">Play</span></span><div class="win"><img class="m" src="/assets/work/play/cover.webp" alt="" loading="lazy" decoding="async"></div></a>
+  <h2 class="sr">Play</h2><p class="cov-l">A private music library for the songs no streaming service has.</p>
+</article>
+<article class="cell" style="--c:#ff3d8b" data-on="Web" data-made="JavaScript|Spotify API|Vercel Functions">
+  <a class="cov" href="/projects/lyrics" data-slug="lyrics"><span class="ti" aria-hidden="true"><span class="ln">Lyrics</span></span><div class="win"><img class="m" src="/assets/work/lyrics/cover.webp" alt="" loading="lazy" decoding="async"></div></a>
+  <h2 class="sr">Lyrics</h2><p class="cov-l">Whatever you play on Spotify, sung along word by word on a big screen.</p>
+</article></div>
+    <p class="rows-more"><a class="more" href="/projects"><span class="living" data-living="All 26 projects" aria-hidden="true">All 26 projects</span><span class="sr">All 26 projects</span></a></p>
+  </section>
+  <section class="tech" aria-label="What they are made with">
+    <dl><div><dt>TypeScript</dt><dd><a href="/projects/fever-road" style="--c:#9763ff">Fever Road</a><a href="/projects/sexyval" style="--c:#ff4655">SexyVal</a><a href="/projects/attenly" style="--c:#4590ff">Attenly</a><a href="/projects/thegram" style="--c:#ff5fb4">TheGram</a><a href="/projects/notely" style="--c:#ffd23c">Notely</a><a href="/projects/meadow" style="--c:#4fd98a">MEADOW</a><a href="/projects/geminiswitcher" style="--c:#5cc8ff">GeminiSwitcher</a><a href="/projects/weakword" style="--c:#e2b714">Weakword Coach</a><a href="/projects/val-web" style="--c:#ff8a7a">Val for the web</a></dd></div><div><dt>JavaScript</dt><dd><a href="/projects/rosint" style="--c:#ff6a1f">Rosint</a><a href="/projects/gba" style="--c:#a7f03c">GBA</a><a href="/projects/play" style="--c:#8f9bff">Play</a><a href="/projects/lyrics" style="--c:#ff3d8b">Lyrics</a><a href="/projects/mcq-lens" style="--c:#ffb01f">MCQ Lens</a><a href="/projects/type" style="--c:#f3f3f1">Type</a><a href="/projects/engagement" style="--c:#2fd6c3">Engagement Predictor</a><a href="/projects/sportsphere" style="--c:#d2ff3c">SportSphere</a><a href="/projects/stresslab" style="--c:#7df0e0">StressLab</a></dd></div><div><dt>MongoDB</dt><dd><a href="/projects/attenly" style="--c:#4590ff">Attenly</a><a href="/projects/notely" style="--c:#ffd23c">Notely</a><a href="/projects/play" style="--c:#8f9bff">Play</a><a href="/projects/type" style="--c:#f3f3f1">Type</a><a href="/projects/sportsphere" style="--c:#d2ff3c">SportSphere</a><a href="/projects/val-web" style="--c:#ff8a7a">Val for the web</a></dd></div><div><dt>Python</dt><dd><a href="/projects/captcha-solver" style="--c:#f09cff">KLU Captcha Solver</a><a href="/projects/asset-manager" style="--c:#b4c6ff">Asset Manager</a><a href="/projects/erp-proxy" style="--c:#a9b6c6">ERP Proxy</a><a href="/projects/ml-skill" style="--c:#dcf59a">ML Skill</a></dd></div><div><dt>Next.js</dt><dd><a href="/projects/attenly" style="--c:#4590ff">Attenly</a><a href="/projects/notely" style="--c:#ffd23c">Notely</a><a href="/projects/val-web" style="--c:#ff8a7a">Val for the web</a></dd></div><div><dt>Node.js</dt><dd><a href="/projects/play" style="--c:#8f9bff">Play</a><a href="/projects/geminiswitcher" style="--c:#5cc8ff">GeminiSwitcher</a><a href="/projects/sportsphere" style="--c:#d2ff3c">SportSphere</a></dd></div><div><dt>WebExtensions</dt><dd><a href="/projects/rosint" style="--c:#ff6a1f">Rosint</a><a href="/projects/thegram" style="--c:#ff5fb4">TheGram</a><a href="/projects/mcq-lens" style="--c:#ffb01f">MCQ Lens</a></dd></div><div><dt>React</dt><dd><a href="/projects/sexyval" style="--c:#ff4655">SexyVal</a><a href="/projects/assetx" style="--c:#3ee0ff">AssetX</a></dd></div><div><dt>Electron</dt><dd><a href="/projects/sexyval" style="--c:#ff4655">SexyVal</a><a href="/projects/weakword" style="--c:#e2b714">Weakword Coach</a></dd></div><div><dt>WebGL</dt><dd><a href="/projects/fever-road" style="--c:#9763ff">Fever Road</a><a href="/projects/meadow" style="--c:#4fd98a">MEADOW</a></dd></div><div><dt>ONNX</dt><dd><a href="/projects/attenly" style="--c:#4590ff">Attenly</a><a href="/projects/captcha-solver" style="--c:#f09cff">KLU Captcha Solver</a></dd></div><div><dt>Rust</dt><dd><a href="/projects/cadence" style="--c:#1ed760">Cadence</a></dd></div><div><dt>Kotlin</dt><dd><a href="/projects/flick" style="--c:#c9b8ff">Flick</a></dd></div><div><dt>Java</dt><dd><a href="/projects/record-search" style="--c:#ffb199">Student Record Search</a></dd></div><div><dt>WebAssembly</dt><dd><a href="/projects/gba" style="--c:#a7f03c">GBA</a></dd></div><div><dt>MySQL</dt><dd><a href="/projects/assetx" style="--c:#3ee0ff">AssetX</a></dd></div><div><dt>scikit-learn</dt><dd><a href="/projects/ml-skill" style="--c:#dcf59a">ML Skill</a></dd></div></dl>
+  </section>
+</main>
+<footer class="foot" id="contact">
+  <a class="foot-mail" href="mailto:me@yoshik.xyz" aria-label="me@yoshik.xyz"><span class="living" data-living="me@yoshik.xyz" aria-hidden="true">me@yoshik.xyz</span></a>
+  <div class="foot-r"><nav aria-label="Elsewhere"><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/a-yoshik-212a75362/" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/yoshik767" target="_blank" rel="noopener">X</a><a href="https://www.instagram.com/yoshik767/" target="_blank" rel="noopener">Instagram</a><a href="https://discord.com/users/746561388612157460" target="_blank" rel="noopener">Discord</a></nav><div class="now" id="live">
+    <span class="now-art" id="spArt" aria-hidden="true"></span>
+    <p class="now-t"><span id="spLabel">last played</span> <a id="spHeroLink" target="_blank" rel="noopener">quiet</a><span id="spHeroArtists"></span></p>
+    <button class="now-b" id="lyricsBtn" type="button" style="display:none">Lyrics</button>
+    <div hidden><span id="spTrack"></span><span id="spArtist"></span><span id="spDot"></span><i id="spProg"></i><span id="audioBars"></span><span id="dcAva"></span><span id="dcName"></span><span id="dcStatus"></span><span id="dcDot"></span><a id="dcOpen"></a><button id="dcCopyName" type="button"></button></div>
+  </div></div>
 </footer>
-
 <!-- synced lyrics overlay -->
 <div class="lyrics-overlay" id="lyricsOverlay" aria-hidden="true">
   <div class="lyrics-bg" id="lyricsBg"></div>
@@ -367,9 +152,8 @@
   <p class="lyrics-hint" id="lyricsHint"></p>
 </div>
 
-<script src="/karaoke.js?v=v7" defer></script>
-<script src="/live.js?v=v10" defer></script>
-<script src="/site.js?v=v14" defer></script>
-<script src="/dog.js?v=v14" defer></script>
+<script type="module" src="/js/site.js?v=7f932233"></script>
+<script src="/karaoke.js?v=a1665e4d" defer></script>
+<script src="/live.js?v=0d671e58" defer></script>
 </body>
 </html>
