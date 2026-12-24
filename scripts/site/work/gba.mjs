@@ -3,7 +3,10 @@ export default (k) => [
     'Game Boy Advance games, played in a browser on a phone or a computer. The emulator core is mGBA, somebody else\'s work, compiled to WebAssembly. What is built around it is the rest: the library, the controls, the saves and the offline app.',
     'Games are kept privately in Google Drive and reach the browser only through the backend. Saves are tied to the account, so another device carries on where this one stopped.',
   ]),
-  k.film('hero', 'A drawn handheld running a small pixel scene while the d-pad and buttons are pressed', 'The demo below, not a commercial game. The scene is drawn by a few lines of code.'),
+  k.text('The game in the pictures', [
+    'Commercial games have no place on this page, so there is a homemade one. Dusk Fox is a real cartridge file: 936 bytes of machine code, three layers of scenery, a fox and eight coins. The emulator runs it like any other game.',
+  ]),
+  k.film('library', 'The library: a dozen games with drawn covers, scrolled and searched', 'The library, on invented titles. Games without box art get a cover drawn from their name.'),
   k.demo('One thumb, eight directions', [
     'The touch controls work out directions from where the thumb is, not from which arrow it landed on. Slide across the d-pad without lifting, or rest between A and B to press both.',
     'Touch it, or use the arrow keys, Z and X.',

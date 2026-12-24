@@ -6,7 +6,7 @@ export default (k) => [
   k.demo('Flip one', [
     'An invented feed with five of the switches. The page changes while you hold it, the way the extension does it.',
   ], `<div class="tg"></div>`),
-  k.film('dash', 'The TheGram settings page scrolls to Clean feed, Ghost mode and Accent colour and flips a switch at each', 'The dashboard: Clean feed, Ghost mode, then a new accent colour. Settings are kept apart for every Instagram account you use.'),
+  k.film('dash', 'The TheGram settings page with its groups on the left', 'The dashboard. Settings are kept apart for every Instagram account you use.'),
   k.row([
     ['menu', 'A post with two extra buttons: one copies a clean link, the other opens a menu with Download locally and Save to Gallery', 'Two new buttons under a post: a link without tracking, and the download menu.'],
     ['found', 'Typing a misspelt setting name in the dashboard search, then a behaviour the extension does not offer', 'Search forgives typos, and says why something is not offered.'],

@@ -3,7 +3,7 @@ export default (k) => [
     'MCQ Lens is a browser extension for Chrome and Firefox, made for practice pages. It finds the multiple-choice questions, asks Google AI Mode in your own browser, and draws a box around the suggested option.',
     'It never ticks a box, clicks a button or submits. It is off until you switch it on for a site.',
   ]),
-  k.film('hero', 'A practice quiz page where each question is found and one option gets a green box', 'A made-up practice page. The answers in this film are written into the page, nothing is searched.'),
+  k.film('change', 'A quiz moves on to its next question and the new answer is highlighted', 'The next question arrives without a new page, and it is read again. These are practice pages made for testing, with the search answered by a stand-in.'),
   k.demo('Read the page yourself', [
     'This runs the extension’s own extraction and answer matching on a small made-up page. Switch how the page is built, read it, then tap a question to see why it was read that way. The replies are written in; nothing is searched.',
   ], `<div class="ml"><div class="ml-b"><button class="btn" type="button" data-m="moodle" aria-pressed="true">Moodle-like</button><button class="btn" type="button" data-m="canvas" aria-pressed="false">Canvas-like</button><button class="btn" type="button" data-m="buttons" aria-pressed="false">Buttons</button><button class="btn" type="button" data-m="plain" aria-pressed="false">Plain text</button><button class="btn ml-go" type="button">Read the page</button><span class="ml-n" role="status"></span></div><div class="ml-g"><div class="ml-s"><div class="ml-p"></div><div class="ml-o" aria-hidden="true"></div></div><div class="ml-w" aria-live="polite"></div></div></div>`),

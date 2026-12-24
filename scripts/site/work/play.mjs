@@ -1,5 +1,5 @@
 export default (k) => [
-  k.film('hero', 'The front page of Play: a turning record, sound bars and the sign-in card', 'A music library for your own files: leaks, demos, edits, whatever the streaming services do not have. Each library is private.'),
+  k.film('queue', 'A song playing with its words lighting up as they are sung, the page lit in the colour of the cover', 'Playing. The room takes its colour from the cover, and songs without a cover get one drawn from their name. Songs and words here are invented.'),
   k.demo('Three songs that do not exist', [
     'The queue and shuffle work as they do in Play. Shuffle only reorders what is still to come, and turning it off puts the old order back around the current song.',
     'The songs are made in the page when you press play. The covers come from Play\'s own code for files that arrive without one.',
