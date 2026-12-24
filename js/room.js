@@ -3,7 +3,7 @@
 //   The picture plane IS the wall of letters (a shift lens), so letters are never distorted and links can lie on top of them.
 //   Every pixel below the letters is a point on the floor. It gets the light of all six lamps (exact for a rectangle over a
 //   floor) and a mirror image that gets rougher with distance, where the ground is dry, and where somebody touches the water.
-import { ink, MIN, MAX } from './type.js';
+import { ink, metrics, MIN, MAX } from './type.js';
 
 const N = 6, WORD = 'YOSHIK', KEYS = [25, 50, 88, 117, 151], DROPS = 8;
 const VS = `#version 300 es
@@ -11,7 +11,7 @@ in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
 const FS = `#version 300 es
 precision highp float; precision highp sampler2D;
 out vec4 o;
-uniform vec2 uRes, uOrg; uniform float uS, uT, uPx; uniform vec3 uCam;
+uniform vec2 uOrg; uniform float uS, uT, uPx, uIn; uniform vec3 uCam;
 uniform vec4 uRect[${N}]; uniform vec4 uCol[${N}]; uniform vec4 uSt[${N}]; /* key, open, power, cover shown */
 uniform sampler2D uSdf, uC0, uC1; uniform ivec2 uSlot; uniform vec4 uDrop[${DROPS}];
 const float PAD = .22, RANGE = .2, CELL = 256.;
@@ -19,7 +19,7 @@ const float PAD = .22, RANGE = .2, CELL = 256.;
 const float INK[30] = float[30](.638,.793,1.029,1.355,1.859, .652,.790,1.,1.289,1.735, .582,.691,.856,1.104,1.496, .608,.714,.875,1.132,1.545, .276,.304,.347,.411,.512, .624,.742,.921,1.215,1.695);
 float cell(int i, float col, vec2 q){
   float W = INK[i*5+int(col)]; q.x = (PAD+(q.x<0. ? q.x : q.x>1. ? W+q.x-1. : q.x*W))/(W+2.*PAD);
-  q = clamp(q, .5/CELL, 1.-.5/CELL); return texture(uSdf, vec2((col+q.x)/5., (float(i)+q.y)/6.)).r; }
+  q = clamp(q, .5/CELL, 1.-.5/CELL); return textureLod(uSdf, vec2((col+q.x)/5., (float(i)+q.y)/6.), 0.).r; }
 float sdf(int i, vec2 P){
   vec4 r = uRect[i]; float w = r.y-r.x;
   vec2 c = vec2((r.x+r.y)*.5, (r.z+r.w)*.5), h = vec2(w, r.w-r.z)*.5;
@@ -59,10 +59,10 @@ void main(){
     float t = uCam.y/(uCam.y-P.y), z = uCam.z*(1.-t);
     vec2 G = vec2(uCam.x+(P.x-uCam.x)*t, z);
     /* the ground: wet where the noise is low, dry and rough where it is high */
-    float big = fbm(G*vec2(1.1,1.5)+3.1), fine = fbm(G*17.);
-    float dry = smoothstep(.36, .68, big+.2*fine);
+    float big = fbm(G*vec2(2.3,3.4)+3.1), fine = fbm(G*vec2(26.,30.));
+    float dry = smoothstep(.40, .78, big+.34*(fine-.5));
     vec2 n = (vec2(noise(G*vec2(5.,9.)+uT*.16), noise(G*vec2(6.,8.)-uT*.13+40.))-.5)*.011;
-    n += (vec2(noise(G*90.), noise(G*90.+17.))-.5)*mix(.008,.05,dry);
+    n += (vec2(noise(G*90.), noise(G*90.+17.))-.5)*mix(.006,.042,dry);
     for(int i=0;i<${DROPS};i++){
       vec4 d = uDrop[i]; float age = uT-d.z; if(d.w<=0.||age>2.6) continue;
       vec2 v = G-d.xy; float l = length(v), front = age*.62;
@@ -71,7 +71,7 @@ void main(){
     }
     float dist = z*1.25+.02;
     vec2 M = vec2(P.x, -P.y) + n*dist*vec2(1.6,3.4);
-    float blur = .006+z*mix(.02,.13,dry), lod = clamp(log2(blur*640.), 0., 7.);
+    float blur = .004+z*mix(.014,.085,dry), lod = clamp(log2(blur*640.), 0., 7.);
     vec3 refl = vec3(0.); float j = hash(gl_FragCoord.xy)-.5;
     for(int s=0;s<5;s++){
       vec2 Q = M; Q.y += (float(s)-2.+j)*blur*.95; if(Q.y<0.) Q.y = -Q.y*.4;
@@ -86,13 +86,13 @@ void main(){
     for(int i=0;i<${N};i++){
       vec4 r = uRect[i]; float q0 = sqrt(z*z+r.z*r.z)+.004, q1 = sqrt(z*z+r.w*r.w);
       float e = z*.5*(ang(r.xy,G.x,q0)-ang(r.xy,G.x,q1))/3.1416;
-      E += uCol[i].rgb*uSt[i].z*max(e,0.)*mix(.7,1.,uSt[i].y);
+      E += uCol[i].rgb*uSt[i].z*max(e,0.)*mix(.6,1.9,uSt[i].y);
     }
     float cs = uCam.y/length(vec3(G.x-uCam.x, uCam.y, uCam.z-z));
     float F = .05+.95*pow(1.-cs, 4.);
-    col = refl*F*mix(2.2,.5,dry)*exp(-z*.62) + E*mix(.012,.085,dry)*(.2+1.5*fine);
+    col = refl*F*mix(2.5,1.05,dry)*mix(1.,.45+1.1*fine,dry)*exp(-z*.75) + E*mix(.006,.05,dry)*smoothstep(.25,.8,fine);
     col *= smoothstep(0., .02, -P.y)*.35+.65;
-    float bottom = uOrg.y/uS; col *= smoothstep(-bottom, -bottom+.42, P.y);
+    float bottom = uOrg.y/uS; col *= smoothstep(-bottom, -bottom+.42, P.y)*uIn;
   }
   col = sqrt(max(col, 0.));
   o = vec4(col+(hash(gl_FragCoord.xy+fract(uT)*61.)-.5)/255.*step(.0001, dot(col,col)), 1.);
@@ -107,7 +107,7 @@ export function room(hero) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
   const lamps = links.map((a, i) => ({ a, ch: WORD[i], c: lin(a.dataset.c), poster: a.dataset.cover, film: a.dataset.film, w: 0, open: 0, flood: 0, show: 0, power: reduce ? 1 : 0, x: 0, y: 0 }));
-  let W = 0, H = 0, S = 1, dpr = 1, scale = 1, m = 0, rows = 1, orgY = 0, active = -1, dirty = true, visible = true, dead = !gl;
+  let W = 0, H = 0, S = 1, dpr = 1, scale = 1, m = 0, rows = 1, orgY = 0, active = -1, dirty = true, visible = true, ready = false; // ready: the picture can be drawn; until then (or without WebGL for good) the letters are text
   const GAP = 0.055;
 
   // ---------- where everything stands (CSS pixels; also used without WebGL) ----------
@@ -138,31 +138,39 @@ export function room(hero) {
         l.w = ink(l.ch, k) * (1 - l.open) * sx + wide * l.open; l.x = x; l.y = (rows - 1 - r) * (1 + GAP); l.k = k; x += l.w + GAP;
         l.a.style.transform = `translate(${(l.x * S).toFixed(1)}px, ${(orgY - (l.y + 1) * S).toFixed(1)}px)`;
         l.a.style.width = (l.w * S).toFixed(1) + 'px'; l.a.style.height = S.toFixed(1) + 'px';
-        if (dead) { l.t.style.fontSize = S + 'px'; l.t.style.fontVariationSettings = `"wdth" ${k}`; l.t.style.transform = `scaleX(${(l.w / ink(l.ch, k)).toFixed(3)})`; }
+        if (!ready) { const sx = (l.w / ink(l.ch, k)).toFixed(4); l.t.style.fontSize = S.toFixed(1) + 'px'; l.t.style.fontVariationSettings = `"wdth" ${k.toFixed(2)}`; l.t.style.transform = `scaleX(${sx}) translateX(${(-metrics(l.ch, k)[1] * S).toFixed(2)}px)`; l.t.style.opacity = l.power * (1 - l.show); l.a.style.setProperty('--show', l.show.toFixed(3)); }
       }
     }
   }
 
   // ---------- picture ----------
   let U = {}, slots = [], drops = [], dropAt = 0;
-  if (gl) {
+  /** Translating the shader can take a second or two on Windows. It happens beside the page, never in front of it. */
+  async function prepare() {
+    const info = gl && gl.getExtension('WEBGL_debug_renderer_info');
+    if (!gl || (info && /swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)))) return; // no graphics card: text it is
     const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; };
     const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
-    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(pr), gl.getError()); dead = true; }
-    else {
+    const par = gl.getExtension('KHR_parallel_shader_compile'), im = new Image(); im.src = hero.dataset.sdf;
+    if (par) while (!gl.getProgramParameter(pr, par.COMPLETION_STATUS_KHR)) await new Promise((r) => setTimeout(r, 30));
+    if (gl.isContextLost() || !gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+    await im.decode();
+    {
       gl.useProgram(pr);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      for (const n of ['uRes', 'uOrg', 'uS', 'uT', 'uPx', 'uCam', 'uRect', 'uCol', 'uSt', 'uSdf', 'uC0', 'uC1', 'uSlot', 'uDrop']) U[n] = gl.getUniformLocation(pr, n);
+      for (const n of ['uIn', 'uOrg', 'uS', 'uT', 'uPx', 'uCam', 'uRect', 'uCol', 'uSt', 'uSdf', 'uC0', 'uC1', 'uSlot', 'uDrop']) U[n] = gl.getUniformLocation(pr, n);
       const tex = (unit, mip) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255])); return t; };
       tex(0, false); gl.uniform1i(U.uSdf, 0); gl.uniform1i(U.uC0, 1); gl.uniform1i(U.uC1, 2);
       // Two covers at most are in sight at once: the one that opens and the one that closes
       slots = [1, 2].map((unit) => ({ unit, tex: tex(unit, true), lamp: -1, used: 0 }));
     }
-    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); fallback(); });
+    gl.activeTexture(gl.TEXTURE0); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, im);
+    canvas.addEventListener('webglcontextlost', () => { ready = false; hero.classList.remove('gl'); dirty = true; });
+    ready = true; size(); place(); draw((performance.now() - T0) / 1000, performance.now()); hero.classList.add('gl');
+    (window.requestIdleCallback || setTimeout)(() => lamps.forEach((_, i) => load(i)));
+    if (active >= 0) take(active);
   }
-  function fallback() { dead = true; hero.classList.add('flat'); links.forEach((a, i) => { lamps[i].t = a.querySelector('.lamp-t'); }); dirty = true; }
-  if (dead) fallback();
 
   function put(slot, src) {
     gl.activeTexture(gl.TEXTURE0 + slot.unit); gl.bindTexture(gl.TEXTURE_2D, slot.tex);
@@ -198,7 +206,7 @@ export function room(hero) {
       const d = links[i].dataset;
       about.querySelector('.tell-n').textContent = d.name; about.querySelector('.tell-l').textContent = d.line; about.querySelector('.tell-a').href = links[i].href;
       hero.style.setProperty('--c', d.c);
-      if (!dead) take(i);
+      if (ready) take(i);
     }
     say.toggleAttribute('inert', i >= 0); about.toggleAttribute('inert', i < 0);
   }
@@ -258,27 +266,28 @@ export function room(hero) {
       const acc = (goal - l.open) * k * k - 2 * k * l.v0; l.v0 += acc * dt; l.open += l.v0 * dt;
       if (Math.abs(goal - l.open) < 0.0006 && Math.abs(l.v0) < 0.004) { l.open = goal; l.v0 = 0; }
       l.flood = damp(l.flood, goal, goal ? 14 : 7, dt); if (Math.abs(goal - l.flood) < 0.002) l.flood = goal;
-      const s = slots.find((x) => x.lamp === i && x.has) ? Math.min(1, Math.max(0, (l.open - 0.3) / 0.6)) : 0;
+      const s = !ready || slots.find((x) => x.lamp === i && x.has) ? Math.min(1, Math.max(0, (l.open - 0.3) / 0.6)) : 0;
       l.show = goal ? damp(l.show, s, 12, dt) : Math.min(l.show, s); if (Math.abs(s - l.show) < 0.002) l.show = s;
       if (!reduce && l.power < 1) l.power = flicker(t - on[i]);
       if (Math.abs(l.open + l.flood + l.show + l.power - was) > 1e-5) moving = true;
     });
+    if (ready && floor < 1) { floor = Math.min(1, floor + dt / 0.9); moving = true; }
     const px = cam.x, py = cam.y;
     cam.x = damp(cam.x, cam.gx || W / 2 / S, 4, dt); cam.y = damp(cam.y, cam.gy, 4, dt);
     if (Math.abs(cam.x - px) + Math.abs(cam.y - py) > 0.0004) moving = true;
     const clock = (now - T0) / 1000;
     if (drops.some((d) => d && clock - d[2] < 2.6)) moving = true;
     if (moving || dirty) place();
-    if (dead) { dirty = false; return; }
+    if (!ready) { dirty = false; return; }
     const v = active >= 0 && lamps[active].v, slot = v && slots.find((x) => x.lamp === active);
     if (v && slot && v.readyState >= 2 && !v.paused && v.currentTime !== v._t) { v._t = v.currentTime; put(slot, v); slot.has = true; }
     // The water never quite stands still, but it only needs a few pictures a second for that
     if (!moving && !dirty && (reduce || now - drawn < 50)) return;
     // Too slow for this machine: draw fewer pixels
-    if (moving && raw > 0) { slow = slow * 0.94 + (raw > 24 ? 1 : 0) * 0.06; if (slow > 0.6 && scale > 0.5) { scale *= 0.8; slow = 0; size(); } }
+    if (moving && raw > 0) { slow = slow * 0.94 + (raw > 24 ? 1 : 0) * 0.06; if (slow > 0.6) { slow = 0; if (scale > 0.5) { scale *= 0.8; size(); } else { ready = false; hero.classList.remove('gl'); place(); return; } } }
     draw(clock, now);
   }
-  let drawn = 0;
+  let drawn = 0, floor = reduce ? 1 : 0; // the floor comes in slowly once it can be drawn
   function size() {
     dpr = Math.min(devicePixelRatio || 1, 2) * scale;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); gl.viewport(0, 0, canvas.width, canvas.height); dirty = true;
@@ -292,21 +301,18 @@ export function room(hero) {
       stat.set([a + Math.min(1, Math.max(0, (w - KEYS[a]) / (KEYS[a + 1] - KEYS[a]))), l.open, l.power, l.show], i * 4);
     });
     dropv.fill(0); drops.forEach((d, i) => d && dropv.set(d, i * 4));
-    gl.uniform2f(U.uRes, canvas.width, canvas.height); gl.uniform2f(U.uOrg, 0, (H - orgY) * dpr); gl.uniform1f(U.uS, S * dpr);
+    gl.uniform1f(U.uIn, floor); gl.uniform2f(U.uOrg, 0, (H - orgY) * dpr); gl.uniform1f(U.uS, S * dpr);
     gl.uniform1f(U.uPx, 0.7 / (S * dpr)); gl.uniform1f(U.uT, clock); gl.uniform3f(U.uCam, cam.x, cam.y, CAMZ);
     gl.uniform4fv(U.uRect, rect); gl.uniform4fv(U.uCol, colr); gl.uniform4fv(U.uSt, stat); gl.uniform4fv(U.uDrop, dropv);
     gl.uniform2i(U.uSlot, slots[0].has ? slots[0].lamp : -1, slots[1].has ? slots[1].lamp : -1);
     gl.drawArrays(gl.TRIANGLES, 0, 3); dirty = false; drawn = now;
   }
 
-  const ro = new ResizeObserver(() => { measure(); if (!dead) size(); place(); });
+  const ro = new ResizeObserver(() => { measure(); if (ready) size(); place(); });
   new IntersectionObserver(([e]) => { const v = e.isIntersecting; if (v && !visible) { visible = true; requestAnimationFrame(frame); } visible = v; if (!v) lamps.forEach((l) => l.v?.pause()); else if (active >= 0) lamps[active].v?.play().catch(() => {}); }).observe(hero);
-  const start = () => { measure(); cam.x = W / 2 / S; if (!dead) size(); place(); ro.observe(hero); hero.classList.add('lit'); requestAnimationFrame(frame); };
-  if (dead) start();
-  else {
-    const im = new Image(); im.src = hero.dataset.sdf;
-    im.decode().then(() => { gl.activeTexture(gl.TEXTURE0); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, im); start(); (window.requestIdleCallback || setTimeout)(() => lamps.forEach((_, i) => load(i))); }, () => { fallback(); start(); });
-  }
+  links.forEach((a, i) => { lamps[i].t = a.querySelector('.lamp-t'); a.style.setProperty('--cover', `url(${a.dataset.cover})`); });
+  measure(); cam.x = W / 2 / S; place(); ro.observe(hero); hero.classList.add('lit'); requestAnimationFrame(frame);
+  prepare().catch(() => {});
   // For making pictures of the room by hand
   hero.room = { open, lamps, hands: stopShow };
 }

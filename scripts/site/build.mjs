@@ -163,5 +163,9 @@ ${foot()}`,
   }));
 }
 
+put('404.html', page({
+  path: '/404', name: 'Not here', desc: 'There is no page at this address.', image: '/assets/embed.png', cls: 'lost', head: '<meta name="robots" content="noindex">\n',
+  body: `${nav('')}\n<main id="main"><h1 class="lost-n" aria-label="404"><span class="living" data-living="404" aria-hidden="true">404</span></h1><p>No page at this address. <a href="/projects">All ${work.length} projects</a> are over there.</p></main>`,
+}));
 put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', '/projects', ...work.map((p) => '/projects/' + p.slug), '/attenly', '/lyrics', '/gba', '/notes', '/type', '/engagement', '/sportsphere'].map((u) => `  <url><loc>https://yoshik.xyz${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 console.log('built', work.length, 'projects');

@@ -12,7 +12,7 @@
 <link rel="preload" href="/assets/fonts/full.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/text.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/room/letters.png" as="image">
-<link rel="stylesheet" href="/site.css?v=ddc1aa07">
+<link rel="stylesheet" href="/site.css?v=ddf931dc">
 <link rel="stylesheet" href="/karaoke.css?v=f93ccb33">
 <link rel="stylesheet" href="/lyrics.css?v=3b9eb1c4">
 <meta property="og:type" content="website">
@@ -31,7 +31,7 @@
   <canvas aria-hidden="true"></canvas>
   <header class="nav"><nav aria-label="Main"><a href="/projects">Projects</a><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="#contact">Contact</a></nav></header>
   <h1 class="sr">yoshik, software developer</h1>
-  <div class="lamps"><a class="lamp" href="/projects/fever-road" data-name="Fever Road" data-line="A dream-driving game in the browser. Every picture, sound and letter in it is made by code." data-c="#9763ff" data-cover="/assets/room/fever-road.webp"><span class="lamp-t" aria-hidden="true">Y</span><span class="sr">Fever Road</span></a><a class="lamp" href="/projects/cadence" data-name="Cadence" data-line="A native Spotify client for Windows, written in Rust. No browser engine inside." data-c="#1ed760" data-cover="/assets/room/cadence.webp"><span class="lamp-t" aria-hidden="true">O</span><span class="sr">Cadence</span></a><a class="lamp" href="/projects/sexyval" data-name="SexyVal" data-line="A free Valorant companion: your store, your ranks and the match you are in, without opening the game." data-c="#ff4655" data-cover="/assets/room/sexyval.webp"><span class="lamp-t" aria-hidden="true">S</span><span class="sr">SexyVal</span></a><a class="lamp" href="/projects/attenly" data-name="Attenly" data-line="University attendance without the university website. It even reads the captcha for you." data-c="#4590ff" data-cover="/assets/room/attenly.webp"><span class="lamp-t" aria-hidden="true">H</span><span class="sr">Attenly</span></a><a class="lamp" href="/projects/notely" data-name="Notely" data-line="Handwriting on an endless page, in the browser, made for Apple Pencil." data-c="#ffd23c" data-cover="/assets/room/notely.webp"><span class="lamp-t" aria-hidden="true">I</span><span class="sr">Notely</span></a><a class="lamp" href="/projects/flick" data-name="Flick" data-line="Spotlight for Android. Swipe in from a corner, type, gone." data-c="#c9b8ff" data-cover="/assets/room/flick.webp"><span class="lamp-t" aria-hidden="true">K</span><span class="sr">Flick</span></a></div>
+  <div class="lamps"><a class="lamp" href="/projects/fever-road" data-name="Fever Road" data-line="A dream-driving game in the browser. Every picture, sound and letter in it is made by code." data-c="#9763ff" data-cover="/assets/room/fever-road.webp" data-film="/assets/room/fever-road.mp4"><span class="lamp-t" aria-hidden="true">Y</span><span class="sr">Fever Road</span></a><a class="lamp" href="/projects/cadence" data-name="Cadence" data-line="A native Spotify client for Windows, written in Rust. No browser engine inside." data-c="#1ed760" data-cover="/assets/room/cadence.webp"><span class="lamp-t" aria-hidden="true">O</span><span class="sr">Cadence</span></a><a class="lamp" href="/projects/sexyval" data-name="SexyVal" data-line="A free Valorant companion: your store, your ranks and the match you are in, without opening the game." data-c="#ff4655" data-cover="/assets/room/sexyval.webp"><span class="lamp-t" aria-hidden="true">S</span><span class="sr">SexyVal</span></a><a class="lamp" href="/projects/attenly" data-name="Attenly" data-line="University attendance without the university website. It even reads the captcha for you." data-c="#4590ff" data-cover="/assets/room/attenly.webp"><span class="lamp-t" aria-hidden="true">H</span><span class="sr">Attenly</span></a><a class="lamp" href="/projects/notely" data-name="Notely" data-line="Handwriting on an endless page, in the browser, made for Apple Pencil." data-c="#ffd23c" data-cover="/assets/room/notely.webp"><span class="lamp-t" aria-hidden="true">I</span><span class="sr">Notely</span></a><a class="lamp" href="/projects/flick" data-name="Flick" data-line="Spotlight for Android. Swipe in from a corner, type, gone." data-c="#c9b8ff" data-cover="/assets/room/flick.webp"><span class="lamp-t" aria-hidden="true">K</span><span class="sr">Flick</span></a></div>
   <div class="under"><p class="say">Software developer</p><div class="tell" inert><p class="tell-n"></p><p class="tell-l"></p><a class="tell-a" href="/projects">Open</a></div></div>
   <button class="pause" type="button" aria-label="Stop the letters from opening by themselves">Pause</button>
 </div>
@@ -82,7 +82,7 @@
   <h2 class="sr">Play</h2><p class="cov-l">A private music library for the songs no streaming service has.</p>
 </article>
 <article class="cell" style="--c:#ff3d8b" data-on="Web" data-made="JavaScript|Spotify API|Vercel Functions">
-  <a class="cov" href="/projects/lyrics" data-slug="lyrics"><span class="ti" aria-hidden="true"><span class="ln">Lyrics</span></span><div class="win"><img class="m" src="/assets/work/lyrics/cover.webp" alt="" loading="lazy" decoding="async"></div></a>
+  <a class="cov" href="/projects/lyrics" data-slug="lyrics"><span class="ti" aria-hidden="true"><span class="ln">Lyrics</span></span><div class="win"><video class="m" src="/assets/work/lyrics/cover.mp4" poster="/assets/work/lyrics/cover.webp" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></a>
   <h2 class="sr">Lyrics</h2><p class="cov-l">Whatever you play on Spotify, sung along word by word on a big screen.</p>
 </article></div>
     <p class="rows-more"><a class="more" href="/projects"><span class="living" data-living="All 26 projects" aria-hidden="true">All 26 projects</span><span class="sr">All 26 projects</span></a></p>
@@ -152,7 +152,7 @@
   <p class="lyrics-hint" id="lyricsHint"></p>
 </div>
 
-<script type="module" src="/js/site.js?v=f00aa39b"></script>
+<script type="module" src="/js/site.js?v=6af5d488"></script>
 <script src="/karaoke.js?v=a1665e4d" defer></script>
 <script src="/live.js?v=0d671e58" defer></script>
 </body>

@@ -58,6 +58,15 @@ export function setTitle(box, width, height) {
   for (const { el, text } of lines) setLine(el, text, width, h);
 }
 
+/** A cover: the title fills the upper part, the window hangs below it. Everything follows from width and height. */
+export function setCover(cov, w, h, pad = Math.round(Math.min(20, Math.max(12, h * 0.038)))) {
+  const t = h * 0.4;
+  cov.style.setProperty('--pad', pad + 'px');
+  cov.style.setProperty('--t', (pad + t + h * 0.045).toFixed(1) + 'px');
+  setTitle(cov.firstElementChild, w - 2 * pad, t);
+  cov.classList.add('fit');
+}
+
 /** A line whose letters give way to the pointer: letters near it grow wide, the others make room, the line stays full.
  *  Every letter becomes a span; the line keeps its text for screen readers through aria-label on the parent. */
 export class Living {

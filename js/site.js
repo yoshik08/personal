@@ -1,6 +1,6 @@
 // Shared by all pages: titles that fill their line, covers that trade width, films that play while somebody looks,
 // the step-by-step pictures, and the cover that turns into the page behind it.
-import { Living, setTitle } from './type.js';
+import { Living, setCover } from './type.js';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const thrifty = reduce || navigator.connection?.saveData;
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -9,16 +9,7 @@ const hero = document.querySelector('.hero');
 if (hero) import('./room.js').then((m) => m.room(hero));
 
 // ---------- covers ----------
-/** Everything on a cover follows from its width and height. */
-function layout(cov, w, h) {
-  const pad = cov.closest('.next') ? parseFloat(getComputedStyle(document.documentElement).fontSize) && Math.max(16, innerWidth * 0.022) : Math.round(Math.min(20, Math.max(12, h * 0.038)));
-  const t = h * 0.4;
-  cov.style.setProperty('--pad', pad + 'px');
-  cov.style.setProperty('--t', (pad + t + h * 0.045).toFixed(1) + 'px');
-  setTitle(cov.firstElementChild, w - 2 * pad, t);
-  cov.classList.add('fit');
-}
-const solo = new ResizeObserver((es) => es.forEach((e) => layout(e.target, e.contentRect.width, e.contentRect.height)));
+const solo = new ResizeObserver((es) => es.forEach((e) => setCover(e.target, e.contentRect.width, e.contentRect.height, Math.max(16, innerWidth * 0.022))));
 
 class Trade {
   constructor(line) {
@@ -60,7 +51,7 @@ class Trade {
     this.cells.forEach((c, i) => {
       const w = this.stack ? this.W : (this.at[i] / sum) * free;
       c.style.width = this.stack ? '' : w.toFixed(2) + 'px';
-      if (this.covs[i]) layout(this.covs[i], w, this.H);
+      if (this.covs[i]) setCover(this.covs[i], w, this.H);
     });
   }
 }
