@@ -98,6 +98,7 @@ img, video, canvas { display: block; }
 .top ::selection { background: #000; color: var(--c); }
 .top .nav { color: #000; } .top :focus-visible { outline-color: #000; }
 .top-t { display: grid; gap: clamp(8px, 1.1vw, 18px); height: clamp(120px, 34vh, 400px); grid-auto-rows: 1fr; }
+.top-t.tail { margin-bottom: calc(clamp(120px, 34vh, 400px) / var(--n) * .27); } /* room for the tail of a y */
 .top-l { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 18px 40px; padding: clamp(18px, 2.2vw, 34px) 0; }
 .top-l p { font-size: clamp(20px, 2vw, 31px); font-weight: 500; line-height: 1.22; letter-spacing: -.012em; max-width: 34em; flex: 1 1 380px; text-wrap: balance; }
 .top-a { display: flex; gap: 8px; }

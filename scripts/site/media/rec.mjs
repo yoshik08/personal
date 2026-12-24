@@ -14,7 +14,26 @@ const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const PW = process.env.PLAYWRIGHT || 'C:/vibecoded/gba/node_modules/playwright';
 export const FFMPEG = process.env.FFMPEG || 'C:/Users/yoshik/AppData/Local/Temp/claude/s/117724856253/scratchpad/bin/ffmpeg.exe';
 export const { chromium } = createRequire(import.meta.url)(PW);
-export const launch = (o = {}) => chromium.launch({ channel: 'chrome', headless: true, ...o, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio', '--hide-scrollbars', ...(o.args || [])] });
+/** At most SLOTS browsers at once on this machine, whoever starts them; the others wait their turn. */
+const SLOTS = +(process.env.SLOTS || 16), LOCKS = join(tmpdir(), 'rec-slots');
+async function slot() {
+  mkdirSync(LOCKS, { recursive: true });
+  for (;;) {
+    for (let i = 0; i < SLOTS; i++) {
+      const d = join(LOCKS, String(i));
+      try { if (Date.now() - statSync(d).mtimeMs > 90000) rmSync(d, { recursive: true, force: true }); } catch {}
+      try { mkdirSync(d); return () => rmSync(d, { recursive: true, force: true }); } catch {}
+    }
+    await new Promise((r) => setTimeout(r, 300 + Math.random() * 300));
+  }
+}
+export const launch = async (o = {}) => {
+  const free = await slot(); process.once('exit', free);
+  try {
+    const b = await chromium.launch({ channel: 'chrome', headless: true, ...o, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio', '--hide-scrollbars', ...(o.args || [])] });
+    b.on('disconnected', free); return b;
+  } catch (e) { free(); throw e; }
+};
 const abs = (p) => (isAbsolute(p) ? p : join(ROOT, p));
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 

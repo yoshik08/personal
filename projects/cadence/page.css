@@ -1,0 +1,5 @@
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 200 800; font-stretch: 75% 100%; font-display: swap; src: url("/assets/fonts/Bricolage-wdth.woff2") format("woff2"); }
+.cd { display: grid; gap: 12px; min-width: 0; }
+.cd canvas { display: block; width: 100%; height: clamp(440px, 46vw, 640px); border-radius: 12px; background: #050507; touch-action: pan-y; cursor: ew-resize; }
+.cd-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+.cd-bar button[aria-pressed="true"] { background: #fff; color: #000; }

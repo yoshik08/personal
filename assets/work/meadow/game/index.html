@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#416b3c" />
+    <meta name="description" content="MEADOW — An endless, cozy nature exploration world." />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="icon.svg" />
+    <link rel="apple-touch-icon" href="icon.svg" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="MEADOW" />
+    <title>MEADOW</title>
+    <style>
+      *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html, body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: #2d4c28;
+        color: #f7fafc;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: none;
+      }
+      #game-container {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+      }
+      #game-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        outline: none;
+      }
+      #hud-top-bar {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        z-index: 900;
+        pointer-events: auto;
+      }
+      .hud-btn {
+        background: rgba(36, 52, 32, 0.88);
+        backdrop-filter: blur(6px);
+        border: 1px solid rgba(255, 235, 180, 0.4);
+        border-radius: 10px;
+        color: #FFF8E7;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 7px 12px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        user-select: none;
+        -webkit-user-select: none;
+        transition: transform 0.1s ease, background 0.15s ease;
+      }
+      .hud-btn:hover {
+        background: rgba(48, 70, 43, 0.95);
+        transform: translateY(-1px);
+      }
+      .hud-btn:active {
+        transform: scale(0.96);
+      }
+      .hud-icon {
+        display: none;
+      }
+      .touch-action-fab {
+        position: absolute;
+        bottom: 28px;
+        right: 28px;
+        width: 66px;
+        height: 66px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #F39C12, #D35400);
+        border: 2px solid rgba(255, 235, 180, 0.85);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.45), 0 0 15px rgba(243, 156, 18, 0.4);
+        color: #FFF8E7;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 950;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+        transition: transform 0.1s ease, filter 0.15s ease;
+      }
+      .touch-action-fab:active {
+        transform: scale(0.92);
+        filter: brightness(1.2);
+      }
+      .touch-action-fab .fab-icon {
+        font-size: 20px;
+        line-height: 1;
+      }
+      .touch-action-fab .fab-label {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        margin-top: 2px;
+      }
+      @media (max-width: 768px), (pointer: coarse) {
+        .touch-action-fab {
+          display: flex;
+        }
+      }
+      @media (max-width: 640px) {
+        #hud-top-bar {
+          top: 8px;
+          right: 8px;
+          gap: 6px;
+        }
+        .hud-btn {
+          padding: 7px 10px;
+          font-size: 12px;
+        }
+        .hud-label {
+          display: none;
+        }
+        .hud-icon {
+          display: inline;
+          font-size: 16px;
+        }
+        #interact-prompt {
+          bottom: 104px !important;
+          font-size: 12px !important;
+          padding: 6px 14px !important;
+          max-width: 88vw;
+        }
+        #region-card {
+          top: 56px !important;
+        }
+        #region-card #region-name {
+          font-size: 17px !important;
+        }
+        #region-card #region-subtitle {
+          font-size: 11px !important;
+        }
+        #toast-banner {
+          bottom: 20px !important;
+          max-width: 90vw !important;
+          padding: 10px 16px !important;
+        }
+        #toast-banner #toast-title {
+          font-size: 13px !important;
+        }
+        #toast-banner #toast-desc {
+          font-size: 11px !important;
+        }
+        #photo-hud {
+          bottom: 12px !important;
+          gap: 6px !important;
+          padding: 6px 12px !important;
+          max-width: 96vw;
+          flex-wrap: wrap;
+          justify-content: center;
+        }
+        #photo-hud button {
+          padding: 4px 8px !important;
+          font-size: 11px !important;
+        }
+      }
+      body.high-contrast {
+        text-shadow: 0 0 3px #000, 0 0 6px #000;
+      }
+      body.high-contrast .hud-btn {
+        border: 2px solid #FFF8E7 !important;
+        background: rgba(10, 18, 10, 0.98) !important;
+        box-shadow: 0 0 10px rgba(0,0,0,0.8) !important;
+      }
+      body.high-contrast #interact-prompt {
+        border: 2px solid #FFF8E7 !important;
+        background: rgba(8, 15, 8, 0.98) !important;
+        box-shadow: 0 0 16px rgba(0,0,0,0.9) !important;
+      }
+      body.high-contrast #toast-banner {
+        border: 2px solid #FFF8E7 !important;
+        background: rgba(0, 0, 0, 0.98) !important;
+      }
+    </style>
+    <script type="module" crossorigin src="./assets/index-DSQdC17U.js"></script>
+  </head>
+  <body>
+    <div id="game-container">
+      <canvas id="game-canvas"></canvas>
+      <div id="debug-overlay" style="display: none; position: absolute; top: 12px; left: 12px; pointer-events: none; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; line-height: 1.5; color: #E0F2FE; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(4px); padding: 10px 14px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.15); box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000;"></div>
+      <div id="toast-banner" style="display: none; opacity: 0; position: absolute; bottom: 32px; left: 50%; transform: translate(-50%, 10px); pointer-events: none; text-align: center; background: rgba(24, 38, 22, 0.94); backdrop-filter: blur(8px); padding: 12px 24px; border-radius: 12px; border: 1px solid rgba(255, 235, 180, 0.40); box-shadow: 0 8px 24px rgba(0,0,0,0.45); color: #FFF8E7; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; transition: opacity 0.35s ease, transform 0.35s ease; z-index: 1000;">
+        <div id="toast-title" style="font-size: 15px; font-weight: 700; color: #FAD02C; margin-bottom: 2px;"></div>
+        <div id="toast-desc" style="font-size: 13px; color: #E8F8F5; font-style: italic;"></div>
+        <div id="toast-count" style="font-size: 11px; color: #A2D9CE; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.05em;"></div>
+      </div>
+      <div id="region-card" style="display: none; opacity: 0; position: absolute; top: 48px; left: 50%; transform: translate(-50%, -12px); pointer-events: none; text-align: center; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', serif; transition: opacity 0.6s ease, transform 0.6s ease; z-index: 950;">
+        <div id="region-name" style="font-size: 22px; font-weight: 800; color: #FFF8E7; letter-spacing: 0.14em; text-transform: uppercase; text-shadow: 0 3px 12px rgba(0,0,0,0.85), 0 0 20px rgba(250, 208, 44, 0.4);"></div>
+        <div id="region-subtitle" style="font-size: 13px; color: #FAD02C; font-style: italic; letter-spacing: 0.06em; text-shadow: 0 2px 6px rgba(0,0,0,0.75); margin-top: 3px;"></div>
+      </div>
+
+      <div id="hud-top-bar">
+        <button id="audio-btn" class="hud-btn" title="Toggle Sound">
+          <span id="audio-btn-icon">🔊 Sound</span>
+        </button>
+        <button id="journal-btn" class="hud-btn" title="Open Journal [J]">
+          <span class="hud-label">📖 Journal [J]</span>
+          <span class="hud-icon">📖</span>
+        </button>
+        <button id="settings-btn" class="hud-btn" title="Open Menu [O]">
+          <span class="hud-label">⚙️ Menu [O]</span>
+          <span class="hud-icon">⚙️</span>
+        </button>
+        <button id="photo-btn" class="hud-btn" title="Photo Mode [P]">
+          <span class="hud-label">📷 Photo [P]</span>
+          <span class="hud-icon">📷</span>
+        </button>
+        <button id="map-btn" class="hud-btn" title="World Map [M]">
+          <span class="hud-label">🗺️ Map [M]</span>
+          <span class="hud-icon">🗺️</span>
+        </button>
+        <button id="share-btn" class="hud-btn" title="Share Moment Link">
+          <span class="hud-label">🔗 Share</span>
+          <span class="hud-icon">🔗</span>
+        </button>
+      </div>
+
+      <button id="touch-action-btn" class="touch-action-fab" title="Interact / Action">
+        <span class="fab-icon">✦</span>
+        <span class="fab-label">Action</span>
+      </button>
+
+      <div id="interact-prompt" style="display: none; position: absolute; bottom: 84px; left: 50%; transform: translateX(-50%); background: rgba(30, 42, 32, 0.88); backdrop-filter: blur(8px); border: 1px solid rgba(255, 235, 180, 0.45); border-radius: 20px; color: #FFF8E7; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; font-weight: 600; padding: 7px 18px; align-items: center; gap: 8px; box-shadow: 0 6px 18px rgba(0,0,0,0.4); pointer-events: auto; cursor: pointer; z-index: 900; user-select: none;">
+        <span id="interact-icon">🪑</span>
+        <span id="interact-label">Rest on Bench [E]</span>
+      </div>
+      <div id="photo-hud" style="display: none; position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); background: rgba(20, 28, 22, 0.90); backdrop-filter: blur(8px); border: 1px solid rgba(255, 235, 180, 0.45); border-radius: 28px; padding: 8px 18px; color: #FFF8E7; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; font-weight: 600; align-items: center; gap: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); z-index: 1000; user-select: none;">
+        <button id="photo-filter-btn" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); border-radius: 16px; color: #FAD02C; padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer;">
+          🎨 <span id="photo-filter-name">Natural Ghibli</span> [F]
+        </button>
+        <button id="photo-zoom-out" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); border-radius: 14px; color: #E8F8F5; padding: 4px 10px; font-size: 13px; cursor: pointer;">-</button>
+        <span id="photo-zoom-label" style="font-size: 12px; color: #A2D9CE; min-width: 36px; text-align: center;">1.0x</span>
+        <button id="photo-zoom-in" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); border-radius: 14px; color: #E8F8F5; padding: 4px 10px; font-size: 13px; cursor: pointer;">+</button>
+        <button id="photo-snap-btn" style="background: #E67E22; border: 1px solid #F39C12; border-radius: 16px; color: #FFFFFF; padding: 6px 16px; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 8px rgba(230,126,34,0.4);">
+          📸 Capture Postcard [Space]
+        </button>
+        <button id="photo-calm-btn" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); border-radius: 14px; color: #A2D9CE; padding: 4px 10px; font-size: 12px; cursor: pointer;">🍃 Calm [C]</button>
+        <button id="photo-close-btn" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); border-radius: 14px; color: #E8F8F5; padding: 4px 10px; font-size: 12px; cursor: pointer;">✕ Exit [P]</button>
+      </div>
+    </div>
+  </body>
+</html>

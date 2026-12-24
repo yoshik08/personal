@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Asset Manager</title>
+<meta name="description" content="Follows every laptop in a company, and predicts which one will need service next.">
+<meta name="theme-color" content="#b4c6ff">
+<meta name="color-scheme" content="dark">
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+<link rel="canonical" href="https://yoshik.xyz/projects/asset-manager">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/full.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=97dac2db">
+<link rel="stylesheet" href="/projects/asset-manager/page.css?v=241941cb">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yoshik.xyz/projects/asset-manager">
+<meta property="og:title" content="Asset Manager">
+<meta property="og:description" content="Follows every laptop in a company, and predicts which one will need service next.">
+<meta property="og:image" content="https://yoshik.xyz/assets/embed.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>:root{--c:#b4c6ff}</style>
+</head>
+<body class="work">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="top" data-slug="asset-manager">
+  <header class="nav"><a class="nav-y" href="/">yoshik</a><nav aria-label="Main"><a href="/projects" aria-current="page">Projects</a><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="#contact">Contact</a></nav></header>
+  <h1 class="top-t tail" style="--n:2" aria-label="Asset Manager"><span class="living" data-living="Asset" aria-hidden="true">Asset</span><span class="living" data-living="Manager" aria-hidden="true">Manager</span></h1>
+  <div class="top-l"><p>Follows every laptop in a company, and predicts which one will need service next.</p><div class="top-a"><a class="btn" href="https://corporate-asset-management.vercel.app" target="_blank" rel="noopener">Open it</a><a class="btn two" href="https://github.com/yoshik08/corporate-asset-management" target="_blank" rel="noopener">Source</a></div></div>
+  <div class="top-w"><div class="win"><video class="m" src="/assets/work/asset-manager/hero.mp4?v=6924a5" poster="/assets/work/asset-manager/hero.webp?v=a70cc5" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></div>
+</div>
+<main id="main" class="body">
+  <dl class="spec"><div><dt>Runs on</dt><dd>Web, Machine learning</dd></div><div><dt>Made with</dt><dd>Python, Flask, SQLite, NumPy</dd></div></dl>
+<figure class="b b-film"><div class="frame"><video class="m" src="/assets/work/asset-manager/hero.mp4?v=6924a5" poster="/assets/work/asset-manager/hero.webp?v=a70cc5" width="1440" height="900" style="aspect-ratio:1440/900" muted loop playsinline preload="none" aria-label="The asset manager dashboard, scrolled"></video></div><figcaption>The live demo. Its data is seeded and resets on its own.</figcaption></figure>
+<section class="b b-demo"><div class="demo-t"><h2 id="drag-a-point-move-the-line">Drag a point, move the line</h2><div class="prose"><p>Each dot is a service: days since the one before, and days until the one after. The line is ridge regression solved in one step, on one input where the app uses six. Lambda is how hard it holds the slope down; the app uses 10. The dots here are made up.</p></div></div><div class="demo-b" id="demo"><div class="am"><canvas class="am-c" width="960" height="540" tabindex="0" role="application" aria-label="Scatter plot. Drag a point, or pick one with [ and ] and move it with the arrow keys."></canvas><label class="am-l">lambda <output>10</output><input type="range" min="0" max="100" value="10" step="1"></label><p class="am-o" aria-live="polite"></p><button class="btn am-r" type="button">Reset points</button></div></div></section>
+<figure class="b b-code"><div class="code-t"><div class="prose"><p>The whole model. Features are scaled to the same spread, a column of ones is added for the intercept, and the penalty skips that column.</p></div><p class="code-f"><a href="https://github.com/yoshik08/corporate-asset-management/blob/main/predictor.py" target="_blank" rel="noopener">predictor.py</a></p></div><pre tabindex="0"><code>mean, std = X.mean(axis=<s>0</s>), X.std(axis=<s>0</s>)
+std[std == <s>0</s>] = <s>1.0</s>
+Xs = (X - mean) / std
+<i># Ridge: add intercept column, penalise everything except the intercept.</i>
+Xd = np.hstack([np.ones((len(Xs), <s>1</s>)), Xs])
+p = Xd.shape[<s>1</s>]
+penalty = np.eye(p) * LAMBDA
+penalty[<s>0</s>, <s>0</s>] = <s>0.0</s>
+coef = np.linalg.solve(Xd.T @ Xd + penalty, Xd.T @ y)</code></pre></figure>
+<section class="b b-text"><h2 id="too-little-history">Too little history</h2><div class="prose"><p>A new database has almost nothing to learn from. Below 8 pairs of services the model is not trained, and each category gets a fixed interval: 60 days for vehicles, 90 for laptops, 120 for phones, 180 for equipment.</p>
+<p>A trained guess is kept between 7 and 365 days. It becomes a date, and the date, the condition, the age and the usage hours become a risk score out of 100.</p></div></section>
+<section class="b b-facts"><h2 id="in-numbers">In numbers</h2><dl><div><dt>6</dt><dd>inputs: age, days since the last service, services so far, and three for the category.</dd></div><div><dt>8</dt><dd>training pairs before the regression is used at all.</dd></div><div><dt>1</dt><dd>call to NumPy solves it. No machine learning library.</dd></div></dl></section>
+</main>
+<div class="next" style="--c:#3ee0ff"><a class="cov" href="/projects/assetx" data-slug="assetx" aria-label="Next: AssetX"><span class="ti" aria-hidden="true"><span class="ln">AssetX</span></span><div class="win"><video class="m" src="/assets/work/assetx/cover.mp4?v=42cf6d" poster="/assets/work/assetx/cover.webp?v=76e60a" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></a></div>
+<footer class="foot" id="contact">
+  <a class="foot-mail" href="mailto:me@yoshik.xyz" aria-label="me@yoshik.xyz"><span class="living" data-living="me@yoshik.xyz" aria-hidden="true">me@yoshik.xyz</span></a>
+  <div class="foot-r"><nav aria-label="Elsewhere"><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/a-yoshik-212a75362/" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/yoshik767" target="_blank" rel="noopener">X</a><a href="https://www.instagram.com/yoshik767/" target="_blank" rel="noopener">Instagram</a><a href="https://discord.com/users/746561388612157460" target="_blank" rel="noopener">Discord</a></nav></div>
+</footer>
+<script type="module" src="/js/site.js?v=c5390d5b"></script>
+<script type="module" src="/projects/asset-manager/page.js?v=dcf4daee"></script>
+</body>
+</html>

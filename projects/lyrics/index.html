@@ -1,166 +1,74 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Lyrics — yoshik</title>
-<meta name="description" content="Synced lyrics for whatever you play on Spotify.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lyrics</title>
+<meta name="description" content="Whatever you play on Spotify, sung along word by word on a big screen.">
+<meta name="theme-color" content="#ff3d8b">
+<meta name="color-scheme" content="dark">
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 <link rel="canonical" href="https://yoshik.xyz/projects/lyrics">
-<meta name="theme-color" content="#100f0f">
-<script>
-(function () {
-  var r = document.documentElement;
-  r.className += " js";
-  try {
-    var t = localStorage.getItem("yk-theme");
-    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-    r.setAttribute("data-theme", t);
-    if (t === "light") document.querySelector('meta[name="theme-color"]').content = "#f9f9f9";
-  } catch (e) {}
-})();
-</script>
-<link rel="preload" href="/assets/fonts/hanken-grotesk-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/fonts.css">
-<link rel="stylesheet" href="/style.css?v=v14">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/full.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=97dac2db">
+<link rel="stylesheet" href="/projects/lyrics/page.css?v=3fd99c42">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yoshik.xyz/projects/lyrics">
-<meta property="og:title" content="Lyrics — yoshik">
-<meta property="og:description" content="Synced lyrics for whatever you play on Spotify.">
-<meta property="og:image" content="https://yoshik.xyz/assets/og-image.png">
+<meta property="og:title" content="Lyrics">
+<meta property="og:description" content="Whatever you play on Spotify, sung along word by word on a big screen.">
+<meta property="og:image" content="https://yoshik.xyz/assets/embed.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<style>:root{--c:#ff3d8b}</style>
 </head>
-<body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.2-.4-1.3.1-2.6 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.3.2 2.4.1 2.6.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></symbol>
-  <symbol id="i-x" viewBox="0 0 24 24"><path fill="currentColor" d="M17.7 3H21l-7.3 8.3L22.2 21h-6.7l-5.2-6.2L4.4 21H1l7.8-8.9L1.8 3h6.9l4.7 5.7L17.7 3zm-1.2 16h1.9L6.6 4.9H4.6L16.5 19z"/></symbol>
-  <symbol id="i-ig" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 8.8A3.2 3.2 0 1 0 12 15.2 3.2 3.2 0 0 0 12 8.8z"/><rect x="4" y="4" width="16" height="16" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor"/></symbol>
-  <symbol id="i-in" viewBox="0 0 24 24"><path fill="currentColor" d="M6.9 8.6H3.6V21h3.3V8.6zM5.2 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM21 13.4c0-3.2-1.7-4.7-4-4.7-1.8 0-2.7 1-3.1 1.7V8.6h-3.3V21h3.3v-6.6c0-1.6.8-2.5 2.1-2.5 1.2 0 1.9.8 1.9 2.5V21H21v-7.6z"/></symbol>
-  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
-  <symbol id="i-web" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></g></symbol>
-  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></symbol>
-  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-  <symbol id="s-in" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></g></symbol>
-  <symbol id="s-gh" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></g></symbol>
-  <symbol id="s-ig" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></g></symbol>
-  <symbol id="s-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></g></symbol>
-  <symbol id="s-x" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l11.7 16H20L8.3 4H4zM4 20l6.8-6.8M20 4l-6.6 6.6"/></g></symbol>
-  <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></g></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-  <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M9 13h6M7 16h10"/></g></symbol>
-</svg>
-
-<header class="nav">
-  <div class="container nav-in">
-    <nav class="nav-links" aria-label="primary">
-      <a href="/">Home</a>
-      <a href="/projects" aria-current="page">Projects</a>
-      <a href="/#about">About</a>
-      <a href="/#live">Live</a>
-    </nav>
-    <div class="nav-r">
-      
-      <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle theme" title="Toggle theme">
-        <svg class="sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="moon" aria-hidden="true"><use href="#i-moon"/></svg>
-      </button>
-    </div>
+<body class="work">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="top" data-slug="lyrics">
+  <header class="nav"><a class="nav-y" href="/">yoshik</a><nav aria-label="Main"><a href="/projects" aria-current="page">Projects</a><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="#contact">Contact</a></nav></header>
+  <h1 class="top-t tail" style="--n:1" aria-label="Lyrics"><span class="living" data-living="Lyrics" aria-hidden="true">Lyrics</span></h1>
+  <div class="top-l"><p>Whatever you play on Spotify, sung along word by word on a big screen.</p><div class="top-a"><a class="btn" href="/lyrics">Open Lyrics</a><a class="btn two" href="https://github.com/yoshik08/lyrics" target="_blank" rel="noopener">Source</a></div></div>
+  <div class="top-w"><div class="win"><video class="m" src="/assets/work/lyrics/hero.mp4?v=e43396" poster="/assets/work/lyrics/hero.webp?v=6c9aa2" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></div>
+</div>
+<main id="main" class="body">
+  <dl class="spec"><div><dt>Runs on</dt><dd>Web</dd></div><div><dt>Made with</dt><dd>JavaScript, Spotify API, Vercel Functions</dd></div></dl>
+<section class="b b-text"><h2 id="whatever-is-playing-sung-along">Whatever is playing, sung along</h2><div class="prose"><p>A web page that watches what Spotify is playing and puts the words on the screen, lit as they are sung. Sign in, press play on any device, leave the page on the big one.</p>
+<p>It opens on the lines. Press K and the stage takes over: one word at a time, large, on a tilted box, with the last few drifting off behind it.</p></div></section>
+<div class="b b-row trade" data-n="3"><figure class="cell"><div class="frame"><video class="m" src="/assets/work/lyrics/visual.mp4?v=6e973d" poster="/assets/work/lyrics/visual.webp?v=e37bd2" width="800" height="600" style="aspect-ratio:800/600" muted loop playsinline preload="none" aria-label="One large word on a pink box, earlier words fading above"></video></div><figcaption>Visual. A small drawing turns up beside some words.</figcaption></figure><figure class="cell"><div class="frame"><video class="m" src="/assets/work/lyrics/ship.mp4?v=21c1c0" poster="/assets/work/lyrics/ship.webp?v=79cd90" width="800" height="600" style="aspect-ratio:800/600" muted loop playsinline preload="none" aria-label="Words stacked into a wall that drifts in depth"></video></div><figcaption>Ship. What was sung stacks into a wall.</figcaption></figure><figure class="cell"><div class="frame"><video class="m" src="/assets/work/lyrics/fisheye.mp4?v=7d967d" poster="/assets/work/lyrics/fisheye.webp?v=432e0a" width="800" height="600" style="aspect-ratio:800/600" muted loop playsinline preload="none" aria-label="Words on a curved stack, the current one nearest"></video></div><figcaption>Fisheye. The stack bends around a lens.</figcaption></figure></div>
+<section class="b b-demo"><div class="demo-t"><h2 id="put-your-own-words-on-stage">Put your own words on stage</h2><div class="prose"><p>This is the karaoke engine from the page, with the same timing, the same easing and the same four looks. Type a line and it gets sung.</p></div></div><div class="demo-b" id="demo"><div class="ly">
+  <form class="ly-say"><label class="sr" for="ly-in">A line to sing</label><input id="ly-in" type="text" maxlength="90" autocomplete="off" placeholder="type a line, press enter"><button class="btn" type="submit">Sing it</button></form>
+  <div class="ly-stage"><div class="vk" data-style="visual"><div class="vk-glow"></div><div class="vk-world"></div></div></div>
+  <div class="ly-bar">
+    <div class="ly-set" role="group" aria-label="Look"><button type="button" data-s="visual" aria-pressed="true">Visual</button><button type="button" data-s="ship" aria-pressed="false">Ship</button><button type="button" data-s="fisheye" aria-pressed="false">Fisheye</button><button type="button" data-s="fisheye-visual" aria-pressed="false">Fisheye Visual</button></div>
+    <div class="ly-set" role="group" aria-label="Highlight colour"><button type="button" class="ly-dot" data-c="#ff3d8b" style="background:#ff3d8b" aria-pressed="true" aria-label="Pink"></button><button type="button" class="ly-dot" data-c="#ff6b3d" style="background:#ff6b3d" aria-pressed="false" aria-label="Orange"></button><button type="button" class="ly-dot" data-c="#3db8ff" style="background:#3db8ff" aria-pressed="false" aria-label="Blue"></button><button type="button" class="ly-dot" data-c="#8b5cff" style="background:#8b5cff" aria-pressed="false" aria-label="Violet"></button><button type="button" class="ly-dot" data-c="#1f9d63" style="background:#1f9d63" aria-pressed="false" aria-label="Green"></button></div>
+    <div class="ly-set"><button type="button" class="ly-play">Pause</button></div>
   </div>
-</header>
-
-<main class="cs container">
-  <a class="cs-back" href="/projects"><svg aria-hidden="true"><use href="#i-back"/></svg>Back to Projects</a>
-  <header class="cs-head">
-    <h1 class="cs-h1">Lyrics</h1>
-    <p class="cs-tag">Synced lyrics for whatever you play on Spotify.</p>
-    <div class="cs-meta">
-      <div class="cs-meta-l"><span class="cs-year">2026</span><span class="badge live"><i></i>Live</span><span class="tchip" style="--c:#1ED760" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#spotify"/></svg><span>Spotify API</span></span><span class="tchip" style="--c:#FA243C" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#applemusic"/></svg><span>Apple Music</span></span><span class="tchip" style="--c:#F7DF1E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#javascript"/></svg><span>JavaScript</span></span><span class="tchip" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#vercel"/></svg><span>Vercel</span></span></div>
-      <div class="cs-meta-r"><a class="cs-btn primary" href="/lyrics">Open Lyrics<svg aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="cs-btn" href="https://github.com/yoshik08/lyrics" target="_blank" rel="noopener">GitHub<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
-    </div>
-    <hr class="cs-hr">
-  </header>
-  <figure class="cs-hero">
-    <div class="cs-hero-frame"><img src="/assets/projects/lyrics/karaoke.webp" alt="Lyrics" width="1440" height="900"></div>
-    <figcaption class="cs-mono">Word-by-word mode on the demo page</figcaption>
-  </figure>
-  <article class="cs-body">
-<p class="cs-p">Spotify's own lyrics are small and line by line. Lyrics shows them big, synced to what is playing on any of your devices, with a word-by-word mode for songs that have word timings.</p>
-
-<h2 class="cs-h2" id="who-it-s-for">Who it's for</h2>
-<p class="cs-p">Spotify listeners who want to sing along on a laptop or a TV. Each person connects their own Spotify account.</p>
-
-<h2 class="cs-h2" id="what-it-does">What it does</h2>
-<figure class="cs-fig gallery">
-  <figcaption class="cs-fig-head"><span>Two steps</span><span class="cs-mono">pick a view</span></figcaption>
-  <div class="g-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-k="0">Connect</button><button type="button" role="tab" aria-selected="false" data-k="1">Sing</button></div>
-  <div class="g-pane" data-k="0">
-    <div class="g-frame"><img src="/assets/projects/lyrics/connect.webp" alt="Connect: One button to connect Spotify." loading="eager"></div>
-    <p class="g-text"><b>Connect.</b> One button to connect Spotify.</p>
-  </div>
-  <div class="g-pane" data-k="1" hidden>
-    <div class="g-frame"><img src="/assets/projects/lyrics/karaoke.webp" alt="Sing: Lines light up as the song plays." loading="lazy"></div>
-    <p class="g-text"><b>Sing.</b> Lines light up as the song plays.</p>
-  </div>
-  
-</figure>
-<ul class="cs-list"><li>Lined view by default, and a word-by-word karaoke mode one click away.</li><li>Playback controls, a sync button and a headphones offset for Bluetooth delay.</li></ul>
-
-<h2 class="cs-h2" id="how-it-works">How it works</h2>
-<p class="cs-p">Each visitor signs in with Spotify (PKCE). The session lives in an encrypted cookie, and the server refreshes the token when it expires. Lyrics come from the same pipeline as the overlay on this site's homepage.</p>
-
-<h2 class="cs-h2" id="try-it">Try it</h2>
-<p class="cs-p">Try it at <a href="/lyrics">yoshik.xyz/lyrics</a>.</p>
-  </article>
-  <nav class="cs-nav" aria-label="more projects">
-    <a href="/projects/sportsphere"><span class="cs-mono">← Previous</span><b>SportSphere</b></a>
-    <a href="/projects/engagement" class="r"><span class="cs-mono">Next →</span><b>Engagement Predictor</b></a>
-  </nav>
+</div></div></section>
+<section class="b b-text"><h2 id="the-clock-is-the-hard-part">The clock is the hard part</h2><div class="prose"><p>Spotify does not push the position of a song. The page asks every couple of seconds, and every answer is already a little old by the time it lands.</p>
+<p>An old answer can only be behind, never ahead. So the page keeps the last few, throws out the slow ones, and believes whichever puts the song furthest along. Between answers it counts on its own clock, and small corrections are eased in so that no word ever jumps.</p></div></section>
+<figure class="b b-code"><div class="code-t"><div class="prose"><p>The whole estimate. <b>unc</b> is how uncertain one answer is, from how long the trip took. Anything twice as vague as the best one is ignored, and the rest are projected to now.</p></div><p class="code-f"><a href="https://github.com/yoshik08/lyrics/blob/main/script.js" target="_blank" rel="noopener">script.js</a></p></div><pre tabindex="0"><code><i>/* freshest-sample envelope: Spotify's progress_ms is only ever stale (late), never early,
+   so among recent good samples the one projecting furthest is the least stale */</i>
+<b>function</b> envelopeTarget(win, now) {
+  <b>var</b> minUnc = Infinity, best = -Infinity, i;
+  <b>for</b> (i = <s>0</s>; i &lt; win.length; i++) minUnc = Math.min(minUnc, win[i].unc);
+  <b>for</b> (i = <s>0</s>; i &lt; win.length; i++) {
+    <b>if</b> (win[i].unc &gt; <s>2</s> * minUnc + <s>20</s>) <b>continue</b>;
+    best = Math.max(best, win[i].pos + (now - win[i].at));
+  }
+  <b>return</b> best;
+}</code></pre></figure>
+<figure class="b b-film"><div class="frame"><video class="m" src="/assets/work/lyrics/lined.mp4?v=be7217" poster="/assets/work/lyrics/lined.webp?v=b6e610" width="1440" height="900" style="aspect-ratio:1440/900" muted loop playsinline preload="none" aria-label="The lined view: cover on the left, the current line large and lighting up letter by letter"></video></div><figcaption>The lined view. The line being sung is larger, and fills in letter by letter.</figcaption></figure>
+<section class="b b-text"><h2 id="word-timings-are-a-second-opinion">Word timings are a second opinion</h2><div class="prose"><p>Line timings for a song are easy to find. Timings for every word are rare, and some arrive a few hundred milliseconds off, or belong to a different cut of the song.</p>
+<p>So the sources are asked in parallel, and a word-timed set is checked, when it can be, against ordinary line timings from another source. Matching lines are paired up, the middle of the differences becomes the correction, and a set that disagrees with itself or needs more than a second and a half is thrown away. If nothing passes, the page shows lines.</p></div></section>
 </main>
-<div class="toc-pill" id="tocPill" aria-hidden="true"><i class="toc-dot"></i><span id="tocLabel"></span><svg class="toc-ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" pathLength="100"/><circle class="toc-ring-fg" id="tocRing" cx="18" cy="18" r="15" pathLength="100"/></svg></div>
-
-<div class="bottom-fade" aria-hidden="true"></div>
-
-<div class="pre-foot" aria-hidden="true"></div>
-
-<footer class="foot">
-  <div class="container foot-in">
-    <div class="foot-cols">
-      <div class="foot-col">
-        <p class="label">Navigate</p>
-        <nav class="foot-nav" aria-label="footer">
-          <a href="/">Home</a>
-          <a href="/projects">Projects</a>
-          <a href="/#about">About</a>
-          <a href="/#live">Live</a>
-          <a href="/play">Play</a>
-          <a href="/type">Type</a>
-          <a href="/lyrics">Lyrics</a>
-          <a href="/attenly">Attenly</a>
-          <a href="/gba">GBA</a>
-          <a href="/engagement">Engagement</a>
-        </nav>
-      </div>
-      <div class="foot-col">
-        <p class="label">Connect</p>
-        <div class="foot-icons">
-          <a class="foot-icon" href="https://x.com/yoshik767" target="_blank" rel="noopener" title="X" aria-label="X"><svg aria-hidden="true"><use href="#s-x"/></svg></a>
-          <a class="foot-icon" href="https://www.linkedin.com/in/a-yoshik-212a75362/" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn"><svg aria-hidden="true"><use href="#s-in"/></svg></a>
-          <a class="foot-icon" href="https://github.com/yoshik08" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg aria-hidden="true"><use href="#s-gh"/></svg></a>
-          <a class="foot-icon" href="https://www.instagram.com/yoshik767/" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram"><svg aria-hidden="true"><use href="#s-ig"/></svg></a>
-          <a class="foot-icon" href="mailto:me@yoshik.xyz" title="Email" aria-label="Email"><svg aria-hidden="true"><use href="#s-mail"/></svg></a>
-        </div>
-      </div>
-    </div>
-    <div class="foot-bottom">
-      <p>© 2026 yoshik. All rights reserved.</p>
-    </div>
-  </div>
+<div class="next" style="--c:#5cc8ff"><a class="cov" href="/projects/geminiswitcher" data-slug="geminiswitcher" aria-label="Next: GeminiSwitcher"><span class="ti" aria-hidden="true"><span class="ln">Gemini</span><span class="ln">Switcher</span></span><div class="win"><video class="m" src="/assets/work/geminiswitcher/cover.mp4?v=667faf" poster="/assets/work/geminiswitcher/cover.webp?v=e7ab66" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></a></div>
+<footer class="foot" id="contact">
+  <a class="foot-mail" href="mailto:me@yoshik.xyz" aria-label="me@yoshik.xyz"><span class="living" data-living="me@yoshik.xyz" aria-hidden="true">me@yoshik.xyz</span></a>
+  <div class="foot-r"><nav aria-label="Elsewhere"><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/a-yoshik-212a75362/" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/yoshik767" target="_blank" rel="noopener">X</a><a href="https://www.instagram.com/yoshik767/" target="_blank" rel="noopener">Instagram</a><a href="https://discord.com/users/746561388612157460" target="_blank" rel="noopener">Discord</a></nav></div>
 </footer>
-<script src="/site.js?v=v14" defer></script>
-<script src="/dog.js?v=v14" defer></script>
+<script type="module" src="/js/site.js?v=c5390d5b"></script>
+<script type="module" src="/projects/lyrics/page.js?v=f23b2852"></script>
 </body>
 </html>

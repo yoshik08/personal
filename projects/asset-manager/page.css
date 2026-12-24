@@ -1,0 +1,7 @@
+.am { display: grid; gap: 14px; background: #000; color: #fff; padding: 16px; border-radius: 14px; }
+.am-c { width: 100%; height: auto; touch-action: pan-y; cursor: grab; }
+.am-l { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.am-l input { flex: 1; min-width: 160px; accent-color: #b4c6ff; }
+.am-l output { min-width: 3ch; }
+.am-o { margin: 0; min-height: 3em; }
+.am-r { justify-self: start; }

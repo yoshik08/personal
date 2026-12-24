@@ -1,0 +1,9 @@
+.rs{display:grid;gap:12px;color:#000;min-width:0}
+.rs label{display:grid;gap:4px}
+.rs input{font:16px ui-monospace,Consolas,monospace;background:#000;color:#fff;border:0;border-radius:10px;padding:12px;width:100%;box-sizing:border-box}
+.rs-v{background:#000;color:#fff;border-radius:14px;padding:16px;min-width:0}
+.rs-s{overflow-x:auto;font:16px ui-monospace,Consolas,monospace}
+.rs-r{display:flex;width:max-content;margin-bottom:4px}
+.rs-r span{width:1.5em;height:1.8em;display:grid;place-items:center;flex:none;border-radius:4px}
+.rs-r .at{outline:2px solid #fff;outline-offset:-2px}.rs-r .ok{background:#444}.rs-r .hit{background:#fff;color:#000}.rs-r .num{color:#aaa}
+.rs-b{display:flex;gap:8px;flex-wrap:wrap}

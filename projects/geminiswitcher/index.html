@@ -1,151 +1,76 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>GeminiSwitcher — yoshik</title>
-<meta name="description" content="A home for the Antigravity CLI with several Google accounts.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GeminiSwitcher</title>
+<meta name="description" content="One terminal, several Google accounts. When one hits its limit, the next takes over.">
+<meta name="theme-color" content="#5cc8ff">
+<meta name="color-scheme" content="dark">
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 <link rel="canonical" href="https://yoshik.xyz/projects/geminiswitcher">
-<meta name="theme-color" content="#100f0f">
-<script>
-(function () {
-  var r = document.documentElement;
-  r.className += " js";
-  try {
-    var t = localStorage.getItem("yk-theme");
-    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-    r.setAttribute("data-theme", t);
-    if (t === "light") document.querySelector('meta[name="theme-color"]').content = "#f9f9f9";
-  } catch (e) {}
-})();
-</script>
-<link rel="preload" href="/assets/fonts/hanken-grotesk-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/fonts.css">
-<link rel="stylesheet" href="/style.css?v=v14">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/full.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=97dac2db">
+<link rel="stylesheet" href="/projects/geminiswitcher/page.css?v=0ce5d1c1">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yoshik.xyz/projects/geminiswitcher">
-<meta property="og:title" content="GeminiSwitcher — yoshik">
-<meta property="og:description" content="A home for the Antigravity CLI with several Google accounts.">
-<meta property="og:image" content="https://yoshik.xyz/assets/og-image.png">
+<meta property="og:title" content="GeminiSwitcher">
+<meta property="og:description" content="One terminal, several Google accounts. When one hits its limit, the next takes over.">
+<meta property="og:image" content="https://yoshik.xyz/assets/embed.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<style>:root{--c:#5cc8ff}</style>
 </head>
-<body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.2-.4-1.3.1-2.6 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.3.2 2.4.1 2.6.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></symbol>
-  <symbol id="i-x" viewBox="0 0 24 24"><path fill="currentColor" d="M17.7 3H21l-7.3 8.3L22.2 21h-6.7l-5.2-6.2L4.4 21H1l7.8-8.9L1.8 3h6.9l4.7 5.7L17.7 3zm-1.2 16h1.9L6.6 4.9H4.6L16.5 19z"/></symbol>
-  <symbol id="i-ig" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 8.8A3.2 3.2 0 1 0 12 15.2 3.2 3.2 0 0 0 12 8.8z"/><rect x="4" y="4" width="16" height="16" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor"/></symbol>
-  <symbol id="i-in" viewBox="0 0 24 24"><path fill="currentColor" d="M6.9 8.6H3.6V21h3.3V8.6zM5.2 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM21 13.4c0-3.2-1.7-4.7-4-4.7-1.8 0-2.7 1-3.1 1.7V8.6h-3.3V21h3.3v-6.6c0-1.6.8-2.5 2.1-2.5 1.2 0 1.9.8 1.9 2.5V21H21v-7.6z"/></symbol>
-  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
-  <symbol id="i-web" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></g></symbol>
-  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></symbol>
-  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-  <symbol id="s-in" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></g></symbol>
-  <symbol id="s-gh" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></g></symbol>
-  <symbol id="s-ig" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></g></symbol>
-  <symbol id="s-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></g></symbol>
-  <symbol id="s-x" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l11.7 16H20L8.3 4H4zM4 20l6.8-6.8M20 4l-6.6 6.6"/></g></symbol>
-  <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></g></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-  <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M9 13h6M7 16h10"/></g></symbol>
-</svg>
+<body class="work">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="top" data-slug="geminiswitcher">
+  <header class="nav"><a class="nav-y" href="/">yoshik</a><nav aria-label="Main"><a href="/projects" aria-current="page">Projects</a><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="#contact">Contact</a></nav></header>
+  <h1 class="top-t" style="--n:2" aria-label="GeminiSwitcher"><span class="living" data-living="Gemini" aria-hidden="true">Gemini</span><span class="living" data-living="Switcher" aria-hidden="true">Switcher</span></h1>
+  <div class="top-l"><p>One terminal, several Google accounts. When one hits its limit, the next takes over.</p><div class="top-a"><a class="btn" href="https://www.npmjs.com/package/geminiswitcher" target="_blank" rel="noopener">Get it on npm</a><a class="btn two" href="https://github.com/yoshik08/agy-switcher" target="_blank" rel="noopener">Source</a></div></div>
+  <div class="top-w"><div class="win"><video class="m" src="/assets/work/geminiswitcher/hero.mp4?v=108492" poster="/assets/work/geminiswitcher/hero.webp?v=c5710a" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></div>
+</div>
+<main id="main" class="body">
+  <dl class="spec"><div><dt>Runs on</dt><dd>Terminal</dd></div><div><dt>Made with</dt><dd>TypeScript, Node.js, npm</dd></div></dl>
+<section class="b b-text"><h2 id="one-account-runs-out-the-next-one-takes-over">One account runs out, the next one takes over</h2><div class="prose"><p>Antigravity CLI, or <code>agy</code>, is Google’s coding agent for the terminal. It signs into one account at a time, and every account has a limit.</p>
+<p>GeminiSwitcher runs <code>agy</code> inside itself. When the limit message appears it quits <code>agy</code>, puts the next account’s token in place and resumes the conversation.</p></div></section>
+<figure class="b b-film"><div class="frame"><video class="m" src="/assets/work/geminiswitcher/hero.mp4?v=108492" poster="/assets/work/geminiswitcher/hero.webp?v=c5710a" width="1440" height="900" style="aspect-ratio:1440/900" muted loop playsinline preload="none" aria-label="A terminal session hits a quota error, a panel switches the account, and the conversation resumes"></video></div><figcaption>The real program in a real terminal. The accounts are made up, <code>agy</code> is played by a stand-in script and the keyring is a fake one.</figcaption></figure>
+<figure class="b b-film"><div class="frame"><video class="m" src="/assets/work/geminiswitcher/palette.mp4?v=b52f96" poster="/assets/work/geminiswitcher/palette.webp?v=cf1837" width="1040" height="640" style="aspect-ratio:1040/640" muted loop playsinline preload="none" aria-label="A command palette with fuzzy search floating over the session"></video></div><figcaption>Type <code>/</code> on an empty prompt, or press Ctrl+G anywhere. The session underneath comes back cell for cell when the palette closes.</figcaption></figure>
+<section class="b b-demo"><div class="demo-t"><h2 id="run-one-account-dry">Run one account dry</h2><div class="prose"><p>The limit patterns, the choice of the next account and the guard against burning through all of them are the program’s own. The answers from <code>agy</code> are not.</p>
+<p>Send prompts until something gives. Or type your own line and see whether it counts as a limit.</p></div></div><div class="demo-b" id="demo"><div class="gs">
+<div class="gs-term"><div class="gs-log" role="log" aria-live="polite"></div><div class="gs-bar"></div></div>
+<form class="gs-in"><input type="text" autocomplete="off" spellcheck="false" aria-label="A line that agy prints" value="Error 429: RESOURCE_EXHAUSTED"><button class="btn" type="submit">agy prints this</button></form>
+<div class="gs-b"><button class="btn" type="button" data-a="prompt">Send a prompt</button><button class="btn" type="button" data-a="paste">Paste code with 429 in it</button><button class="btn" type="button" data-a="reset">Start over</button></div>
+</div></div></section>
+<figure class="b b-code"><div class="code-t"><div class="prose"><p>There is no API to ask whether an account is used up, so the program reads what <code>agy</code> prints.</p>
+<p>A bare 429 is not enough: it has to sit next to words that make it an error. Whatever you just typed is cut out first, so pasting code that mentions 429 changes nothing.</p></div><p class="code-f"><a href="https://github.com/yoshik08/agy-switcher/blob/main/src/limits.ts" target="_blank" rel="noopener">src/limits.ts</a></p></div><pre tabindex="0"><code><b>const</b> HARD = [
+  { re: /resource_exhausted/i, signal: <s>&quot;RESOURCE_EXHAUSTED&quot;</s> },
+  { re: /quota\s*exceeded/i, signal: <s>&quot;quota exceeded&quot;</s> },
+  { re: /\b429\b[^.\n]{<s>0</s>,<s>80</s>}\b(too many requests|quota|exceeded|limit)\b/i, signal: <s>&quot;HTTP 429&quot;</s> },
+  { re: /error[^.\n]{<s>0</s>,<s>60</s>}\b429\b/i, signal: <s>&quot;HTTP 429&quot;</s> },
+];
 
-<header class="nav">
-  <div class="container nav-in">
-    <nav class="nav-links" aria-label="primary">
-      <a href="/">Home</a>
-      <a href="/projects" aria-current="page">Projects</a>
-      <a href="/#about">About</a>
-      <a href="/#live">Live</a>
-    </nav>
-    <div class="nav-r">
-      
-      <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle theme" title="Toggle theme">
-        <svg class="sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="moon" aria-hidden="true"><use href="#i-moon"/></svg>
-      </button>
-    </div>
-  </div>
-</header>
-
-<main class="cs container">
-  <a class="cs-back" href="/projects"><svg aria-hidden="true"><use href="#i-back"/></svg>Back to Projects</a>
-  <header class="cs-head">
-    <h1 class="cs-h1">GeminiSwitcher</h1>
-    <p class="cs-tag">A home for the Antigravity CLI with several Google accounts.</p>
-    <div class="cs-meta">
-      <div class="cs-meta-l"><span class="cs-year">2026</span><span class="badge ship"><i></i>Shipped</span><span class="tchip" style="--c:#5FA04E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#nodedotjs"/></svg><span>Node.js</span></span><span class="tchip" style="--c:#3178C6" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#typescript"/></svg><span>TypeScript</span></span><span class="tchip" style="--c:#CB3837" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#npm"/></svg><span>npm</span></span></div>
-      <div class="cs-meta-r"><a class="cs-btn primary" href="https://www.npmjs.com/package/geminiswitcher" target="_blank" rel="noopener">npm install<svg aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="cs-btn" href="https://github.com/yoshik08/agy-switcher" target="_blank" rel="noopener">GitHub<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
-    </div>
-    <hr class="cs-hr">
-  </header>
-  <figure class="cs-hero">
-    <div class="cs-hero-frame"><img src="/assets/projects/geminiswitcher.jpg" alt="GeminiSwitcher" width="1440" height="900"></div>
-    <figcaption class="cs-mono">npm install -g geminiswitcher</figcaption>
-  </figure>
-  <article class="cs-body">
-<p class="cs-p">When you work with Google's Antigravity CLI (<code>agy</code>) and hit your plan's limit, you're stuck until it resets. GeminiSwitcher runs <code>agy</code> for you across several Google AI Pro/Plus accounts, and when one hits its limit it switches to the next and resumes where you left off.</p>
-
-<h2 class="cs-h2" id="who-it-s-for">Who it's for</h2>
-<p class="cs-p">Developers who use <code>agy</code> with more than one Google account on macOS, Windows or Linux.</p>
-
-<h2 class="cs-h2" id="what-it-does">What it does</h2>
-<div class="cs-code"><div class="cs-cmd">$ npm install -g geminiswitcher</div><div class="cs-cmd">$ geminiswitcher</div><div>  ◆ geminiswitcher  v2.0.0</div><div>  autoswitch   on · launching agy…</div></div>
-<ul class="cs-list"><li>A status bar pinned to the bottom of the terminal with the account in use.</li><li>Press <code>/</code> or <code>Ctrl+G</code> for a command palette with fuzzy search.</li><li>Tokens stay in your OS keyring. No telemetry.</li></ul>
-
-<h2 class="cs-h2" id="try-it">Try it</h2>
-<p class="cs-p">Install it with <code>npm install -g geminiswitcher</code>.</p>
-  </article>
-  <nav class="cs-nav" aria-label="more projects">
-    <a href="/projects/engagement"><span class="cs-mono">← Previous</span><b>Engagement Predictor</b></a>
-    <a href="/projects/attenly" class="r"><span class="cs-mono">Next →</span><b>Attenly</b></a>
-  </nav>
+scan(chunk: string): LimitEvent | <b>null</b> {
+  <i>// Remove anything that merely echoes what the user typed, then scan the rest.</i>
+  <b>let</b> text = chunk;
+  <b>for</b> (<b>const</b> l <b>of</b> [<b>this</b>.pendingInput, ...<b>this</b>.recentInput]) {
+    <b>if</b> (l.length &gt;= <s>3</s> &amp;&amp; text.includes(l)) text = text.split(l).join(<s>&quot; &quot;</s>);
+  }
+  <b>for</b> (<b>const</b> p <b>of</b> HARD) {
+    <b>if</b> (p.re.test(text)) <b>return</b> { kind: <s>&quot;hard&quot;</s>, signal: p.signal, at: Date.now() };
+  }
+}</code></pre></figure>
+<section class="b b-text"><h2 id="drawing-over-someone-else-s-program">Drawing over someone else’s program</h2><div class="prose"><p>The status bar has to stay on the last row while <code>agy</code> redraws the screen as it likes. Its requests to change the scrolling area are rewritten so they stop one row short.</p>
+<p>A dialog is harder, because a terminal cannot tell you what is under it. So GeminiSwitcher keeps its own copy of the screen in a headless terminal, holds back new output while the dialog is open, then repaints the old cells and releases it.</p></div></section>
 </main>
-<div class="toc-pill" id="tocPill" aria-hidden="true"><i class="toc-dot"></i><span id="tocLabel"></span><svg class="toc-ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" pathLength="100"/><circle class="toc-ring-fg" id="tocRing" cx="18" cy="18" r="15" pathLength="100"/></svg></div>
-
-<div class="bottom-fade" aria-hidden="true"></div>
-
-<div class="pre-foot" aria-hidden="true"></div>
-
-<footer class="foot">
-  <div class="container foot-in">
-    <div class="foot-cols">
-      <div class="foot-col">
-        <p class="label">Navigate</p>
-        <nav class="foot-nav" aria-label="footer">
-          <a href="/">Home</a>
-          <a href="/projects">Projects</a>
-          <a href="/#about">About</a>
-          <a href="/#live">Live</a>
-          <a href="/play">Play</a>
-          <a href="/type">Type</a>
-          <a href="/lyrics">Lyrics</a>
-          <a href="/attenly">Attenly</a>
-          <a href="/gba">GBA</a>
-          <a href="/engagement">Engagement</a>
-        </nav>
-      </div>
-      <div class="foot-col">
-        <p class="label">Connect</p>
-        <div class="foot-icons">
-          <a class="foot-icon" href="https://x.com/yoshik767" target="_blank" rel="noopener" title="X" aria-label="X"><svg aria-hidden="true"><use href="#s-x"/></svg></a>
-          <a class="foot-icon" href="https://www.linkedin.com/in/a-yoshik-212a75362/" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn"><svg aria-hidden="true"><use href="#s-in"/></svg></a>
-          <a class="foot-icon" href="https://github.com/yoshik08" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg aria-hidden="true"><use href="#s-gh"/></svg></a>
-          <a class="foot-icon" href="https://www.instagram.com/yoshik767/" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram"><svg aria-hidden="true"><use href="#s-ig"/></svg></a>
-          <a class="foot-icon" href="mailto:me@yoshik.xyz" title="Email" aria-label="Email"><svg aria-hidden="true"><use href="#s-mail"/></svg></a>
-        </div>
-      </div>
-    </div>
-    <div class="foot-bottom">
-      <p>© 2026 yoshik. All rights reserved.</p>
-    </div>
-  </div>
+<div class="next" style="--c:#ffb01f"><a class="cov" href="/projects/mcq-lens" data-slug="mcq-lens" aria-label="Next: MCQ Lens"><span class="ti" aria-hidden="true"><span class="ln">MCQ</span><span class="ln">Lens</span></span><div class="win"><video class="m" src="/assets/work/mcq-lens/cover.mp4?v=8d4f13" poster="/assets/work/mcq-lens/cover.webp?v=278eba" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></a></div>
+<footer class="foot" id="contact">
+  <a class="foot-mail" href="mailto:me@yoshik.xyz" aria-label="me@yoshik.xyz"><span class="living" data-living="me@yoshik.xyz" aria-hidden="true">me@yoshik.xyz</span></a>
+  <div class="foot-r"><nav aria-label="Elsewhere"><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/a-yoshik-212a75362/" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/yoshik767" target="_blank" rel="noopener">X</a><a href="https://www.instagram.com/yoshik767/" target="_blank" rel="noopener">Instagram</a><a href="https://discord.com/users/746561388612157460" target="_blank" rel="noopener">Discord</a></nav></div>
 </footer>
-<script src="/site.js?v=v14" defer></script>
-<script src="/dog.js?v=v14" defer></script>
+<script type="module" src="/js/site.js?v=c5390d5b"></script>
+<script type="module" src="/projects/geminiswitcher/page.js?v=fd4ccd00"></script>
 </body>
 </html>

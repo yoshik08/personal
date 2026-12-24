@@ -139,9 +139,9 @@ ${foot()}`,
 // ---------- /projects/<slug> ----------
 for (const [i, p] of work.entries()) {
   const file = join(HERE, 'work', p.slug + '.mjs');
-  if (!existsSync(file)) { if (draft) { console.log('no page yet:', p.slug); continue; } throw new Error('no page: ' + p.slug); }
-  let blocks;
-  try { blocks = (await import(pathToFileURL(file))).default(kit(p, ROOT), p).filter(Boolean).join('\n'); } catch (e) { if (!draft) throw e; console.log('SKIPPED', p.slug, '-', e.message); continue; }
+  if (!existsSync(file)) { if (!draft) throw new Error('no page: ' + p.slug); console.log('no page yet:', p.slug); }
+  let blocks = '';
+  if (existsSync(file)) try { blocks = (await import(pathToFileURL(file))).default(kit(p, ROOT), p).filter(Boolean).join('\n'); } catch (e) { if (!draft) throw e; console.log('SKIPPED', p.slug, '-', e.message); }
   const css = existsSync(join(HERE, 'work', p.slug + '.css')), js = existsSync(join(HERE, 'work', p.slug + '.js'));
   if (css) put(`projects/${p.slug}/page.css`, readFileSync(join(HERE, 'work', p.slug + '.css'), 'utf8'));
   if (js) put(`projects/${p.slug}/page.js`, readFileSync(join(HERE, 'work', p.slug + '.js'), 'utf8'));
@@ -152,7 +152,7 @@ for (const [i, p] of work.entries()) {
     head: `<style>:root{--c:${p.c}}</style>\n`,
     body: `<div class="top" data-slug="${p.slug}">
   ${nav('projects')}
-  <h1 class="top-t" aria-label="${esc(p.title)}">${p.lines.map((l) => `<span class="living" data-living="${esc(l)}" aria-hidden="true">${l}</span>`).join('')}</h1>
+  <h1 class="top-t${/[gjpqy]/.test(p.lines.at(-1)) ? ' tail' : ''}" style="--n:${p.lines.length}" aria-label="${esc(p.title)}">${p.lines.map((l) => `<span class="living" data-living="${esc(l)}" aria-hidden="true">${l}</span>`).join('')}</h1>
   <div class="top-l"><p>${p.line}</p><div class="top-a">${p.links.map(([n, h], k) => `<a class="btn${k ? ' two' : ''}" href="${h}"${ext(h)}>${n}</a>`).join('')}</div></div>
   <div class="top-w">${art({ ...p, cover: p.cover || { win: has(p, 'hero.webp') ? 'hero' : 'cover' } })}</div>
 </div>

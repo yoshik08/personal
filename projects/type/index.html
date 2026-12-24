@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Type</title>
+<meta name="description" content="Fifteen seconds, one keyboard, and a leaderboard with my name on it.">
+<meta name="theme-color" content="#f3f3f1">
+<meta name="color-scheme" content="dark">
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+<link rel="canonical" href="https://yoshik.xyz/projects/type">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/full.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=97dac2db">
+<link rel="stylesheet" href="/projects/type/page.css?v=229861f3">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yoshik.xyz/projects/type">
+<meta property="og:title" content="Type">
+<meta property="og:description" content="Fifteen seconds, one keyboard, and a leaderboard with my name on it.">
+<meta property="og:image" content="https://yoshik.xyz/assets/embed.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>:root{--c:#f3f3f1}</style>
+</head>
+<body class="work">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="top" data-slug="type">
+  <header class="nav"><a class="nav-y" href="/">yoshik</a><nav aria-label="Main"><a href="/projects" aria-current="page">Projects</a><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="#contact">Contact</a></nav></header>
+  <h1 class="top-t tail" style="--n:1" aria-label="Type"><span class="living" data-living="Type" aria-hidden="true">Type</span></h1>
+  <div class="top-l"><p>Fifteen seconds, one keyboard, and a leaderboard with my name on it.</p><div class="top-a"><a class="btn" href="/type">Beat me</a><a class="btn two" href="https://github.com/yoshik08/personal/tree/main/type" target="_blank" rel="noopener">Source</a></div></div>
+  <div class="top-w"><div class="win"><video class="m" src="/assets/work/type/hero.mp4?v=d40d80" poster="/assets/work/type/hero.webp?v=b43570" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></div>
+</div>
+<main id="main" class="body">
+  <dl class="spec"><div><dt>Runs on</dt><dd>Web</dd></div><div><dt>Made with</dt><dd>JavaScript, MongoDB, Vercel Functions</dd></div></dl>
+<section class="b b-text"><h2 id="fifteen-seconds">Fifteen seconds</h2><div class="prose"><p>Type the words in front of you until the clock runs out. Then there is one number for speed, one for accuracy, and a leaderboard that keeps one row per name: your best.</p></div></section>
+<figure class="b b-film"><div class="frame"><video class="m" src="/assets/work/type/hero.mp4?v=d40d80" poster="/assets/work/type/hero.webp?v=b43570" width="1440" height="900" style="aspect-ratio:1440/900" muted loop playsinline preload="none" aria-label="A typing test being typed: letters light up word by word while the clock counts down"></video></div><figcaption>A run in progress.</figcaption></figure>
+<section class="b b-demo"><div class="demo-t"><h2 id="try-it">Try it</h2><div class="prose"><p>The same scoring, in a smaller box. Nothing is sent anywhere. Tap the words and type.</p></div></div><div class="demo-b" id="demo"><div class="ty"><div class="ty-top"><b class="ty-t">15</b><button class="btn ty-r" type="button">Again</button></div><label class="ty-box"><div class="ty-w" aria-hidden="true"></div><input class="ty-in" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="Type the words shown"></label><p class="ty-res" role="status"></p></div></div></section>
+<figure class="b b-code"><div class="code-t"><div class="prose"><p>The score is worked out from <b>what is on the screen</b> when you finish, not added up key by key. Counting keys let a letter that was deleted and typed again score twice.</p></div><p class="code-f">type/script.js</p></div><pre tabindex="0"><code><b>function</b> countCorrect() {
+  <b>var</b> n = <s>0</s>;
+  <b>for</b> (<b>var</b> i = <s>0</s>; i &lt;= wordIndex &amp;&amp; i &lt; words.length; i++) {
+    <b>var</b> t = typedWords[i] || <s>&quot;&quot;</s>, w = words[i];
+    <b>if</b> (i &lt; wordIndex &amp;&amp; t === w) { n += w.length + <s>1</s>; <b>continue</b>; } <i>/* letters + the space */</i>
+    <b>for</b> (<b>var</b> c = <s>0</s>; c &lt; t.length &amp;&amp; c &lt; w.length; c++) <b>if</b> (t[c] === w[c]) n++;
+  }
+  <b>return</b> n;
+}</code></pre></figure>
+<figure class="b b-code"><div class="code-t"><div class="prose"><p>A personal best is saved in <b>one write</b>. Reading first and writing after let two submissions at once replace a best with the slower run.</p></div><p class="code-f">api/type-leaderboard.js</p></div><pre tabindex="0"><code><b>try</b> {
+  <b>const</b> r = <b>await</b> c.updateOne(
+    { name, wpm: { $lt: wpm } },
+    { $set: { name, wpm, acc, ts: Date.now() } },
+    { upsert: <b>true</b> }
+  );
+  <b>return</b> res.status(<s>200</s>).json({ ok: <b>true</b>, best: r.modifiedCount &gt; <s>0</s> || r.upsertedCount &gt; <s>0</s> });
+} <b>catch</b> (e) {
+  <i>/* the name exists with an equal or better score: the upsert hits the unique index */</i>
+  <b>if</b> (e &amp;&amp; e.code === <s>11000</s>) <b>return</b> res.status(<s>200</s>).json({ ok: <b>true</b>, best: <b>false</b> });
+  <b>throw</b> e;
+}</code></pre></figure>
+</main>
+<div class="next" style="--c:#e2b714"><a class="cov" href="/projects/weakword" data-slug="weakword" aria-label="Next: Weakword Coach"><span class="ti" aria-hidden="true"><span class="ln">Weak</span><span class="ln">word</span></span><div class="win"><video class="m" src="/assets/work/weakword/cover.mp4?v=aa1388" poster="/assets/work/weakword/cover.webp?v=8c3214" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></a></div>
+<footer class="foot" id="contact">
+  <a class="foot-mail" href="mailto:me@yoshik.xyz" aria-label="me@yoshik.xyz"><span class="living" data-living="me@yoshik.xyz" aria-hidden="true">me@yoshik.xyz</span></a>
+  <div class="foot-r"><nav aria-label="Elsewhere"><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/a-yoshik-212a75362/" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/yoshik767" target="_blank" rel="noopener">X</a><a href="https://www.instagram.com/yoshik767/" target="_blank" rel="noopener">Instagram</a><a href="https://discord.com/users/746561388612157460" target="_blank" rel="noopener">Discord</a></nav></div>
+</footer>
+<script type="module" src="/js/site.js?v=c5390d5b"></script>
+<script type="module" src="/projects/type/page.js?v=e438d50d"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+.ww { background: #000; color: #eee; border-radius: 12px; padding: clamp(14px, 3vw, 32px); font-family: ui-monospace, Consolas, monospace; }
+.ww-line { font-size: clamp(18px, 2.6vw, 28px); color: #777; margin: 0 0 12px; } .ww-line .done { color: #eee; } .ww-line .bad { color: #ff5c5c; } .ww-line .at { border-bottom: 2px solid #e2b714; }
+.ww-in { width: 100%; box-sizing: border-box; background: #111; color: #eee; border: 1px solid #333; border-radius: 8px; padding: 12px; font: inherit; font-size: 16px; }
+.ww-kb { margin: 18px 0; display: grid; gap: 6px; justify-items: center; } .ww-kb div { display: flex; gap: clamp(3px, .7vw, 8px); }
+.ww-kb span { width: clamp(26px, 6vw, 56px); aspect-ratio: 1; display: grid; place-items: center; border-radius: 6px; background: #161616; color: #666; border: 2px solid transparent; }
+.ww-kb .seen { background: color-mix(in srgb, #e2b714 var(--h), #262626); color: #fff; text-shadow: 0 0 3px #000; } .ww-kb .weak { border-color: #fff; }
+.ww-why, .ww-words { min-height: 1.5em; margin: 0 0 10px; } .ww-words { color: #e2b714; }

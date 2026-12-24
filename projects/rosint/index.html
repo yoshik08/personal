@@ -1,171 +1,82 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Rosint — yoshik</title>
-<meta name="description" content="See what a Reddit profile hides.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rosint</title>
+<meta name="description" content="Fills hidden Reddit profiles back in from public archives, right on the profile.">
+<meta name="theme-color" content="#ff6a1f">
+<meta name="color-scheme" content="dark">
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 <link rel="canonical" href="https://yoshik.xyz/projects/rosint">
-<meta name="theme-color" content="#100f0f">
-<script>
-(function () {
-  var r = document.documentElement;
-  r.className += " js";
-  try {
-    var t = localStorage.getItem("yk-theme");
-    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-    r.setAttribute("data-theme", t);
-    if (t === "light") document.querySelector('meta[name="theme-color"]').content = "#f9f9f9";
-  } catch (e) {}
-})();
-</script>
-<link rel="preload" href="/assets/fonts/hanken-grotesk-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/fonts.css">
-<link rel="stylesheet" href="/style.css?v=v14">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/full.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=97dac2db">
+<link rel="stylesheet" href="/projects/rosint/page.css?v=887d8abd">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yoshik.xyz/projects/rosint">
-<meta property="og:title" content="Rosint — yoshik">
-<meta property="og:description" content="See what a Reddit profile hides.">
-<meta property="og:image" content="https://yoshik.xyz/assets/og-image.png">
+<meta property="og:title" content="Rosint">
+<meta property="og:description" content="Fills hidden Reddit profiles back in from public archives, right on the profile.">
+<meta property="og:image" content="https://yoshik.xyz/assets/embed.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<style>:root{--c:#ff6a1f}</style>
 </head>
-<body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.2-.4-1.3.1-2.6 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.3.2 2.4.1 2.6.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></symbol>
-  <symbol id="i-x" viewBox="0 0 24 24"><path fill="currentColor" d="M17.7 3H21l-7.3 8.3L22.2 21h-6.7l-5.2-6.2L4.4 21H1l7.8-8.9L1.8 3h6.9l4.7 5.7L17.7 3zm-1.2 16h1.9L6.6 4.9H4.6L16.5 19z"/></symbol>
-  <symbol id="i-ig" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 8.8A3.2 3.2 0 1 0 12 15.2 3.2 3.2 0 0 0 12 8.8z"/><rect x="4" y="4" width="16" height="16" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor"/></symbol>
-  <symbol id="i-in" viewBox="0 0 24 24"><path fill="currentColor" d="M6.9 8.6H3.6V21h3.3V8.6zM5.2 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM21 13.4c0-3.2-1.7-4.7-4-4.7-1.8 0-2.7 1-3.1 1.7V8.6h-3.3V21h3.3v-6.6c0-1.6.8-2.5 2.1-2.5 1.2 0 1.9.8 1.9 2.5V21H21v-7.6z"/></symbol>
-  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
-  <symbol id="i-web" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></g></symbol>
-  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></symbol>
-  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-  <symbol id="s-in" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></g></symbol>
-  <symbol id="s-gh" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></g></symbol>
-  <symbol id="s-ig" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></g></symbol>
-  <symbol id="s-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></g></symbol>
-  <symbol id="s-x" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l11.7 16H20L8.3 4H4zM4 20l6.8-6.8M20 4l-6.6 6.6"/></g></symbol>
-  <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></g></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-  <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M9 13h6M7 16h10"/></g></symbol>
-</svg>
-
-<header class="nav">
-  <div class="container nav-in">
-    <nav class="nav-links" aria-label="primary">
-      <a href="/">Home</a>
-      <a href="/projects" aria-current="page">Projects</a>
-      <a href="/#about">About</a>
-      <a href="/#live">Live</a>
-    </nav>
-    <div class="nav-r">
-      
-      <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle theme" title="Toggle theme">
-        <svg class="sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="moon" aria-hidden="true"><use href="#i-moon"/></svg>
-      </button>
-    </div>
-  </div>
-</header>
-
-<main class="cs container">
-  <a class="cs-back" href="/projects"><svg aria-hidden="true"><use href="#i-back"/></svg>Back to Projects</a>
-  <header class="cs-head">
-    <h1 class="cs-h1">Rosint</h1>
-    <p class="cs-tag">See what a Reddit profile hides.</p>
-    <div class="cs-meta">
-      <div class="cs-meta-l"><span class="cs-year">2026</span><span class="badge ship"><i></i>Shipped</span><span class="tchip" style="--c:#F7DF1E" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#javascript"/></svg><span>JavaScript</span></span><span class="tchip" style="--c:#4285F4" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#googlechrome"/></svg><span>Chrome</span></span><span class="tchip" style="--c:#FF7139" tabindex="0"><svg aria-hidden="true"><use href="/assets/tech.svg#firefoxbrowser"/></svg><span>Firefox</span></span></div>
-      <div class="cs-meta-r"><a class="cs-btn primary" href="https://github.com/yoshik08/ROSINT-Extension/releases/latest" target="_blank" rel="noopener">Get the extension<svg aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="cs-btn" href="https://github.com/yoshik08/ROSINT-Extension" target="_blank" rel="noopener">GitHub<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
-    </div>
-    <hr class="cs-hr">
-  </header>
-  <figure class="cs-hero">
-    <div class="cs-hero-frame"><img src="/assets/projects/rosint.jpg" alt="Rosint" width="1440" height="900"></div>
-    <figcaption class="cs-mono">A hidden profile filled back in, right where the history would be</figcaption>
-  </figure>
-  <article class="cs-body">
-<p class="cs-p">Reddit lets accounts hide their posts and comments. Rosint fills the profile back in with the history that public archives saved. The rows look like Reddit's own feed, follow light and dark mode, and sit right where the history would be: no new tab, no search box.</p>
-
-<h2 class="cs-h2" id="who-it-s-for">Who it's for</h2>
-<p class="cs-p">Anyone who needs context on a Reddit account before replying, trading or trusting it: moderators, researchers and regular readers. It runs in Chrome, Edge, Brave and other Chromium browsers, and in Firefox on desktop and Android.</p>
-
-<h2 class="cs-h2" id="what-it-does">What it does</h2>
-<figure class="cs-fig gallery">
-  <figcaption class="cs-fig-head"><span>The popup</span><span class="cs-mono">pick a view</span></figcaption>
-  <div class="g-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-k="0">Restored</button><button type="button" role="tab" aria-selected="false" data-k="1">Archived</button><button type="button" role="tab" aria-selected="false" data-k="2">Public</button></div>
-  <div class="g-pane narrow" data-k="0">
-    <div class="g-frame"><img src="/assets/projects/rosint/restored.webp" alt="Restored: How many posts and comments were restored, how far back they go, and the status of each archive." loading="eager"></div>
-    <p class="g-text"><b>Restored.</b> How many posts and comments were restored, how far back they go, and the status of each archive.</p>
-  </div>
-  <div class="g-pane narrow" data-k="1" hidden>
-    <div class="g-frame"><img src="/assets/projects/rosint/archive.webp" alt="Archived: When Reddit can't confirm a row right now, it says these are archived copies." loading="lazy"></div>
-    <p class="g-text"><b>Archived.</b> When Reddit can't confirm a row right now, it says these are archived copies.</p>
-  </div>
-  <div class="g-pane narrow" data-k="2" hidden>
-    <div class="g-frame"><img src="/assets/projects/rosint/public.webp" alt="Public: A profile that already shows its history gets nothing extra." loading="lazy"></div>
-    <p class="g-text"><b>Public.</b> A profile that already shows its history gets nothing extra.</p>
-  </div>
-  
-</figure>
-<ul class="cs-list"><li><b>Honest about where rows come from.</b> A header says how many items were restored and whether they were checked against Reddit or are archived copies.</li><li><b>Respects removals.</b> Accounts that asked to be removed are never shown, and if that can't be confirmed, nothing is shown.</li><li><b>Fast on revisits.</b> Profiles you opened before paint instantly from a copy kept in your browser.</li><li><b>Quiet Reddit.</b> Signed out, Reddit stops nagging you to sign in or hiding posts behind its age gate. One switch turns it off.</li></ul>
-
-<h2 class="cs-h2" id="how-it-works">How it works</h2>
-<p class="cs-p">On a profile, the extension checks whether the account hides its history, asks the public archives (Arctic Shift and PullPush) for what they saved, and renders it in place. There are no accounts, no analytics and no tracking.</p>
-
-<h2 class="cs-h2" id="at-a-glance">At a glance</h2>
-<div class="cs-stats"><div class="cs-stat"><div class="cs-stat-v">0</div><div class="cs-stat-l">trackers or analytics</div></div><div class="cs-stat"><div class="cs-stat-v">2</div><div class="cs-stat-l">public archives behind every lookup</div></div><div class="cs-stat"><div class="cs-stat-v">Chrome</div><div class="cs-stat-l">and every Chromium browser, 111+</div></div><div class="cs-stat"><div class="cs-stat-v">Firefox</div><div class="cs-stat-l">140+, desktop and Android</div></div></div>
-<p class="cs-p">Store listings are on the way. Until then, install it from <a href="https://github.com/yoshik08/ROSINT-Extension/releases/latest" target="_blank" rel="noopener">GitHub releases</a>.</p>
-  </article>
-  <nav class="cs-nav" aria-label="more projects">
-    <a href="/projects/cadence"><span class="cs-mono">← Previous</span><b>Cadence</b></a>
-    <a href="/projects/thegram" class="r"><span class="cs-mono">Next →</span><b>TheGram</b></a>
-  </nav>
+<body class="work">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="top" data-slug="rosint">
+  <header class="nav"><a class="nav-y" href="/">yoshik</a><nav aria-label="Main"><a href="/projects" aria-current="page">Projects</a><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="#contact">Contact</a></nav></header>
+  <h1 class="top-t" style="--n:1" aria-label="Rosint"><span class="living" data-living="Rosint" aria-hidden="true">Rosint</span></h1>
+  <div class="top-l"><p>Fills hidden Reddit profiles back in from public archives, right on the profile.</p><div class="top-a"><a class="btn" href="https://github.com/yoshik08/ROSINT-Extension/releases/latest" target="_blank" rel="noopener">Get the extension</a><a class="btn two" href="https://github.com/yoshik08/ROSINT-Extension" target="_blank" rel="noopener">Source</a></div></div>
+  <div class="top-w"><div class="win"><video class="m" src="/assets/work/rosint/hero.mp4?v=fd3604" poster="/assets/work/rosint/hero.webp?v=ca93c4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></div>
+</div>
+<main id="main" class="body">
+  <dl class="spec"><div><dt>Runs on</dt><dd>Browser extension</dd></div><div><dt>Made with</dt><dd>JavaScript, WebExtensions</dd></div></dl>
+<section class="b b-text"><h2 id="the-profile-is-empty-the-history-is-not">The profile is empty. The history is not</h2><div class="prose"><p>Reddit lets an account hide its posts and comments from its profile page. What was already written is often still in public archives.</p>
+<p>Rosint is a browser extension that asks those archives and puts the history back where Reddit would have shown it, in rows drawn like Reddit’s own. Accounts in these pictures are invented.</p></div></section>
+<figure class="b b-film b-wipe"><div class="frame" style="--x:50%"><img class="m" src="/assets/work/rosint/hidden.webp?v=ec61a9" alt="A Reddit profile that says it keeps its posts hidden" width="1500" height="960" style="aspect-ratio:1500/960" loading="lazy" decoding="async"><div class="wipe-b"><img class="m" src="/assets/work/rosint/restored.webp?v=f2317c" alt="The same profile with a header saying 10 posts and 12 comments restored, and the rows below it" width="1500" height="960" style="aspect-ratio:1500/960" loading="lazy" decoding="async"></div><input type="range" min="0" max="100" value="50" step="0.5" aria-label="Move the edge between the two pictures"></div><figcaption>Drag. Left is what Reddit draws. Right is the same page with the extension.</figcaption></figure>
+<section class="b b-demo"><div class="demo-t"><h2 id="two-archives-one-history">Two archives, one history</h2><div class="prose"><p>Arctic Shift and PullPush overlap, disagree and go down. The rows are merged by id, sorted, and then checked: signed in, Reddit is asked about every one of them and whatever was deleted or removed is dropped.</p>
+<p>Turn things off. The rules are the ones in the extension; the rows are made up.</p></div></div><div class="demo-b" id="demo"><div class="rs">
+<div class="rs-bar" role="group" aria-label="Change the conditions">
+<button type="button" data-k="arctic" aria-pressed="true">Arctic Shift up</button><button type="button" data-k="pull" aria-pressed="true">PullPush up</button><button type="button" data-k="slow" aria-pressed="false">PullPush slow</button><button type="button" data-k="signed" aria-pressed="true">Signed in to Reddit</button><button type="button" data-k="asked" aria-pressed="false">Account asked to be removed</button><button type="button" data-k="listdown" aria-pressed="false">Removal list down</button>
+</div>
+<div class="rs-panel rs-gate"><span class="rs-hash"></span><span class="rs-check" role="status"></span></div>
+<div class="rs-grid">
+<div class="rs-src"><div class="rs-panel rs-col" data-col="a"><h3>Arctic Shift <small></small></h3><ul></ul></div><div class="rs-panel rs-col" data-col="p"><h3>PullPush <small></small></h3><ul></ul></div></div>
+<div class="rs-panel rs-out"><div class="rs-banner" aria-live="polite"><div><p class="rs-title"></p><p class="rs-note"></p></div></div>
+<div class="rs-tools"><div role="group" aria-label="Order"><button type="button" data-s="new" aria-pressed="true">New</button><button type="button" data-s="hot" aria-pressed="false">Hot</button><button type="button" data-s="top" aria-pressed="false">Top</button></div><span class="rs-sum"></span></div>
+<ul class="rs-rows"></ul></div>
+</div></div></div></section>
+<div class="b b-walk"><div class="walk-pin"><div class="walk-stack"><div class="walk-m on"><video class="m" src="/assets/work/rosint/cover.mp4?v=94c6f9" poster="/assets/work/rosint/cover.webp?v=94320f" width="800" height="500" style="aspect-ratio:800/500" muted loop playsinline preload="none" aria-label="The hidden notice gives way to placeholders and then to restored posts and comments"></video></div><div class="walk-m"><img class="m" src="/assets/work/rosint/offline.webp?v=c5b171" alt="Restored rows under a header that says they were saved in the browser" width="1440" height="992" style="aspect-ratio:1440/992" loading="lazy" decoding="async"></div><div class="walk-m"><img class="m" src="/assets/work/rosint/signedout.webp?v=43e8a6" alt="Restored rows under a header that says scores and text are as they were saved" width="1440" height="992" style="aspect-ratio:1440/992" loading="lazy" decoding="async"></div></div></div><ol class="walk-steps"><li class="walk-s on"><div class="walk-inline"><video class="m" src="/assets/work/rosint/cover.mp4?v=94c6f9" poster="/assets/work/rosint/cover.webp?v=94320f" width="800" height="500" style="aspect-ratio:800/500" muted loop playsinline preload="none" aria-label="The hidden notice gives way to placeholders and then to restored posts and comments"></video></div><h3>Where it says nothing</h3><p>The extension only acts when a profile hides its history. While it asks the archives, the space holds placeholders in the shape of the rows to come.</p></li><li class="walk-s"><div class="walk-inline"><img class="m" src="/assets/work/rosint/offline.webp?v=c5b171" alt="Restored rows under a header that says they were saved in the browser" width="1440" height="992" style="aspect-ratio:1440/992" loading="lazy" decoding="async"></div><h3>Saved for next time</h3><p>A profile that was opened before paints at once from a copy kept in the browser, and stays readable when both archives are down.</p></li><li class="walk-s"><div class="walk-inline"><img class="m" src="/assets/work/rosint/signedout.webp?v=43e8a6" alt="Restored rows under a header that says scores and text are as they were saved" width="1440" height="992" style="aspect-ratio:1440/992" loading="lazy" decoding="async"></div><h3>Signed out</h3><p>Reddit then refuses the live check, so rows are shown as archived copies, and the header says so.</p></li></ol></div>
+<figure class="b b-film"><div class="frame"><video class="m" src="/assets/work/rosint/hero.mp4?v=fd3604" poster="/assets/work/rosint/hero.webp?v=ca93c4" width="1440" height="900" style="aspect-ratio:1440/900" muted loop playsinline preload="none" aria-label="A visible pointer scrolls a restored profile, sorts it by top and switches to the posts tab"></video></div><figcaption>Reddit’s own tabs and sort menu keep working: the restored rows follow them.</figcaption></figure>
+<section class="b b-text"><h2 id="reddit-keeps-moving-the-floor">Reddit keeps moving the floor</h2><div class="prose"><p>Reddit is a single page application. It swaps the page under the extension, mounts the feed late, and draws the hidden notice in the viewer’s language. Each profile and tab gets its own run with its own abort switch, so leaving cannot leave stale rows behind, and a run that started before the feed existed tries again when it appears.</p>
+<p>The awkward one was speed. PullPush fails slowly, and waiting for it held every page for about twenty seconds. Now it gets two seconds once Arctic Shift has answered, one attempt, and five minutes of silence after a failure.</p></div></section>
+<figure class="b b-code"><div class="code-t"><div class="prose"><p>Anyone can ask to be left out. The list holds <b>hashes</b>, so the names appear nowhere in the code or the download.</p>
+<p>The last line is the policy: if the list cannot be read, for any reason, the account is treated as removed and no archive is asked.</p></div><p class="code-f"><a href="https://github.com/yoshik08/ROSINT-Extension/blob/main/src/blocklistClient.js" target="_blank" rel="noopener">src/blocklistClient.js</a></p></div><pre tabindex="0"><code><b>return</b> <b>async</b> hash =&gt; {
+    <b>try</b> {
+        configPromise ||= read(<s>'/api/config'</s>).then(config =&gt; {
+            <i>/* ... */</i>
+        });
+        <b>if</b> (!(<b>await</b> configPromise).featuresEnabled) <b>return</b> <b>false</b>;
+        <b>if</b> (!blocklistPromise || now() &gt;= blocklistExpires) {
+            <i>/* concurrent checks share one request; failures are never reused */</i>
+        }
+        <b>return</b> (<b>await</b> blocklistPromise).has(hash);
+    } <b>catch</b> { <b>return</b> <b>true</b>; } <i>// Refuse archive requests while restrictions cannot be checked.</i>
+};</code></pre></figure>
+<div class="b b-row trade tall" data-n="3"><figure class="cell"><div class="frame"><img class="m" src="/assets/work/rosint/popup-ready.webp?v=9f168c" alt="The popup: history restored, with posts, comments and the state of each service" width="720" height="1280" style="aspect-ratio:720/1280" loading="lazy" decoding="async"></div><figcaption>What is on the page, and which services answered.</figcaption></figure><figure class="cell"><div class="frame"><img class="m" src="/assets/work/rosint/popup-loading.webp?v=4b05ed" alt="The popup while the archives are being searched" width="720" height="1280" style="aspect-ratio:720/1280" loading="lazy" decoding="async"></div><figcaption>Searching.</figcaption></figure><figure class="cell"><div class="frame"><img class="m" src="/assets/work/rosint/popup-offline.webp?v=0d5e6d" alt="The popup showing a saved copy with both archives failing" width="720" height="1280" style="aspect-ratio:720/1280" loading="lazy" decoding="async"></div><figcaption>Both archives down, saved copy on screen.</figcaption></figure></div>
+<figure class="b b-film b-wipe"><div class="frame" style="--x:50%"><img class="m" src="/assets/work/rosint/quiet-off.webp?v=785e70" alt="A signed out Reddit page covered in sign-in prompts and blurred pictures" width="1680" height="980" style="aspect-ratio:1680/980" loading="lazy" decoding="async"><div class="wipe-b"><img class="m" src="/assets/work/rosint/quiet-on.webp?v=bd966e" alt="The same page with the prompts gone and the pictures shown" width="1680" height="980" style="aspect-ratio:1680/980" loading="lazy" decoding="async"></div><input type="range" min="0" max="100" value="50" step="0.5" aria-label="Move the edge between the two pictures"></div><figcaption>Drag. Quiet Reddit: signed out, the sign-in pop-up, the app banners and the age gate are taken away. One switch turns it off.</figcaption></figure>
+<section class="b b-text"><h2 id="what-it-will-not-do">What it will not do</h2><div class="prose"><p>No account, no analytics, no tracking. The only sites it talks to are Reddit, the two archives and the removal list.</p>
+<p>It is not affiliated with Reddit, Arctic Shift or PullPush, and it is not in the browser stores yet: it installs from the release files or from source.</p></div></section>
 </main>
-<div class="toc-pill" id="tocPill" aria-hidden="true"><i class="toc-dot"></i><span id="tocLabel"></span><svg class="toc-ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" pathLength="100"/><circle class="toc-ring-fg" id="tocRing" cx="18" cy="18" r="15" pathLength="100"/></svg></div>
-
-<div class="bottom-fade" aria-hidden="true"></div>
-
-<div class="pre-foot" aria-hidden="true"></div>
-
-<footer class="foot">
-  <div class="container foot-in">
-    <div class="foot-cols">
-      <div class="foot-col">
-        <p class="label">Navigate</p>
-        <nav class="foot-nav" aria-label="footer">
-          <a href="/">Home</a>
-          <a href="/projects">Projects</a>
-          <a href="/#about">About</a>
-          <a href="/#live">Live</a>
-          <a href="/play">Play</a>
-          <a href="/type">Type</a>
-          <a href="/lyrics">Lyrics</a>
-          <a href="/attenly">Attenly</a>
-          <a href="/gba">GBA</a>
-          <a href="/engagement">Engagement</a>
-        </nav>
-      </div>
-      <div class="foot-col">
-        <p class="label">Connect</p>
-        <div class="foot-icons">
-          <a class="foot-icon" href="https://x.com/yoshik767" target="_blank" rel="noopener" title="X" aria-label="X"><svg aria-hidden="true"><use href="#s-x"/></svg></a>
-          <a class="foot-icon" href="https://www.linkedin.com/in/a-yoshik-212a75362/" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn"><svg aria-hidden="true"><use href="#s-in"/></svg></a>
-          <a class="foot-icon" href="https://github.com/yoshik08" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg aria-hidden="true"><use href="#s-gh"/></svg></a>
-          <a class="foot-icon" href="https://www.instagram.com/yoshik767/" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram"><svg aria-hidden="true"><use href="#s-ig"/></svg></a>
-          <a class="foot-icon" href="mailto:me@yoshik.xyz" title="Email" aria-label="Email"><svg aria-hidden="true"><use href="#s-mail"/></svg></a>
-        </div>
-      </div>
-    </div>
-    <div class="foot-bottom">
-      <p>© 2026 yoshik. All rights reserved.</p>
-    </div>
-  </div>
+<div class="next" style="--c:#ff5fb4"><a class="cov" href="/projects/thegram" data-slug="thegram" aria-label="Next: TheGram"><span class="ti" aria-hidden="true"><span class="ln">The</span><span class="ln">Gram</span></span><div class="win"><video class="m" src="/assets/work/thegram/cover.mp4?v=082555" poster="/assets/work/thegram/cover.webp?v=d46b73" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></a></div>
+<footer class="foot" id="contact">
+  <a class="foot-mail" href="mailto:me@yoshik.xyz" aria-label="me@yoshik.xyz"><span class="living" data-living="me@yoshik.xyz" aria-hidden="true">me@yoshik.xyz</span></a>
+  <div class="foot-r"><nav aria-label="Elsewhere"><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/a-yoshik-212a75362/" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/yoshik767" target="_blank" rel="noopener">X</a><a href="https://www.instagram.com/yoshik767/" target="_blank" rel="noopener">Instagram</a><a href="https://discord.com/users/746561388612157460" target="_blank" rel="noopener">Discord</a></nav></div>
 </footer>
-<script src="/site.js?v=v14" defer></script>
-<script src="/dog.js?v=v14" defer></script>
+<script type="module" src="/js/site.js?v=c5390d5b"></script>
+<script type="module" src="/projects/rosint/page.js?v=2a634aa4"></script>
 </body>
 </html>

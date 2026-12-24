@@ -1,0 +1,26 @@
+.tg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;text-align:left}
+.tg-feed,.tg-side button,.tg-dm{background:#000;color:#fff;border-radius:16px}
+.tg-feed{height:520px;overflow:auto;padding:14px}
+.tg .p{max-width:340px;margin:0 auto;overflow:hidden;max-height:420px;padding-bottom:14px;transition:max-height .45s,opacity .3s,padding .45s}
+.tg .p header{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:14px}
+.tg .p header i{width:26px;height:26px;border-radius:50%;background:hsl(var(--h) 80% 60%)}
+.tg .p small{margin-left:auto;color:#aaa}
+.tg .img{position:relative;height:210px;border-radius:10px;background:radial-gradient(circle at 70% 30%,hsl(var(--h) 95% 82%) 0 11%,transparent 12%),linear-gradient(165deg,transparent 55%,hsl(var(--h) 55% 24%) 56%),linear-gradient(hsl(var(--h) 75% 58%),hsl(calc(var(--h) + 50) 70% 40%))}
+.tg .p footer{display:flex;gap:8px;padding-top:8px;font-size:14px}
+.tg .heart{width:14px;height:14px;border-radius:50% 50% 4px 50%;border:2px solid #fff}
+.tg .n{transition:opacity .3s}
+.tg .vid{position:absolute;left:12px;right:12px;bottom:12px;height:5px;background:#0006;border-radius:3px}
+.tg .vid u{display:block;height:100%;background:#fff;border-radius:3px;animation:tgv 4s linear infinite}
+@keyframes tgv{from{width:0}to{width:100%}}
+.tg.no-auto .vid u{animation:none;width:0}
+.tg.no-auto .img:has(.vid)::after{content:"";position:absolute;left:50%;top:50%;margin:-20px 0 0 -12px;border-left:32px solid #fff;border-block:20px solid transparent}
+.tg.no-ads .ad,.tg.no-sug .sg{max-height:0;opacity:0;padding:0}
+.tg.no-likes .n{opacity:0}
+.tg-side{display:flex;flex-direction:column;gap:8px}
+.tg-side button{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;padding:16px 18px;font:inherit;font-weight:600;cursor:pointer;text-align:left}
+.tg-side button i{flex:none;width:46px;height:28px;border-radius:14px;background:radial-gradient(circle at 14px 14px,#fff 11px,#3a3a3c 12px)}
+.tg-side button[aria-checked=true] i{background:radial-gradient(circle at 32px 14px,#fff 11px,#30d158 12px)}
+.tg-dm{padding:16px 18px;margin-top:auto}
+.tg-dm p{margin:6px 0}
+.tg-dm em{font-size:13px;color:#aaa;font-style:normal}
+@media(max-width:700px){.tg{grid-template-columns:minmax(0,1fr)}.tg-feed{height:380px}}

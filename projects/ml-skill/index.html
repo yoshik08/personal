@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ML Skill</title>
+<meta name="description" content="Eleven small machine learning projects, from messy table to explained prediction.">
+<meta name="theme-color" content="#dcf59a">
+<meta name="color-scheme" content="dark">
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+<link rel="canonical" href="https://yoshik.xyz/projects/ml-skill">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/full.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=97dac2db">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yoshik.xyz/projects/ml-skill">
+<meta property="og:title" content="ML Skill">
+<meta property="og:description" content="Eleven small machine learning projects, from messy table to explained prediction.">
+<meta property="og:image" content="https://yoshik.xyz/assets/embed.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>:root{--c:#dcf59a}</style>
+</head>
+<body class="work">
+<a class="skip" href="#main">Skip to the content</a>
+<div class="top" data-slug="ml-skill">
+  <header class="nav"><a class="nav-y" href="/">yoshik</a><nav aria-label="Main"><a href="/projects" aria-current="page">Projects</a><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="#contact">Contact</a></nav></header>
+  <h1 class="top-t" style="--n:2" aria-label="ML Skill"><span class="living" data-living="ML" aria-hidden="true">ML</span><span class="living" data-living="Skill" aria-hidden="true">Skill</span></h1>
+  <div class="top-l"><p>Eleven small machine learning projects, from messy table to explained prediction.</p><div class="top-a"><a class="btn" href="https://github.com/yoshik08/ml-skill" target="_blank" rel="noopener">Source</a></div></div>
+  <div class="top-w"><div class="win"><video class="m" src="/assets/work/ml-skill/cover.mp4?v=9f6e6d" poster="/assets/work/ml-skill/cover.webp?v=7a1ff0" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></div>
+</div>
+<main id="main" class="body">
+  <dl class="spec"><div><dt>Runs on</dt><dd>Machine learning</dd></div><div><dt>Made with</dt><dd>Python, pandas, scikit-learn, SHAP</dd></div></dl>
+<section class="b b-text"><h2 id="eleven-projects-one-folder-each">Eleven projects, one folder each</h2><div class="prose"><p>Every folder has its data, one script, the files the script wrote and a README.</p>
+<ul><li>Titanic: exploring the table and mapping the lifecycle</li><li>Titanic: preprocessing pipeline and cleaned data set</li><li>Titanic: logistic regression, end to end</li><li>Adult income: feature engineering</li><li>Auto MPG: linear regression, scaling and encoding</li><li>California housing: regularisation</li><li>Diabetes severity: multinomial logistic regression</li><li>Heart disease: decision tree</li><li>Heart disease: random forest</li><li>Heart disease: boosting and what the model looks at</li><li>Wine quality: tree against forest</li></ul></div></section>
+<div class="b b-row trade" data-n="3"><figure class="cell"><div class="frame"><img class="m" src="/assets/work/ml-skill/roc.webp?v=5e2045" alt="ROC curve of the Titanic logistic regression" width="720" height="600" style="aspect-ratio:720/600" loading="lazy" decoding="async"></div><figcaption>Titanic. Area under the curve 0.85.</figcaption></figure><figure class="cell"><div class="frame"><img class="m" src="/assets/work/ml-skill/forest.webp?v=9f78cd" alt="Feature importance of the random forest on heart disease data" width="960" height="720" style="aspect-ratio:960/720" loading="lazy" decoding="async"></div><figcaption>Heart disease. What the forest leans on.</figcaption></figure><figure class="cell"><div class="frame"><img class="m" src="/assets/work/ml-skill/housing.webp?v=02ece8" alt="Predicted against actual house values" width="720" height="720" style="aspect-ratio:720/720" loading="lazy" decoding="async"></div><figcaption>California housing. Predicted against actual.</figcaption></figure></div>
+<figure class="b b-code"><div class="code-t"><div class="prose"><p>Filling gaps, scaling and encoding sit inside the <b>pipeline</b>, so they are fitted on the training rows only and the test rows stay unseen.</p></div><p class="code-f"><a href="https://github.com/yoshik08/ml-skill/blob/main/titanic-survival-full-logistic-regression-pipeline/code/logistic_regression.py" target="_blank" rel="noopener">titanic-survival-full-logistic-regression-pipeline/code/logistic_regression.py</a></p></div><pre tabindex="0"><code>model = Pipeline([
+    (<s>&quot;engineer&quot;</s>, FunctionTransformer(add_family, validate=<b>False</b>)),
+    (<s>&quot;cols&quot;</s>, ColumnTransformer([
+        (<s>&quot;num&quot;</s>, Pipeline([(<s>&quot;impute&quot;</s>, SimpleImputer(strategy=<s>&quot;median&quot;</s>)),
+                          (<s>&quot;scale&quot;</s>, StandardScaler())]), num_features),
+        (<s>&quot;cat&quot;</s>, Pipeline([(<s>&quot;impute&quot;</s>, SimpleImputer(strategy=<s>&quot;most_frequent&quot;</s>)),
+                          (<s>&quot;onehot&quot;</s>, OneHotEncoder(handle_unknown=<s>&quot;ignore&quot;</s>))]),
+         cat_features),
+    ])),
+    (<s>&quot;clf&quot;</s>, LogisticRegression(max_iter=<s>1000</s>, random_state=<s>42</s>)),
+])</code></pre></figure>
+<section class="b b-text"><h2 id="shap-did-not-install">SHAP did not install</h2><div class="prose"><p>The boosting project was meant to explain its model with SHAP. The disk filled up during the install, so it uses permutation importance instead: shuffle one column and see how much the score drops. The README says so.</p></div></section>
+</main>
+<div class="next" style="--c:#9763ff"><a class="cov" href="/projects/fever-road" data-slug="fever-road" aria-label="Next: Fever Road"><span class="ti" aria-hidden="true"><span class="ln">Fever</span><span class="ln">Road</span></span><div class="win"><video class="m" src="/assets/work/fever-road/cover.mp4?v=351550" poster="/assets/work/fever-road/cover.webp?v=a4016b" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></a></div>
+<footer class="foot" id="contact">
+  <a class="foot-mail" href="mailto:me@yoshik.xyz" aria-label="me@yoshik.xyz"><span class="living" data-living="me@yoshik.xyz" aria-hidden="true">me@yoshik.xyz</span></a>
+  <div class="foot-r"><nav aria-label="Elsewhere"><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/a-yoshik-212a75362/" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/yoshik767" target="_blank" rel="noopener">X</a><a href="https://www.instagram.com/yoshik767/" target="_blank" rel="noopener">Instagram</a><a href="https://discord.com/users/746561388612157460" target="_blank" rel="noopener">Discord</a></nav></div>
+</footer>
+<script type="module" src="/js/site.js?v=c5390d5b"></script>
+
+</body>
+</html>

@@ -1,0 +1,14 @@
+.ep{background:#a9b6c6;color:#000;font:600 16px/1.35 ui-monospace,Consolas,monospace;outline-offset:4px}
+.ep-top{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.ep-top span{border:3px solid #000;border-radius:12px;padding:8px;text-align:center}
+.ep-top span.on{background:#000;color:#fff}
+.ep h4{font:800 clamp(22px,3.4vw,40px)/1.1 system-ui,sans-serif;margin:8px 0 12px;color:#000;min-height:2.2em}
+.ep ul{list-style:none;margin:0;padding:16px;background:#000;color:#fff;border-radius:16px;min-height:19em;font-size:clamp(14px,2.2vw,24px)}
+.ep li{margin:0 0 9px;overflow-wrap:anywhere;animation:ep-in .35s both}
+.ep li b{color:#a9b6c6}
+.ep li.drop{opacity:.45;text-decoration:line-through}
+.ep li.new{background:#a9b6c6;color:#000;border-radius:6px;padding:2px 8px}
+.ep li.new b{color:#000}
+.ep-b{display:flex;gap:10px;margin-top:10px}
+.ep-b button{font:700 18px system-ui,sans-serif;background:#000;color:#fff;border:0;border-radius:10px;padding:12px 24px;cursor:pointer}
+@keyframes ep-in{from{opacity:0;transform:translateX(-24px)}}

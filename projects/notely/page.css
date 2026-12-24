@@ -1,0 +1,4 @@
+.nt{display:grid;gap:12px}
+.nt-c{width:100%;height:clamp(300px,52vh,460px);background:#fff;border:2px solid #000;border-radius:14px;touch-action:none;cursor:crosshair;display:block}
+.nt-b{display:flex;gap:8px;flex-wrap:wrap}
+.nt-b [aria-pressed="true"]{background:#fff;color:#000}

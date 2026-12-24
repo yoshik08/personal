@@ -1,0 +1,36 @@
+.sv { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--gap); }
+.sv > div { background: #000; color: #fff; border-radius: 12px; padding: clamp(14px, 1.6vw, 26px); min-width: 0; }
+.sv-wp { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.sv-wp p { font-size: 15px; color: #a3a3a3; }
+.sv-wp b { display: block; font: 900 clamp(46px, 6.4vw, 104px)/1.05 Full; font-stretch: 58%; color: var(--c); font-variant-numeric: tabular-nums; }
+.sv-def { text-align: right; } .sv-wp .sv-def b { color: #fff; }
+.sv-graph { position: relative; margin-top: 14px; }
+.sv-graph svg { display: block; width: 100%; height: clamp(150px, 19vw, 280px); }
+.sv-line { fill: none; stroke: var(--c); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.sv-fill { fill: #ff465526; } .sv-half { stroke: #404040; stroke-dasharray: 3 7; vector-effect: non-scaling-stroke; }
+.sv-dot { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #fff; transition: left .25s, top .25s; }
+.sv-say { min-height: 3.1em; margin-top: 14px; font-size: 16px; color: #e5e5e5; }
+.sv-ctl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.sv-ctl button, .sv-buy button { min-height: 44px; padding: 8px 15px; border-radius: 10px; box-shadow: inset 0 0 0 1px #404040; font-weight: 600; font-size: 15px; }
+.sv-ctl button:disabled { opacity: .3; cursor: default; }
+.sv-ctl .sv-main { background: var(--c); color: #000; box-shadow: none; }
+.sv-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.sv-buy span { color: #a3a3a3; font-size: 15px; margin-right: 4px; }
+.sv-buy button[aria-pressed="true"] { background: #fff; color: #000; box-shadow: none; }
+.sv-team + .sv-team { margin-top: 16px; }
+.sv-team h3 { display: flex; justify-content: space-between; font-size: 15px !important; font-weight: 600; color: #a3a3a3; margin-bottom: 8px; }
+.sv-p { display: grid; grid-template-columns: 40px minmax(0, 1fr) 46px; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 3px 0; text-align: left; transition: opacity .25s; }
+.sv-p i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--c); color: #000; font-style: normal; font-weight: 700; }
+.sv-team.d .sv-p i { background: #fff; }
+.sv-p.arm i { box-shadow: 0 0 0 2px #000, 0 0 0 4px #ffd23c; }
+.sv-p.dead i { background: #262626; color: #737373; text-decoration: line-through; }
+.sv-p:disabled { cursor: default; }
+.sv-p:not(:disabled):hover i { filter: brightness(1.2); }
+.sv-p s { position: relative; display: block; height: 10px; text-decoration: none; background: #171717; border-radius: 5px; }
+.sv-p s::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: #525252; }
+.sv-p u { position: absolute; top: 0; bottom: 0; border-radius: 5px; background: var(--c); transition: width .3s, left .3s, right .3s; }
+.sv-p.neg u { background: #737373; }
+.sv-p output { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sv button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.sv-note { font-size: 14px; color: #a3a3a3; margin-top: 14px; }
+@media (max-width: 860px) { .sv { grid-template-columns: minmax(0, 1fr); } }
