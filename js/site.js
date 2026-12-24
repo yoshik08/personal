@@ -92,6 +92,7 @@ $$('.living').forEach((el) => {
 
 // ---------- films ----------
 const films = $$('video.m');
+if (matchMedia('(max-width: 860px)').matches) films.forEach((v) => { if (v.dataset.m) { v.poster = v.dataset.mp; v.src = v.dataset.m; } });
 if (films.length) {
   const io = new IntersectionObserver((es) => es.forEach((e) => {
     const v = e.target;

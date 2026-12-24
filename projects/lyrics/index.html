@@ -12,7 +12,7 @@
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/full.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/text.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=97dac2db">
+<link rel="stylesheet" href="/site.css?v=e3f60f58">
 <link rel="stylesheet" href="/projects/lyrics/page.css?v=3fd99c42">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yoshik.xyz/projects/lyrics">
@@ -30,13 +30,13 @@
   <header class="nav"><a class="nav-y" href="/">yoshik</a><nav aria-label="Main"><a href="/projects" aria-current="page">Projects</a><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="#contact">Contact</a></nav></header>
   <h1 class="top-t tail" style="--n:1" aria-label="Lyrics"><span class="living" data-living="Lyrics" aria-hidden="true">Lyrics</span></h1>
   <div class="top-l"><p>Whatever you play on Spotify, sung along word by word on a big screen.</p><div class="top-a"><a class="btn" href="/lyrics">Open Lyrics</a><a class="btn two" href="https://github.com/yoshik08/lyrics" target="_blank" rel="noopener">Source</a></div></div>
-  <div class="top-w"><div class="win"><video class="m" src="/assets/work/lyrics/hero.mp4?v=e43396" poster="/assets/work/lyrics/hero.webp?v=6c9aa2" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></div>
+  <div class="top-w"><div class="win"><video class="m" src="/assets/work/lyrics/hero.mp4?v=e43396" poster="/assets/work/lyrics/hero.webp?v=6c9aa2" data-m="/assets/work/lyrics/cover.mp4?v=59f201" data-mp="/assets/work/lyrics/cover.webp?v=245d04" width="1440" height="900" style="--ar:1440/900;--arm:960/600" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></div>
 </div>
 <main id="main" class="body">
   <dl class="spec"><div><dt>Runs on</dt><dd>Web</dd></div><div><dt>Made with</dt><dd>JavaScript, Spotify API, Vercel Functions</dd></div></dl>
 <section class="b b-text"><h2 id="whatever-is-playing-sung-along">Whatever is playing, sung along</h2><div class="prose"><p>A web page that watches what Spotify is playing and puts the words on the screen, lit as they are sung. Sign in, press play on any device, leave the page on the big one.</p>
 <p>It opens on the lines. Press K and the stage takes over: one word at a time, large, on a tilted box, with the last few drifting off behind it.</p></div></section>
-<div class="b b-row trade" data-n="3"><figure class="cell"><div class="frame"><video class="m" src="/assets/work/lyrics/visual.mp4?v=6e973d" poster="/assets/work/lyrics/visual.webp?v=e37bd2" width="800" height="600" style="aspect-ratio:800/600" muted loop playsinline preload="none" aria-label="One large word on a pink box, earlier words fading above"></video></div><figcaption>Visual. A small drawing turns up beside some words.</figcaption></figure><figure class="cell"><div class="frame"><video class="m" src="/assets/work/lyrics/ship.mp4?v=21c1c0" poster="/assets/work/lyrics/ship.webp?v=79cd90" width="800" height="600" style="aspect-ratio:800/600" muted loop playsinline preload="none" aria-label="Words stacked into a wall that drifts in depth"></video></div><figcaption>Ship. What was sung stacks into a wall.</figcaption></figure><figure class="cell"><div class="frame"><video class="m" src="/assets/work/lyrics/fisheye.mp4?v=7d967d" poster="/assets/work/lyrics/fisheye.webp?v=432e0a" width="800" height="600" style="aspect-ratio:800/600" muted loop playsinline preload="none" aria-label="Words on a curved stack, the current one nearest"></video></div><figcaption>Fisheye. The stack bends around a lens.</figcaption></figure></div>
+<div class="b b-row trade" data-n="3"><figure class="cell"><div class="frame"><video class="m" src="/assets/work/lyrics/visual.mp4?v=6e973d" poster="/assets/work/lyrics/visual.webp?v=e37bd2" width="800" height="600" style="--ar:800/600" muted loop playsinline preload="none" aria-label="One large word on a pink box, earlier words fading above"></video></div><figcaption>Visual. A small drawing turns up beside some words.</figcaption></figure><figure class="cell"><div class="frame"><video class="m" src="/assets/work/lyrics/ship.mp4?v=21c1c0" poster="/assets/work/lyrics/ship.webp?v=79cd90" width="800" height="600" style="--ar:800/600" muted loop playsinline preload="none" aria-label="Words stacked into a wall that drifts in depth"></video></div><figcaption>Ship. What was sung stacks into a wall.</figcaption></figure><figure class="cell"><div class="frame"><video class="m" src="/assets/work/lyrics/fisheye.mp4?v=7d967d" poster="/assets/work/lyrics/fisheye.webp?v=432e0a" width="800" height="600" style="--ar:800/600" muted loop playsinline preload="none" aria-label="Words on a curved stack, the current one nearest"></video></div><figcaption>Fisheye. The stack bends around a lens.</figcaption></figure></div>
 <section class="b b-demo"><div class="demo-t"><h2 id="put-your-own-words-on-stage">Put your own words on stage</h2><div class="prose"><p>This is the karaoke engine from the page, with the same timing, the same easing and the same four looks. Type a line and it gets sung.</p></div></div><div class="demo-b" id="demo"><div class="ly">
   <form class="ly-say"><label class="sr" for="ly-in">A line to sing</label><input id="ly-in" type="text" maxlength="90" autocomplete="off" placeholder="type a line, press enter"><button class="btn" type="submit">Sing it</button></form>
   <div class="ly-stage"><div class="vk" data-style="visual"><div class="vk-glow"></div><div class="vk-world"></div></div></div>
@@ -59,7 +59,7 @@
   }
   <b>return</b> best;
 }</code></pre></figure>
-<figure class="b b-film"><div class="frame"><video class="m" src="/assets/work/lyrics/lined.mp4?v=be7217" poster="/assets/work/lyrics/lined.webp?v=b6e610" width="1440" height="900" style="aspect-ratio:1440/900" muted loop playsinline preload="none" aria-label="The lined view: cover on the left, the current line large and lighting up letter by letter"></video></div><figcaption>The lined view. The line being sung is larger, and fills in letter by letter.</figcaption></figure>
+<figure class="b b-film"><div class="frame"><video class="m" src="/assets/work/lyrics/lined.mp4?v=be7217" poster="/assets/work/lyrics/lined.webp?v=b6e610" width="1440" height="900" style="--ar:1440/900" muted loop playsinline preload="none" aria-label="The lined view: cover on the left, the current line large and lighting up letter by letter"></video></div><figcaption>The lined view. The line being sung is larger, and fills in letter by letter.</figcaption></figure>
 <section class="b b-text"><h2 id="word-timings-are-a-second-opinion">Word timings are a second opinion</h2><div class="prose"><p>Line timings for a song are easy to find. Timings for every word are rare, and some arrive a few hundred milliseconds off, or belong to a different cut of the song.</p>
 <p>So the sources are asked in parallel, and a word-timed set is checked, when it can be, against ordinary line timings from another source. Matching lines are paired up, the middle of the differences becomes the correction, and a set that disagrees with itself or needs more than a second and a half is thrown away. If nothing passes, the page shows lines.</p></div></section>
 </main>
@@ -68,7 +68,7 @@
   <a class="foot-mail" href="mailto:me@yoshik.xyz" aria-label="me@yoshik.xyz"><span class="living" data-living="me@yoshik.xyz" aria-hidden="true">me@yoshik.xyz</span></a>
   <div class="foot-r"><nav aria-label="Elsewhere"><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/a-yoshik-212a75362/" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/yoshik767" target="_blank" rel="noopener">X</a><a href="https://www.instagram.com/yoshik767/" target="_blank" rel="noopener">Instagram</a><a href="https://discord.com/users/746561388612157460" target="_blank" rel="noopener">Discord</a></nav></div>
 </footer>
-<script type="module" src="/js/site.js?v=c5390d5b"></script>
+<script type="module" src="/js/site.js?v=a7acd461"></script>
 <script type="module" src="/projects/lyrics/page.js?v=f23b2852"></script>
 </body>
 </html>

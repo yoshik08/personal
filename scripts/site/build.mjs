@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { front, lamps, work } from './catalog.mjs';
-import { esc, ext, kit, stamp, strip } from './kit.mjs';
+import { esc, ext, kit, moving, stamp, strip } from './kit.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
@@ -154,7 +154,7 @@ for (const [i, p] of work.entries()) {
   ${nav('projects')}
   <h1 class="top-t${/[gjpqy]/.test(p.lines.at(-1)) ? ' tail' : ''}" style="--n:${p.lines.length}" aria-label="${esc(p.title)}">${p.lines.map((l) => `<span class="living" data-living="${esc(l)}" aria-hidden="true">${l}</span>`).join('')}</h1>
   <div class="top-l"><p>${p.line}</p><div class="top-a">${p.links.map(([n, h], k) => `<a class="btn${k ? ' two' : ''}" href="${h}"${ext(h)}>${n}</a>`).join('')}</div></div>
-  <div class="top-w">${art({ ...p, cover: p.cover || { win: has(p, 'hero.webp') ? 'hero' : 'cover' } })}</div>
+  <div class="top-w">${p.cover?.phones ? art(p) : `<div class="win">${moving(ROOT, `/assets/work/${p.slug}/${has(p, 'hero.webp') ? 'hero' : 'cover'}`, { small: `/assets/work/${p.slug}/cover`, hidden: true, eager: true })}</div>`}</div>
 </div>
 <main id="main" class="body">
   <dl class="spec"><div><dt>Runs on</dt><dd>${p.on.join(', ')}</dd></div><div><dt>Made with</dt><dd>${p.made.join(', ')}</dd></div></dl>

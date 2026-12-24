@@ -12,7 +12,7 @@
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/full.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/text.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=97dac2db">
+<link rel="stylesheet" href="/site.css?v=e3f60f58">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yoshik.xyz/projects/val-web">
 <meta property="og:title" content="Val for the web">
@@ -29,13 +29,13 @@
   <header class="nav"><a class="nav-y" href="/">yoshik</a><nav aria-label="Main"><a href="/projects" aria-current="page">Projects</a><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="#contact">Contact</a></nav></header>
   <h1 class="top-t" style="--n:2" aria-label="Val for the web"><span class="living" data-living="Val" aria-hidden="true">Val</span><span class="living" data-living="Web" aria-hidden="true">Web</span></h1>
   <div class="top-l"><p>The web-only store checker that SexyVal grew out of.</p><div class="top-a"><a class="btn" href="https://github.com/yoshik08/val" target="_blank" rel="noopener">Source</a></div></div>
-  <div class="top-w"><div class="win"><video class="m" src="/assets/work/val-web/hero.mp4?v=13a036" poster="/assets/work/val-web/hero.webp?v=845875" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></div>
+  <div class="top-w"><div class="win"><video class="m" src="/assets/work/val-web/hero.mp4?v=13a036" poster="/assets/work/val-web/hero.webp?v=845875" data-m="/assets/work/val-web/cover.mp4?v=e0e869" data-mp="/assets/work/val-web/cover.webp?v=d6c963" width="1440" height="900" style="--ar:1440/900;--arm:960/600" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></div>
 </div>
 <main id="main" class="body">
   <dl class="spec"><div><dt>Runs on</dt><dd>Web</dd></div><div><dt>Made with</dt><dd>TypeScript, Next.js, Express, MongoDB</dd></div></dl>
 <section class="b b-text"><h2 id="a-store-check-in-a-browser-tab">A store check in a browser tab</h2><div class="prose"><p>Valorant shows four skins a day, and only inside the game. Val showed them on a web page, with the Night Market when it was running, the wallet, and who was on your side during agent select.</p>
 <p>You signed in with Google and pasted one Riot cookie, once. The password never touched the site.</p></div></section>
-<figure class="b b-film"><div class="frame"><video class="m" src="/assets/work/val-web/hero.mp4?v=13a036" poster="/assets/work/val-web/hero.webp?v=845875" width="1440" height="900" style="aspect-ratio:1440/900" muted loop playsinline preload="none" aria-label="The daily shop with four skins, a countdown and a wallet"></video></div><figcaption>A still copy of the page, built from the repository's own stylesheet. The account and skins are made up.</figcaption></figure>
+<figure class="b b-film"><div class="frame"><video class="m" src="/assets/work/val-web/hero.mp4?v=13a036" poster="/assets/work/val-web/hero.webp?v=845875" width="1440" height="900" style="--ar:1440/900" muted loop playsinline preload="none" aria-label="The daily shop with four skins, a countdown and a wallet"></video></div><figcaption>A still copy of the page, built from the repository's own stylesheet. The account and skins are made up.</figcaption></figure>
 <figure class="b b-code"><div class="code-t"><div class="prose"><p>A stored cookie can sign in as its owner, so it is encrypted before it reaches the database. <b>AES-256-GCM</b>, a fresh random value each time, and a tag that makes decryption fail if the blob was altered.</p></div><p class="code-f"><a href="https://github.com/yoshik08/val/blob/main/apps/api/src/persist/crypto.ts" target="_blank" rel="noopener">apps/api/src/persist/crypto.ts</a></p></div><pre tabindex="0"><code><b>export</b> <b>function</b> enc(plain: string): string {
   <b>const</b> iv = randomBytes(<s>12</s>);
   <b>const</b> c = createCipheriv(ALGO, key(), iv);
@@ -50,7 +50,7 @@
   <a class="foot-mail" href="mailto:me@yoshik.xyz" aria-label="me@yoshik.xyz"><span class="living" data-living="me@yoshik.xyz" aria-hidden="true">me@yoshik.xyz</span></a>
   <div class="foot-r"><nav aria-label="Elsewhere"><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/a-yoshik-212a75362/" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/yoshik767" target="_blank" rel="noopener">X</a><a href="https://www.instagram.com/yoshik767/" target="_blank" rel="noopener">Instagram</a><a href="https://discord.com/users/746561388612157460" target="_blank" rel="noopener">Discord</a></nav></div>
 </footer>
-<script type="module" src="/js/site.js?v=c5390d5b"></script>
+<script type="module" src="/js/site.js?v=a7acd461"></script>
 
 </body>
 </html>

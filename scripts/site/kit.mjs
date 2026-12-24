@@ -44,16 +44,25 @@ export function paint(src, lang) {
   return out + esc(src.slice(at));
 }
 
+/** `small`: another picture for phones, by its path without ending; <path>-m by itself if it exists. */
+export function moving(ROOT, path, { alt = '', eager = false, fit = '', small, hidden = false } = {}) {
+  const has = (f) => existsSync(join(ROOT, f)), url = (f) => stamp(ROOT, f);
+  const [w, h] = size(join(ROOT, path + '.webp')), film = has(path + '.mp4');
+  const m = has(path + '-m.webp') ? path + '-m' : small && has(small + '.webp') ? small : '', [mw, mh] = m ? size(join(ROOT, m + '.webp')) : [];
+  const st = ` style="--ar:${w}/${h}${m ? `;--arm:${mw}/${mh}` : ''}${fit}"`, who = hidden ? 'tabindex="-1" aria-hidden="true"' : `aria-label="${esc(alt)}"`;
+  if (film) return `<video class="m" src="${url(path + '.mp4')}" poster="${url(path + '.webp')}"${m && has(m + '.mp4') ? ` data-m="${url(m + '.mp4')}" data-mp="${url(m + '.webp')}"` : ''} width="${w}" height="${h}"${st} muted loop playsinline preload="none" ${who}></video>`;
+  const img = `<img class="m" src="${url(path + '.webp')}" alt="${esc(alt)}" width="${w}" height="${h}"${st} ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+  return m ? `<picture><source media="(max-width: 860px)" srcset="${url(m + '.webp')}">${img}</picture>` : img;
+}
+
 export function kit(p, ROOT) {
   const dir = `/assets/work/${p.slug}/`;
   const real = (f) => join(ROOT, 'assets', 'work', p.slug, f);
-  /** A moving or still picture from assets/work/<slug>/. If <name>.mp4 exists it plays when in sight, otherwise <name>.webp is shown. */
+  /** A moving or still picture from assets/work/<slug>/. If <name>.mp4 exists it plays when in sight, otherwise <name>.webp is shown.
+   *  If <name>-m.webp (and .mp4) exist, phones get that one: a close-up or an upright version of the same thing. */
   const media = (name, alt = '', { eager = false, fit = '' } = {}) => {
     if (!existsSync(real(name + '.webp'))) throw new Error(`${p.slug}: assets/work/${p.slug}/${name}.webp is missing`);
-    const [w, h] = size(real(name + '.webp'));
-    const st = ` style="aspect-ratio:${w}/${h}${fit}"`;
-    if (existsSync(real(name + '.mp4'))) return `<video class="m" src="${stamp(ROOT, `${dir}${name}.mp4`)}" poster="${stamp(ROOT, `${dir}${name}.webp`)}" width="${w}" height="${h}"${st} muted loop playsinline preload="none" aria-label="${esc(alt)}"></video>`;
-    return `<img class="m" src="${stamp(ROOT, `${dir}${name}.webp`)}" alt="${esc(alt)}" width="${w}" height="${h}"${st} ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+    return moving(ROOT, dir + name, { alt, eager, fit });
   };
   const cap = (t) => (t ? `<figcaption>${t}</figcaption>` : '');
   const paras = (t) => [].concat(t).map((x) => (/^\s*<(ul|ol|p|div|table|dl|figure)/.test(x) ? x : `<p>${x}</p>`)).join('\n');

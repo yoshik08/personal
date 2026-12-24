@@ -11,7 +11,8 @@ body { font: 400 17px/1.55 Text, system-ui, sans-serif; background: #000; overfl
 ::selection { background: var(--c); color: #000; }
 a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-img, video, canvas { display: block; }
+img, video, canvas { display: block; } picture { display: contents; }
+.m { aspect-ratio: var(--ar); }
 :focus-visible { outline: 3px solid var(--c); outline-offset: 3px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: absolute; left: var(--side); top: -60px; z-index: 50; background: #fff; color: #000; padding: 10px 16px; border-radius: var(--r); }
@@ -108,7 +109,7 @@ img, video, canvas { display: block; }
 .btn.two:hover { background: #000; color: #fff; box-shadow: none; }
 .top-w .win, .top-w .ph { position: static; }
 .top-w .win { border-radius: clamp(10px, 1.2vw, 18px); box-shadow: 0 30px 80px -20px rgb(0 0 0 / .6); }
-.top-w .win .m { height: auto; }
+.top-w .win .m { height: auto; object-fit: cover; }
 .top-w .ph { gap: clamp(12px, 3vw, 50px); container-type: normal; } .top-w .phone { flex: 0 1 min(340px, 30vw); border-radius: clamp(16px, 2.6vw, 38px); }
 .body { padding: clamp(30px, 4vw, 60px) var(--side) 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(56px, 8.5vw, 140px); }
 .body > * { min-width: 0; }
@@ -185,6 +186,8 @@ pre code { font-size: inherit; line-height: inherit; } pre b { font-weight: 400;
   .b-walk, .b-walk.is-phone { grid-template-columns: 1fr; } .walk-pin { display: none; } .walk-s { min-height: 0; opacity: 1; margin: 0 0 44px !important; } .walk-inline { display: block; overflow: hidden; border-radius: 10px; margin-bottom: 8px; background: #0c0c0c; } .walk-inline .m { width: 100%; height: auto; }
   .is-phone .walk-inline { width: 62vw; margin-inline: auto; border-radius: 26px; }
   .b-facts dl div { grid-template-columns: 1fr; }
+  .m { aspect-ratio: var(--arm, var(--ar)); } .cov .m { aspect-ratio: auto; }
+  .b-film .frame { margin-inline: calc(-1 * var(--side) + 6px); }
   .top-t { height: clamp(110px, 24vh, 230px); } .next { --cov-h: 88vw; }
 }
 @media (max-width: 420px) { .nav nav { gap: 16px; } }
