@@ -12,8 +12,8 @@
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/full.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/text.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=e3f60f58">
-<link rel="stylesheet" href="/projects/rosint/page.css?v=887d8abd">
+<link rel="stylesheet" href="/site.css?v=40a438be">
+<link rel="stylesheet" href="/projects/rosint/page.css?v=98c9130c">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yoshik.xyz/projects/rosint">
 <meta property="og:title" content="Rosint">
@@ -50,28 +50,28 @@
 <ul class="rs-rows"></ul></div>
 </div></div></div></section>
 <div class="b b-walk"><div class="walk-pin"><div class="walk-stack"><div class="walk-m on"><video class="m" src="/assets/work/rosint/cover.mp4?v=94c6f9" poster="/assets/work/rosint/cover.webp?v=94320f" width="800" height="500" style="--ar:800/500" muted loop playsinline preload="none" aria-label="The hidden notice gives way to placeholders and then to restored posts and comments"></video></div><div class="walk-m"><img class="m" src="/assets/work/rosint/offline.webp?v=c5b171" alt="Restored rows under a header that says they were saved in the browser" width="1440" height="992" style="--ar:1440/992" loading="lazy" decoding="async"></div><div class="walk-m"><img class="m" src="/assets/work/rosint/signedout.webp?v=43e8a6" alt="Restored rows under a header that says scores and text are as they were saved" width="1440" height="992" style="--ar:1440/992" loading="lazy" decoding="async"></div></div></div><ol class="walk-steps"><li class="walk-s on"><div class="walk-inline"><video class="m" src="/assets/work/rosint/cover.mp4?v=94c6f9" poster="/assets/work/rosint/cover.webp?v=94320f" width="800" height="500" style="--ar:800/500" muted loop playsinline preload="none" aria-label="The hidden notice gives way to placeholders and then to restored posts and comments"></video></div><h3>Where it says nothing</h3><p>The extension only acts when a profile hides its history. While it asks the archives, the space holds placeholders in the shape of the rows to come.</p></li><li class="walk-s"><div class="walk-inline"><img class="m" src="/assets/work/rosint/offline.webp?v=c5b171" alt="Restored rows under a header that says they were saved in the browser" width="1440" height="992" style="--ar:1440/992" loading="lazy" decoding="async"></div><h3>Saved for next time</h3><p>A profile that was opened before paints at once from a copy kept in the browser, and stays readable when both archives are down.</p></li><li class="walk-s"><div class="walk-inline"><img class="m" src="/assets/work/rosint/signedout.webp?v=43e8a6" alt="Restored rows under a header that says scores and text are as they were saved" width="1440" height="992" style="--ar:1440/992" loading="lazy" decoding="async"></div><h3>Signed out</h3><p>Reddit then refuses the live check, so rows are shown as archived copies, and the header says so.</p></li></ol></div>
-<figure class="b b-film"><div class="frame"><video class="m" src="/assets/work/rosint/hero.mp4?v=fd3604" poster="/assets/work/rosint/hero.webp?v=ca93c4" width="1440" height="900" style="--ar:1440/900" muted loop playsinline preload="none" aria-label="A visible pointer scrolls a restored profile, sorts it by top and switches to the posts tab"></video></div><figcaption>Reddit’s own tabs and sort menu keep working: the restored rows follow them.</figcaption></figure>
 <section class="b b-text"><h2 id="reddit-keeps-moving-the-floor">Reddit keeps moving the floor</h2><div class="prose"><p>Reddit is a single page application. It swaps the page under the extension, mounts the feed late, and draws the hidden notice in the viewer’s language. Each profile and tab gets its own run with its own abort switch, so leaving cannot leave stale rows behind, and a run that started before the feed existed tries again when it appears.</p>
 <p>The awkward one was speed. PullPush fails slowly, and waiting for it held every page for about twenty seconds. Now it gets two seconds once Arctic Shift has answered, one attempt, and five minutes of silence after a failure.</p></div></section>
 <figure class="b b-code"><div class="code-t"><div class="prose"><p>Anyone can ask to be left out. The list holds <b>hashes</b>, so the names appear nowhere in the code or the download.</p>
 <p>The last line is the policy: if the list cannot be read, for any reason, the account is treated as removed and no archive is asked.</p></div><p class="code-f"><a href="https://github.com/yoshik08/ROSINT-Extension/blob/main/src/blocklistClient.js" target="_blank" rel="noopener">src/blocklistClient.js</a></p></div><pre tabindex="0"><code><b>return</b> <b>async</b> hash =&gt; {
-    <b>try</b> {
-        configPromise ||= read(<s>'/api/config'</s>).then(config =&gt; {
-            <i>/* ... */</i>
-        });
-        <b>if</b> (!(<b>await</b> configPromise).featuresEnabled) <b>return</b> <b>false</b>;
-        <b>if</b> (!blocklistPromise || now() &gt;= blocklistExpires) {
-            <i>/* concurrent checks share one request; failures are never reused */</i>
-        }
-        <b>return</b> (<b>await</b> blocklistPromise).has(hash);
-    } <b>catch</b> { <b>return</b> <b>true</b>; } <i>// Refuse archive requests while restrictions cannot be checked.</i>
+  <b>try</b> {
+    configPromise ||= read(<s>'/api/config'</s>)
+      .then(config =&gt; { <i>/* ... */</i> });
+    <b>if</b> (!(<b>await</b> configPromise).featuresEnabled) <b>return</b> <b>false</b>;
+    <b>if</b> (!blocklistPromise || now() &gt;= blocklistExpires) {
+      <i>/* concurrent checks share one request;
+         failures are never reused */</i>
+    }
+    <b>return</b> (<b>await</b> blocklistPromise).has(hash);
+  <i>// Refuse archive requests while restrictions cannot be checked.</i>
+  } <b>catch</b> { <b>return</b> <b>true</b>; }
 };</code></pre></figure>
-<div class="b b-row trade tall" data-n="3"><figure class="cell"><div class="frame"><img class="m" src="/assets/work/rosint/popup-ready.webp?v=9f168c" alt="The popup: history restored, with posts, comments and the state of each service" width="720" height="1280" style="--ar:720/1280" loading="lazy" decoding="async"></div><figcaption>What is on the page, and which services answered.</figcaption></figure><figure class="cell"><div class="frame"><img class="m" src="/assets/work/rosint/popup-loading.webp?v=4b05ed" alt="The popup while the archives are being searched" width="720" height="1280" style="--ar:720/1280" loading="lazy" decoding="async"></div><figcaption>Searching.</figcaption></figure><figure class="cell"><div class="frame"><img class="m" src="/assets/work/rosint/popup-offline.webp?v=0d5e6d" alt="The popup showing a saved copy with both archives failing" width="720" height="1280" style="--ar:720/1280" loading="lazy" decoding="async"></div><figcaption>Both archives down, saved copy on screen.</figcaption></figure></div>
+<figure class="b b-film"><div class="frame"><picture><source media="(max-width: 860px)" srcset="/assets/work/rosint/popups-m.webp?v=da43c9"><img class="m" src="/assets/work/rosint/popups.webp?v=aaa8dc" alt="The popup three times: searching the archives, history restored, and showing a saved copy while both archives fail" width="1800" height="1020" style="--ar:1800/1020;--arm:760/1340" loading="lazy" decoding="async"></picture></div><figcaption>The popup: searching, restored, and both archives down with the saved copy on screen.</figcaption></figure>
 <figure class="b b-film b-wipe"><div class="frame" style="--x:50%"><img class="m" src="/assets/work/rosint/quiet-off.webp?v=785e70" alt="A signed out Reddit page covered in sign-in prompts and blurred pictures" width="1680" height="980" style="--ar:1680/980" loading="lazy" decoding="async"><div class="wipe-b"><img class="m" src="/assets/work/rosint/quiet-on.webp?v=bd966e" alt="The same page with the prompts gone and the pictures shown" width="1680" height="980" style="--ar:1680/980" loading="lazy" decoding="async"></div><input type="range" min="0" max="100" value="50" step="0.5" aria-label="Move the edge between the two pictures"></div><figcaption>Drag. Quiet Reddit: signed out, the sign-in pop-up, the app banners and the age gate are taken away. One switch turns it off.</figcaption></figure>
 <section class="b b-text"><h2 id="what-it-will-not-do">What it will not do</h2><div class="prose"><p>No account, no analytics, no tracking. The only sites it talks to are Reddit, the two archives and the removal list.</p>
 <p>It is not affiliated with Reddit, Arctic Shift or PullPush, and it is not in the browser stores yet: it installs from the release files or from source.</p></div></section>
 </main>
-<div class="next" style="--c:#ff5fb4"><a class="cov" href="/projects/thegram" data-slug="thegram" aria-label="Next: TheGram"><span class="ti" aria-hidden="true"><span class="ln">The</span><span class="ln">Gram</span></span><div class="win"><video class="m" src="/assets/work/thegram/cover.mp4?v=082555" poster="/assets/work/thegram/cover.webp?v=d46b73" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></a></div>
+<div class="next" style="--c:#ff5fb4"><a class="cov" href="/projects/thegram" data-slug="thegram" aria-label="Next: TheGram"><span class="ti" aria-hidden="true"><span class="ln">The</span><span class="ln">Gram</span></span><div class="win"><video class="m" src="/assets/work/thegram/cover.mp4?v=776348" poster="/assets/work/thegram/cover.webp?v=8c5fd3" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></a></div>
 <footer class="foot" id="contact">
   <a class="foot-mail" href="mailto:me@yoshik.xyz" aria-label="me@yoshik.xyz"><span class="living" data-living="me@yoshik.xyz" aria-hidden="true">me@yoshik.xyz</span></a>
   <div class="foot-r"><nav aria-label="Elsewhere"><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/a-yoshik-212a75362/" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/yoshik767" target="_blank" rel="noopener">X</a><a href="https://www.instagram.com/yoshik767/" target="_blank" rel="noopener">Instagram</a><a href="https://discord.com/users/746561388612157460" target="_blank" rel="noopener">Discord</a></nav></div>

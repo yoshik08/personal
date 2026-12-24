@@ -22,10 +22,6 @@
 - [Notely](https://yoshik.xyz/notes): handwritten notes on an infinite page, made for Apple Pencil. Source: https://github.com/yoshik08/yoshik-notes
 - [Play](https://yoshik.xyz/projects/play): a private library for the songs you own.
 
-## Student projects
-
-- [Engagement Predictor](https://yoshik.xyz/engagement): trains a model on your post data in the browser. Source: https://github.com/yoshik08/Team21-Engagement-Classification
-- [SportSphere](https://yoshik.xyz/sportsphere): sports venue, program and coach booking. Source: https://github.com/yoshik08/DBSE-PROJECT
 
 ## Optional
 

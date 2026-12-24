@@ -4,10 +4,9 @@ export default (k) => [
     'It never ticks a box, clicks a button or submits. It is off until you switch it on for a site.',
   ]),
   k.film('hero', 'A practice quiz page where each question is found and one option gets a green box', 'A made-up practice page. The answers in this film are written into the page, nothing is searched.'),
-  k.demo('Three kinds of markup, one question list', [
-    'The page is read the way the extension reads it: radio groups first, then plain lettered text. Screen-reader boilerplate such as "Select one:" is thrown out.',
-    'Switch the markup, then find the questions.',
-  ], `<div class="ml"><div class="ml-b"><button class="btn" type="button" data-m="moodle" aria-pressed="true">Moodle-like</button><button class="btn" type="button" data-m="canvas" aria-pressed="false">Canvas-like</button><button class="btn" type="button" data-m="plain" aria-pressed="false">Plain text</button><button class="btn ml-go" type="button">Find questions</button></div><div class="ml-s"><div class="ml-p"></div><div class="ml-o" aria-hidden="true"></div></div><p class="ml-r" aria-live="polite"></p></div>`),
+  k.demo('Read the page yourself', [
+    'This runs the extension’s own extraction and answer matching on a small made-up page. Switch how the page is built, read it, then tap a question to see why it was read that way. The replies are written in; nothing is searched.',
+  ], `<div class="ml"><div class="ml-b"><button class="btn" type="button" data-m="moodle" aria-pressed="true">Moodle-like</button><button class="btn" type="button" data-m="canvas" aria-pressed="false">Canvas-like</button><button class="btn" type="button" data-m="buttons" aria-pressed="false">Buttons</button><button class="btn" type="button" data-m="plain" aria-pressed="false">Plain text</button><button class="btn ml-go" type="button">Read the page</button><span class="ml-n" role="status"></span></div><div class="ml-g"><div class="ml-s"><div class="ml-p"></div><div class="ml-o" aria-hidden="true"></div></div><div class="ml-w" aria-live="polite"></div></div></div>`),
   k.text('Real quiz pages are messy', [
     'The text nearest a set of radio buttons is often not the question. It can be a hidden "Select one:", a question number or a mark. The extension strips those, and when bare markup has no element to outline, it draws around a text range instead.',
   ]),

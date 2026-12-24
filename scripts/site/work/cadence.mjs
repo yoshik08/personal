@@ -2,8 +2,8 @@ export default (k) => [
   k.text('A Spotify client with no browser inside', [
     'The official desktop app is a web page in a window. Cadence is one Windows program written in Rust: it draws its own interface, plays the audio itself and needs nothing installed.',
     'It needs Spotify Premium and your own Spotify developer app, and it is not made or endorsed by Spotify. It plays through librespot, an unofficial library that Spotify\'s terms do not allow.',
-    'The films here are redrawn from the layout of the app, with an invented song.',
   ]),
+  k.film('search', 'Typing daft punk into Cadence: the artist, songs and more artists appear', 'Results arrive while you type. This is the app itself; my playlists are cut out of the picture.'),
   k.demo('Every word on time', [
     'The word timing from Cadence, on a made-up song. The box lands on a word as it starts, the camera moves 70 ms early so that it feels on time, and each letter gets its own moment.',
     'Press sound for a tune. Drag to scrub.',

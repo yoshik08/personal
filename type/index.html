@@ -1,84 +1,55 @@
 <!DOCTYPE html>
-<html lang="en" data-motion="on">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>type — yoshik</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<script>
-(function () {
-  var d = document.documentElement;
-  try {
-    var m = localStorage.getItem("yk-motion");
-    var off = m === "off" || (!m && matchMedia("(prefers-reduced-motion: reduce)").matches);
-    d.setAttribute("data-motion", off ? "off" : "on");
-    var n = +sessionStorage.getItem("yk-nav");
-    if (n && Date.now() - n < 6000 && !off) d.classList.add("arrive");
-    sessionStorage.removeItem("yk-nav");
-  } catch (e) {}
-  setTimeout(function () { if (!window.anime) d.classList.remove("arrive"); }, 4000);
-})();
-</script>
-<link rel="stylesheet" href="/type/style.css?v=v6">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Beat yoshik in a typing test</title>
+<meta name="description" content="Fifteen seconds. You against his best run.">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://yoshik.xyz/type">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/full.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/text.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yoshik.xyz/type">
+<meta property="og:title" content="Beat yoshik in a typing test">
+<meta property="og:description" content="Fifteen seconds. You against his best run.">
+<meta property="og:image" content="https://yoshik.xyz/assets/embed.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/type/style.css?v=r4">
 </head>
 <body>
-<div class="curtain" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-
-<header class="topbar">
-  <a class="brand" href="/">yk<span>.</span></a>
-  <button class="lb-btn" id="lbBtn">leaderboard</button>
+<div class="clock" aria-hidden="true"><i id="clock"></i></div>
+<header>
+  <a href="/">yoshik</a>
+  <p id="say" aria-live="polite">Start typing. You are up against my best run.</p>
+  <button id="again" type="button">Restart</button>
 </header>
 
-<main class="stage">
-  <div class="hud">
-    <span class="timer" id="timer">15</span>
-    <span class="live-wpm" id="liveWpm"></span>
-    <span class="mode">15s</span>
-  </div>
-
-  <div class="words-wrap" id="wordsWrap">
-    <div class="words-inner" id="wordsInner"></div>
-    <div class="caret" id="caret"></div>
-  </div>
-
-  <div class="result hidden" id="result">
-    <div class="result-stats">
-      <div><span class="r-label">wpm</span><span class="r-val" id="rWpm">0</span></div>
-      <div><span class="r-label">acc</span><span class="r-val" id="rAcc">0%</span></div>
-    </div>
-    <button class="restart-btn" id="restartBtn">restart</button>
-    <p class="hint">tab to restart</p>
-  </div>
-
-  <button class="icon-restart" id="iconRestart" title="restart">↻</button>
+<main id="stage">
+  <div class="wall" id="wall" aria-hidden="true"></div>
+  <input id="in" type="text" aria-label="Type the words on the screen" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next">
+  <button class="tap" id="tap" type="button">Tap here and type</button>
 </main>
 
-<!-- name prompt -->
-<div class="overlay" id="nameOverlay">
-  <div class="prompt-box">
-    <p class="prompt-q">whats your name</p>
-    <input class="prompt-input" id="nameInput" maxlength="16" autocomplete="off" spellcheck="false" placeholder="type here">
-  </div>
-</div>
-
-<!-- leaderboard -->
-<div class="overlay hidden" id="lbOverlay">
-  <div class="lb-box">
-    <div class="lb-head">
-      <p>leaderboard</p>
-      <button class="lb-close" id="lbClose">✕</button>
+<section id="end" hidden aria-label="Result">
+  <h1 class="num" id="num"></h1>
+  <p class="verdict" id="verdict"></p>
+  <div class="cols">
+    <div>
+      <button class="go" id="go" type="button">Again</button>
+      <p class="fine" id="fine"></p>
+      <form id="form">
+        <label for="name">Your name on the board</label>
+        <div><input id="name" maxlength="16" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="name"><button type="submit">Save</button></div>
+      </form>
+      <p class="fine" id="saved" aria-live="polite"></p>
     </div>
-    <div class="lb-rows" id="lbRows"></div>
+    <ol id="board" aria-label="Leaderboard"></ol>
   </div>
-</div>
-
-<input class="hidden-input" id="hiddenInput" autocomplete="off" autocapitalize="off" spellcheck="false">
-
-<script src="/assets/vendor/anime-4.5.0.umd.min.js" defer></script>
-<script src="/assets/page-fx.v2.js" defer></script>
-<script src="/type/script.js"></script>
-<script src="/type/motion.js" defer></script>
+</section>
+<noscript><p style="padding:20px">The typing test needs JavaScript.</p></noscript>
+<script type="module" src="/type/script.js?v=r4"></script>
 </body>
 </html>

@@ -31,3 +31,14 @@
 .rs-text { font-size: 14px; color: #e8e8e8; } .post .rs-text { font-weight: 600; font-size: 15px; color: #fff; }
 .rs-score { position: absolute; right: 2px; top: 50%; translate: 0 -50%; font-size: 13px; color: #a3a3a3; font-variant-numeric: tabular-nums; }
 @media (max-width: 860px) { .rs-grid { grid-template-columns: minmax(0, 1fr); } .rs-out { order: -1; min-height: 0; } }
+@media (max-width: 600px) {
+  .rs { gap: 10px; }
+  .rs-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .rs-bar button { font-size: 13px; line-height: 1.2; padding: 4px 8px; min-height: 44px; }
+  .rs-src { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .rs-src .rs-panel { padding: 10px; }
+  .rs-col li { grid-template-columns: 24px 1fr; }
+  .rs-col li span { display: none; }
+  .rs-col li b { font-size: 12px; } .rs-col li em { text-align: right; font-size: 12px; }
+}
+.rs-tools button { min-height: 40px; }

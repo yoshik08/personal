@@ -24,29 +24,25 @@ export default (k) => [
     ['Saved for next time', 'A profile that was opened before paints at once from a copy kept in the browser, and stays readable when both archives are down.', 'offline', 'Restored rows under a header that says they were saved in the browser'],
     ['Signed out', 'Reddit then refuses the live check, so rows are shown as archived copies, and the header says so.', 'signedout', 'Restored rows under a header that says scores and text are as they were saved'],
   ]),
-  k.film('hero', 'A visible pointer scrolls a restored profile, sorts it by top and switches to the posts tab', 'Reddit’s own tabs and sort menu keep working: the restored rows follow them.'),
   k.text('Reddit keeps moving the floor', [
     'Reddit is a single page application. It swaps the page under the extension, mounts the feed late, and draws the hidden notice in the viewer’s language. Each profile and tab gets its own run with its own abort switch, so leaving cannot leave stale rows behind, and a run that started before the feed existed tries again when it appears.',
     'The awkward one was speed. PullPush fails slowly, and waiting for it held every page for about twenty seconds. Now it gets two seconds once Arctic Shift has answered, one attempt, and five minutes of silence after a failure.',
   ]),
   k.code({ file: 'src/blocklistClient.js', href: `${GH}/blob/main/src/blocklistClient.js`, lang: 'js', note: ['Anyone can ask to be left out. The list holds <b>hashes</b>, so the names appear nowhere in the code or the download.', 'The last line is the policy: if the list cannot be read, for any reason, the account is treated as removed and no archive is asked.'], src: `
 return async hash => {
-    try {
-        configPromise ||= read('/api/config').then(config => {
-            /* ... */
-        });
-        if (!(await configPromise).featuresEnabled) return false;
-        if (!blocklistPromise || now() >= blocklistExpires) {
-            /* concurrent checks share one request; failures are never reused */
-        }
-        return (await blocklistPromise).has(hash);
-    } catch { return true; } // Refuse archive requests while restrictions cannot be checked.
+  try {
+    configPromise ||= read('/api/config')
+      .then(config => { /* ... */ });
+    if (!(await configPromise).featuresEnabled) return false;
+    if (!blocklistPromise || now() >= blocklistExpires) {
+      /* concurrent checks share one request;
+         failures are never reused */
+    }
+    return (await blocklistPromise).has(hash);
+  // Refuse archive requests while restrictions cannot be checked.
+  } catch { return true; }
 };` }),
-  k.row([
-    ['popup-ready', 'The popup: history restored, with posts, comments and the state of each service', 'What is on the page, and which services answered.'],
-    ['popup-loading', 'The popup while the archives are being searched', 'Searching.'],
-    ['popup-offline', 'The popup showing a saved copy with both archives failing', 'Both archives down, saved copy on screen.'],
-  ], { tall: true }),
+  k.film('popups', 'The popup three times: searching the archives, history restored, and showing a saved copy while both archives fail', 'The popup: searching, restored, and both archives down with the saved copy on screen.'),
   k.wipe(['quiet-off', 'A signed out Reddit page covered in sign-in prompts and blurred pictures'], ['quiet-on', 'The same page with the prompts gone and the pictures shown'], 'Drag. Quiet Reddit: signed out, the sign-in pop-up, the app banners and the age gate are taken away. One switch turns it off.'),
   k.text('What it will not do', [
     'No account, no analytics, no tracking. The only sites it talks to are Reddit, the two archives and the removal list.',

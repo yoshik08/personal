@@ -1,384 +1,184 @@
-/* type — 15s monkeytype-style test */
-(function () {
-  "use strict";
+// Fifteen seconds against yoshik's best run. The words stand in lines that are always full: the letter you are on is wide, the others make
+// room (the width table and the fitting are the ones of the whole site, /js/type.js). His ghost runs through the text at the speed on the board.
+import { Living, metrics, MIN, MAX } from '/js/type.js';
 
-  var TIME = 15;
-  var NAME_KEY = "yoshik-type-name";
-  var LB_KEY = "yoshik-type-lb";
+const TIME = 15, NAME_KEY = 'yoshik-type-name', HIM = 'yoshik';
+const WORDS = [...new Set(('the be to of and in that have it for not on with he as you do at this but his by from they we say her she or an will my one all would there their what so up out if about who get which go me when make can like time no just him know take people into year your good some could them see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most us is are was were been has had said each world still learn should through before move right too mean same tell does set three under while where much might down side own found house ever never always night light great small large big little young old long high low').split(' '))];
+const $ = (id) => document.getElementById(id);
+const wall = $('wall'), inp = $('in'), stage = $('stage'), end = $('end'), say = $('say'), root = document.documentElement;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store = { get: (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 
-  var WORDS = ("the be to of and a in that have i it for not on with he as you do at " +
-    "this but his by from they we say her she or an will my one all would there their " +
-    "what so up out if about who get which go me when make can like time no just him know " +
-    "take people into year your good some could them see other than then now look only come " +
-    "its over think also back after use two how our work first well way even new want because " +
-    "any these give day most us is are was were been has had were said each make world still " +
-    "learn should through before move right too mean same tell does set three under while " +
-    "where much might down side been much own found house ever never always night light " +
-    "think great small large big little young old long high low").split(" ")
-    .filter(function (w, i, a) { return a.indexOf(w) === i; }); /* some words were listed twice */
+let words, typed, at, lines, line, W, H, state = 'ready', t0 = 0, keys, good, missed, best = 94, scores = [], raf = 0, last = 0, big = null;
 
-  var wordsInner = document.getElementById("wordsInner");
-  var wordsWrap = document.getElementById("wordsWrap");
-  var caret = document.getElementById("caret");
-  var timerEl = document.getElementById("timer");
-  var liveWpmEl = document.getElementById("liveWpm");
-  var hiddenInput = document.getElementById("hiddenInput");
-  var nameOverlay = document.getElementById("nameOverlay");
-  var nameInput = document.getElementById("nameInput");
-  var resultEl = document.getElementById("result");
-  var rWpm = document.getElementById("rWpm");
-  var rAcc = document.getElementById("rAcc");
-  var lbOverlay = document.getElementById("lbOverlay");
-  var lbRows = document.getElementById("lbRows");
-
-  var playerName = "";
-  try { playerName = localStorage.getItem(NAME_KEY) || ""; } catch (e) {}
-
-  var words = [], wordIndex = 0, typedWords = [];
-  var correctChars = 0, correctKeys = 0, totalKeys = 0;
-  var started = false, finished = false;
-  var timerId = null, startTime = 0;
-
-  function esc(ch) {
-    return ch.replace(/&/g, "&amp;").replace(/</g, "&lt;")
-             .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+// ---------- the wall ----------
+const caret = Object.assign(document.createElement('i'), { className: 'car idle' });
+const ghost = Object.assign(document.createElement('i'), { className: 'me' }); ghost.innerHTML = '<b>yoshik</b>';
+/** Letters of a line share its width. `pull` is how much each of them wants to be wider. Fills xs with where each begins. */
+function share(l) {
+  const n = l.text.length, span = MAX - MIN, ratio = W / H, clamp = (v) => Math.min(MAX, Math.max(MIN, v));
+  const total = (base) => { let s = 0; for (let i = 0; i < n - 1; i++) s += metrics(l.text[i], clamp(base + l.pull[i] * span))[0]; return s; }; // without the space at the end
+  let lo = MIN - span, hi = MAX; for (let k = 0; k < 14; k++) { const m = (lo + hi) / 2; if (total(m) > ratio) hi = m; else lo = m; }
+  const base = (lo + hi) / 2, sx = ratio / total(base); let x = 0;
+  for (let i = 0; i < n; i++) {
+    const w = clamp(base + l.pull[i] * span); l.xs[i] = x * H * sx;
+    l.el.children[i].style.fontVariationSettings = `"wdth" ${w.toFixed(1)}`; l.el.children[i].style.transform = `translateX(${l.xs[i].toFixed(1)}px) scaleX(${sx.toFixed(3)})`;
+    x += metrics(l.text[i], w)[0];
   }
-  function randWords(n) {
-    var out = [];
-    for (var i = 0; i < n; i++) out.push(WORDS[Math.floor(Math.random() * WORDS.length)]);
-    return out;
+  l.xs[n] = W;
+}
+function measure() { W = wall.clientWidth; const h = stage.clientHeight; H = Math.round(Math.min(W / 7.4, h / 3.7, 190)); if (W < 700) H = Math.round(Math.min(W / 6.6, h / 3.9)); }
+const step = () => H * 1.36;
+function more() {
+  // Words are put into a line until it is full at a comfortable width
+  const want = W / H; let text = '', from = words.length, w = 0;
+  const wide = (s) => [...s].reduce((a, c) => a + metrics(c, 74)[0], 0);
+  for (let g = 0; g < 200; g++) {
+    const next = WORDS[Math.floor(Math.random() * WORDS.length)]; if (next === words[words.length - 1]) continue;
+    const s = text + next + ' ', v = wide(s);
+    if (text && v > want * 1.12) { if (w > want * 0.8 || g > 60) break; continue; }
+    text = s; w = v; words.push(next); if (v > want * 0.95) break;
   }
-  function focusInput() {
-    if (nameOverlay.classList.contains("hidden") && lbOverlay.classList.contains("hidden")) {
-      hiddenInput.focus({ preventScroll: true });
-    }
-  }
+  const el = document.createElement('div'); el.className = 'ln'; el.style.fontSize = H + 'px';
+  for (const c of text) el.append(Object.assign(document.createElement('span'), { textContent: c }));
+  const l = { el, text, from, to: words.length, pull: new Array(text.length).fill(0), xs: [] }; let p = 0;
+  l.start = words.slice(from).map((x) => { const s = p; p += x.length + 1; return s; });
+  l.first = lines.length ? lines[lines.length - 1].first + lines[lines.length - 1].text.length : 0;
+  lines.push(l); wall.append(el); share(l); return l;
+}
+function stand() { lines.forEach((l, i) => { const k = i - line; l.el.classList.toggle('gone', k < 0); l.el.style.transform = `translateY(${((k + 0.32) * step()).toFixed(1)}px)`; }); }
+function paint(i) {
+  const l = lines.find((x) => i >= x.from && i < x.to); if (!l) return;
+  const s = l.start[i - l.from], w = words[i], t = typed[i] || '';
+  for (let j = 0; j < w.length; j++) l.el.children[s + j].className = j < t.length ? (t[j] === w[j] ? 'ok' : 'bad') : i < at ? 'bad' : '';
+  if (t.length > w.length) l.el.children[s + w.length - 1].className = 'bad';
+}
+const spot = () => { const l = lines[line]; return l.start[at - l.from] + Math.min((typed[at] || '').length, words[at].length); };
 
-  /* ---------- render ---------- */
-  /* build the word dom once per test; letters are only repainted after */
-  function buildWords() {
-    var html = "";
-    for (var i = 0; i < words.length; i++) {
-      html += '<span class="word">';
-      for (var j = 0; j < words[i].length; j++) {
-        html += '<span class="letter">' + words[i][j] + "</span>";
-      }
-      html += "</span>";
-    }
-    wordsInner.innerHTML = html;
-    wordsInner.style.transform = "translateY(0)";
-    currentShift = 0;
-  }
+// ---------- every picture ----------
+function frame(now) {
+  raf = 0; if (state === 'over') return;
+  const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+  const l = lines[line], i = spot(); let moving = state === 'run';
+  if (!reduce) for (let k = 0; k < l.pull.length; k++) { const goal = 0.34 * Math.exp(-(((k - i) / 1.15) ** 2)), d = goal - l.pull[k]; l.pull[k] += d * (1 - Math.exp(-dt * 17)); if (Math.abs(d) > 0.004) moving = true; }
+  share(l);
+  const y = 0.32 * step(); caret.style.height = H * 1.1 + 'px'; caret.style.fontSize = H + 'px';
+  caret.style.transform = `translate(${(l.xs[i] - H * 0.035).toFixed(1)}px, ${(y - H * 0.05).toFixed(1)}px)`;
+  if (state === 'run') {
+    const t = (performance.now() - t0) / 1000; if (t >= TIME) return finish();
+    $('clock').style.transform = `scaleX(${(1 - t / TIME).toFixed(4)})`;
+    const g = (best * 5 / 60) * t; place(g); race(g, t);
+  } else place(0);
+  if (moving) raf = requestAnimationFrame(frame); else last = 0;
+}
+const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
+function place(g) {
+  let k = lines.findIndex((l) => g < l.first + l.text.length); if (k < 0) k = lines.length - 1; const l = lines[k], p = Math.max(0, g - l.first), a = Math.floor(p), x = l.xs[a] + ((l.xs[a + 1] ?? W) - l.xs[a]) * (p - a);
+  ghost.style.opacity = k < line || k > line + 2 ? 0 : 1; ghost.style.height = H * 1.1 + 'px'; ghost.style.transform = `translate(${x.toFixed(1)}px, ${((k - line + 0.32) * step() - H * 0.05).toFixed(1)}px)`;
+}
+let said = 0;
+function race(g, t) {
+  const gap = countCorrect() - g, col = t < 0.8 ? '#fff' : gap >= 0 ? 'var(--go)' : 'var(--no)'; root.style.setProperty('--c', col);
+  if (performance.now() - said < 260) return; said = performance.now(); const n = Math.round(Math.abs(gap) / 5);
+  say.textContent = t < 0.8 ? 'Go' : n === 0 ? 'Neck and neck' : gap > 0 ? `You are ${n} ${n > 1 ? 'words' : 'word'} ahead` : `I am ${n} ${n > 1 ? 'words' : 'word'} ahead`;
+}
 
-  /* repaint a single word's letters in place — no dom rebuild per keystroke,
-     so the caret glides smoothly across stable letter positions */
-  function paintWord(i) {
-    var wordEl = wordsInner.children[i];
-    if (!wordEl) return;
-    var w = words[i], t = typedWords[i] || "";
-    while (wordEl.children.length > w.length) {
-      wordEl.removeChild(wordEl.lastChild);
-    }
-    for (var j = 0; j < w.length; j++) {
-      var l = wordEl.children[j];
-      var cls = "letter" + (j < t.length ? (t[j] === w[j] ? " correct" : " incorrect") : "");
-      if (l.className !== cls) l.className = cls;
-    }
-    for (var k = w.length; k < t.length; k++) {
-      var s = document.createElement("span");
-      s.className = "letter extra";
-      s.textContent = t[k];
-      wordEl.appendChild(s);
-    }
+// ---------- the test ----------
+function reset(focus = true) {
+  state = 'ready'; words = []; typed = []; at = 0; lines = []; line = 0; keys = good = 0; missed = {}; last = 0; inp.value = '';
+  end.hidden = true; stage.hidden = false; $('again').hidden = false; root.style.setProperty('--c', '#fff'); $('clock').style.transform = 'none';
+  say.textContent = `Start typing. My best is ${best} words a minute.`;
+  wall.textContent = ''; measure(); for (let k = 0; k < 5; k++) more(); wall.append(ghost, caret); caret.classList.add('idle'); stand(); wake(); if (focus) inp.focus({ preventScroll: true });
+}
+/** What stands there now, not what was pressed: a letter deleted and typed again counts once. */
+function countCorrect() {
+  let n = 0;
+  for (let i = 0; i <= at && i < words.length; i++) {
+    const t = typed[i] || '', w = words[i];
+    if (i < at && t === w) { n += w.length + 1; continue; } // the letters and the space
+    for (let c = 0; c < t.length && c < w.length; c++) if (t[c] === w[c]) n++;
   }
-
-  function refresh() {
-    paintWord(wordIndex);
-    updateCaret();
-    updateLine();
-    paintLiveWpm();
+  return n;
+}
+let idle = 0;
+inp.addEventListener('input', () => {
+  if (state === 'over') { inp.value = ''; return; }
+  let v = inp.value.toLowerCase(); if (state === 'ready') { if (!v.trim()) { inp.value = ''; return; } state = 'run'; t0 = performance.now(); last = 0; }
+  caret.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => caret.classList.add('idle'), 1200);
+  const before = typed[at] || '', word = words[at];
+  const cut = v.search(/\s/);
+  if (cut >= 0) { // space: the word is handed in
+    const t = v.slice(0, cut); inp.value = ''; if (!t) return wake();
+    tally(before, t, word); typed[at] = t; keys++; if (t === word) good++; else for (let k = t.length; k < word.length; k++) { keys++; miss(word[k]); }
+    at++; paint(at - 1);
+    if (at >= lines[line].to) { line++; while (lines.length < line + 4) more(); wall.append(ghost, caret); stand(); }
+    return wake();
   }
-
-  function updateCaret() {
-    var wordEl = wordsInner.children[wordIndex];
-    if (!wordEl) return;
-    var t = typedWords[wordIndex] || "";
-    var letters = wordEl.children;
-    if (!letters.length) return;
-    var target = letters[Math.min(t.length, letters.length - 1)];
-    /* layout coords (immune to the scroll transform + its transition),
-       relative to wordsWrap which is the caret's offset parent */
-    var x = target.offsetLeft;
-    if (t.length >= letters.length) x += target.offsetWidth;
-    var y = target.offsetTop - currentShift;
-    caret.style.transform = "translate(" + x + "px," + y + "px)";
-    caret.style.height = target.offsetHeight + "px";
+  if (v.length > word.length + 4) { v = v.slice(0, word.length + 4); inp.value = v; }
+  tally(before, v, word); typed[at] = v; paint(at); wake();
+});
+function miss(c) { missed[c] = (missed[c] || 0) + 1; }
+function tally(a, b, word) { for (let k = a.length; k < b.length; k++) { keys++; if (b[k] === word[k]) good++; else if (word[k]) miss(word[k]); } }
+for (const e of ['paste', 'drop']) inp.addEventListener(e, (x) => x.preventDefault());
+inp.addEventListener('keydown', (e) => {
+  if (e.key === 'Backspace' && !inp.value && at > 0 && state === 'run') { // back into the word before, also on the line before
+    e.preventDefault(); at--; inp.value = typed[at] || ''; if (at < lines[line].from) { line--; stand(); } paint(at); paint(at + 1); wake();
   }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Tab' && !e.shiftKey && state === 'run') { e.preventDefault(); reset(); }
+  else if (state !== 'over' && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1 && document.activeElement !== inp && !/^(BUTTON|A)$/.test(document.activeElement.tagName)) inp.focus({ preventScroll: true });
+});
+stage.addEventListener('click', () => inp.focus({ preventScroll: true }));
+const touchy = () => stage.classList.toggle('off', document.activeElement !== inp); inp.addEventListener('focus', touchy); inp.addEventListener('blur', touchy); touchy();
+$('again').addEventListener('click', () => reset()); $('go').addEventListener('click', () => reset());
 
-  var currentShift = 0;
-  function updateLine() {
-    var wordEl = wordsInner.children[wordIndex];
-    if (!wordEl) return;
-    var lineH = wordEl.offsetHeight + 14;
-    currentShift = Math.max(0, wordEl.offsetTop - lineH);
-    wordsInner.style.transform = "translateY(" + (-currentShift) + "px)";
-  }
+function finish() {
+  state = 'over'; inp.blur(); const wpm = Math.round(countCorrect() / 5 / (TIME / 60)), acc = keys ? Math.round((good / keys) * 100) : 100, d = wpm - best;
+  $('clock').style.transform = 'scaleX(0)'; root.style.setProperty('--c', d > 0 ? 'var(--go)' : '#fff'); say.textContent = 'Time'; $('again').hidden = true;
+  stage.hidden = true; end.hidden = false; scrollTo(0, 0); requestAnimationFrame(() => requestAnimationFrame(() => scrollTo(0, 0))); // a phone's keyboard leaves the page scrolled
+  const text = wpm + ' wpm', num = $('num'); num.setAttribute('aria-label', wpm + ' words a minute'); big = new Living(num, text, { gain: 1.2 }); num.style.fontSize = num.clientHeight + 'px'; big.size(num.clientWidth, num.clientHeight);
+  $('verdict').textContent = d > 0 ? `That beats my ${best}. Fine.` : d === 0 ? `Exactly my ${best}. Again.` : d > -10 ? `I do ${best}. You were ${-d} short.` : `I do ${best}. Take your time.`;
+  const worst = Object.entries(missed).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0]);
+  $('fine').textContent = `${acc}% of your keys were right.` + (worst.length ? ` You missed ${worst.join(', ')} most.` : ' Not one miss.');
+  const who = store.get(NAME_KEY); $('name').value = who; $('saved').textContent = ''; result = { wpm, acc }; draw(); if (who) save(who);
+  rest();
+}
 
-  /* ---------- game flow ---------- */
-  function reset() {
-    words = randWords(70);
-    typedWords = [];
-    wordIndex = 0;
-    correctChars = 0; correctKeys = 0; totalKeys = 0;
-    started = false; finished = false;
-    clearInterval(timerId);
-    hiddenInput.value = "";
-    resultEl.classList.add("hidden");
-    wordsWrap.classList.remove("hidden");
-    document.getElementById("iconRestart").classList.remove("hidden");
-    timerEl.textContent = TIME;
-    liveWpmEl.textContent = "";
-    clearTimeout(blinkT);
-    caret.classList.remove("typing");
-    wordsInner.classList.remove("flash");
-    void wordsInner.offsetWidth; /* restart the fade animation */
-    wordsInner.classList.add("flash");
-    buildWords();
-    refresh();
-    focusInput();
-  }
+/** The Again button only takes the keyboard once the hands have come to rest, or the next space would throw the result away. */
+let calm = 0;
+function rest() { clearTimeout(calm); calm = setTimeout(() => { if (state === 'over' && document.activeElement === document.body && !matchMedia('(hover: none)').matches) $('go').focus({ preventScroll: true }); }, 1100); }
+document.addEventListener('keydown', () => { if (state === 'over') rest(); });
 
-  /* correct characters from what is actually typed now: counting per keystroke let a letter that
-     was deleted and typed again (or a word backspaced into and resubmitted) score twice */
-  function countCorrect() {
-    var n = 0;
-    for (var i = 0; i <= wordIndex && i < words.length; i++) {
-      var t = typedWords[i] || "", w = words[i];
-      if (i < wordIndex && t === w) { n += w.length + 1; continue; } /* letters + the space */
-      for (var c = 0; c < t.length && c < w.length; c++) if (t[c] === w[c]) n++;
-    }
-    return n;
-  }
-  function liveWpm() {
-    if (!started || finished) return 0;
-    var mins = (performance.now() - startTime) / 60000;
-    if (mins < 0.02) return 0;
-    return Math.round((countCorrect() / 5) / mins);
-  }
-  function paintLiveWpm() {
-    liveWpmEl.textContent = started && !finished ? liveWpm() : "";
-  }
+// ---------- the board ----------
+let result = null;
+function draw() {
+  const who = store.get(NAME_KEY), b = $('board'); b.textContent = '';
+  scores.slice(0, 8).forEach((s, i) => { const li = document.createElement('li'); if (s.name === who) li.className = 'you'; for (const [tag, v] of [['span', i + 1], ['span', s.name], ['b', s.wpm], ['span', s.acc + '%']]) li.append(Object.assign(document.createElement(tag), { textContent: v })); b.append(li); });
+}
+async function load() {
+  try {
+    const d = await (await fetch('/api/type-leaderboard', { cache: 'no-store' })).json(); if (!Array.isArray(d.scores)) return; scores = d.scores;
+    const me = scores.find((s) => s.name === HIM); if (me && me.wpm > 0 && state !== 'run') { best = me.wpm; if (state === 'ready') say.textContent = `Start typing. My best is ${best} words a minute.`; } draw();
+  } catch {}
+}
+async function save(name) {
+  const r = result; $('saved').textContent = 'Saving';
+  try {
+    const a = await fetch('/api/type-leaderboard', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, ...r }) }), d = await a.json(); if (!d.ok) throw 0;
+    $('saved').textContent = d.best ? `On the board as ${name}.` : `Your best on the board is higher, ${name}.`;
+    if (d.best) { scores = scores.filter((s) => s.name !== name).concat({ name, ...r }).sort((x, y) => y.wpm - x.wpm); draw(); }
+  } catch { $('saved').textContent = 'The board did not take it. Your run still counts here.'; }
+}
+$('form').addEventListener('submit', (e) => {
+  e.preventDefault(); const v = $('name').value.toLowerCase().replace(/[^a-z0-9 _-]/g, '').slice(0, 16).trim(); // the same cleaning as on the server
+  if (!v) { $('saved').textContent = 'Letters, numbers, spaces, - and _ only.'; $('name').focus(); return; } $('name').value = v; store.set(NAME_KEY, v); if (result) save(v);
+});
 
-  function startTimer() {
-    started = true;
-    startTime = performance.now();
-    timerId = setInterval(function () {
-      var remain = Math.ceil(TIME - (performance.now() - startTime) / 1000);
-      if (remain <= 0) { finish(); return; }
-      timerEl.textContent = remain;
-      paintLiveWpm();
-    }, 100);
-  }
-
-  /* monkeytype-style count-up for result numbers */
-  function countUp(el, target, suffix) {
-    var start = performance.now(), dur = 900;
-    function tick(now) {
-      var p = Math.min(1, (now - start) / dur);
-      var eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = Math.round(target * eased) + (suffix || "");
-      if (p < 1) requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
-  }
-
-  function finish() {
-    if (finished) return;
-    finished = true;
-    clearInterval(timerId);
-    timerEl.textContent = "0";
-    liveWpmEl.textContent = "";
-    hiddenInput.blur();
-    correctChars = countCorrect();
-    var wpm = Math.round((correctChars / 5) / (TIME / 60));
-    var acc = totalKeys ? Math.round((correctKeys / totalKeys) * 100) : 100;
-    saveScore(wpm, acc);
-    wordsWrap.classList.add("hidden");
-    document.getElementById("iconRestart").classList.add("hidden");
-    resultEl.classList.remove("hidden");
-    countUp(rWpm, wpm);
-    countUp(rAcc, acc, "%");
-  }
-
-  /* keep the caret solid while typing; let it blink only when idle */
-  var blinkT = null;
-  function solidCaret() {
-    caret.classList.add("typing");
-    clearTimeout(blinkT);
-    blinkT = setTimeout(function () { caret.classList.remove("typing"); }, 1200);
-  }
-
-  /* ---------- input ---------- */
-  hiddenInput.addEventListener("input", function () {
-    if (finished) return;
-    if (!started) startTimer();
-    solidCaret();
-    var val = hiddenInput.value;
-    var prev = typedWords[wordIndex] || "";
-    var word = words[wordIndex];
-
-    if (val.charAt(val.length - 1) === " ") {
-      /* word submitted */
-      var typed = val.slice(0, -1);
-      /* a space before any letters skipped the whole word; ignore it like monkeytype does */
-      if (!typed) { hiddenInput.value = ""; return; }
-      typedWords[wordIndex] = typed;
-      totalKeys++; /* the space press */
-      for (var m = typed.length; m < word.length; m++) totalKeys++; /* skipped letters */
-      if (typed === word) correctKeys++; /* the space */
-      var submitted = wordIndex;
-      wordIndex++;
-      hiddenInput.value = "";
-      if (wordIndex >= words.length - 10) {
-        words = words.concat(randWords(30));
-        buildWords();
-        for (var q = 0; q <= wordIndex; q++) paintWord(q);
-      } else {
-        paintWord(submitted);
-      }
-      refresh();
-      return;
-    }
-
-    if (val.length > prev.length) {
-      var added = val.slice(prev.length);
-      for (var k = 0; k < added.length; k++) {
-        var ch = added[k], pos = prev.length + k;
-        totalKeys++;
-        if (pos < word.length && ch === word[pos]) correctKeys++;
-      }
-      typedWords[wordIndex] = val;
-    } else {
-      typedWords[wordIndex] = val;
-    }
-    refresh();
-  });
-
-  /* no pasting or dropping text into the test */
-  hiddenInput.addEventListener("paste", function (e) { e.preventDefault(); });
-  hiddenInput.addEventListener("drop", function (e) { e.preventDefault(); });
-
-  hiddenInput.addEventListener("keydown", function (e) {
-    if (e.key === "Backspace" && hiddenInput.value === "" && wordIndex > 0 && !finished) {
-      /* jump back to previous word, monkeytype style */
-      e.preventDefault();
-      wordIndex--;
-      var t = typedWords[wordIndex] || "";
-      hiddenInput.value = t;
-      refresh();
-    }
-  });
-
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && !lbOverlay.classList.contains("hidden")) { lbOverlay.classList.add("hidden"); focusInput(); return; }
-    if (e.key === "Tab" && nameOverlay.classList.contains("hidden")) { e.preventDefault(); lbOverlay.classList.add("hidden"); reset(); }
-  });
-  document.addEventListener("click", function (e) {
-    if (e.target.closest(".overlay") || e.target.closest("button") || e.target.closest("a") || e.target.closest("input")) return;
-    focusInput();
-  });
-  document.getElementById("restartBtn").addEventListener("click", reset);
-  document.getElementById("iconRestart").addEventListener("click", function (e) {
-    e.stopPropagation();
-    reset();
-  });
-
-  /* ---------- name ---------- */
-  function askName() {
-    nameOverlay.classList.remove("hidden");
-    setTimeout(function () { nameInput.focus(); }, 50);
-  }
-  nameInput.addEventListener("keydown", function (e) {
-    if (e.key === "Enter") {
-      /* same cleanup as the server, so the name shown locally is the one on the global board
-         (a name with other characters used to be dropped there without a word) */
-      var v = nameInput.value.toLowerCase().slice(0, 16).replace(/[^a-z0-9 _-]/g, "").trim();
-      if (!v) { nameInput.value = ""; nameInput.placeholder = "letters, numbers, _ or -"; return; }
-      playerName = v;
-      try { localStorage.setItem(NAME_KEY, v); } catch (err) {}
-      nameOverlay.classList.add("hidden");
-      reset();
-    }
-  });
-
-  /* ---------- leaderboard ---------- */
-  function getLB() {
-    try { return JSON.parse(localStorage.getItem(LB_KEY)) || []; }
-    catch (e) { return []; }
-  }
-  function saveScore(wpm, acc) {
-    var lb = getLB();
-    var nm = playerName || "anon";
-    var ix = -1;
-    for (var i = 0; i < lb.length; i++) if (lb[i].name === nm) { ix = i; break; }
-    /* one row per name locally too — only a personal best overwrites */
-    if (ix >= 0) {
-      if (wpm > lb[ix].wpm) lb[ix] = { name: nm, wpm: wpm, acc: acc, ts: Date.now() };
-    } else {
-      lb.push({ name: nm, wpm: wpm, acc: acc, ts: Date.now() });
-    }
-    lb.sort(function (a, b) { return b.wpm - a.wpm; });
-    try { localStorage.setItem(LB_KEY, JSON.stringify(lb.slice(0, 50))); } catch (e) {}
-    /* persist to the global leaderboard — fire and forget */
-    try {
-      fetch("/api/type-leaderboard", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: playerName || "anon", wpm: wpm, acc: acc })
-      }).catch(function () {});
-    } catch (e) {}
-  }
-  function paintLB(lb) {
-    if (!lb.length) {
-      lbRows.innerHTML = '<p class="lb-empty">no scores yet. go type.</p>';
-      return;
-    }
-    lbRows.innerHTML = lb.map(function (s, i) {
-      return '<div class="lb-row' + (i === 0 ? " first" : "") + '">' +
-        '<span class="lb-rank">' + (i + 1) + "</span>" +
-        '<span class="lb-name">' + esc(s.name) + "</span>" +
-        '<span class="lb-wpm">' + s.wpm + "</span>" +
-        '<span class="lb-acc">' + s.acc + "%</span></div>";
-    }).join("");
-  }
-  function renderLB() {
-    lbRows.innerHTML = '<p class="lb-empty">loading…</p>';
-    fetch("/api/type-leaderboard", { cache: "no-store" })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) {
-        /* global board; fall back to this browser's scores if unreachable */
-        paintLB(((d && d.scores && d.scores.length) ? d.scores : getLB()).slice(0, 10));
-      })
-      .catch(function () { paintLB(getLB().slice(0, 10)); });
-  }
-  document.getElementById("lbBtn").addEventListener("click", function (e) {
-    e.stopPropagation();
-    renderLB();
-    lbOverlay.classList.remove("hidden");
-  });
-  document.getElementById("lbClose").addEventListener("click", function () {
-    lbOverlay.classList.add("hidden");
-    focusInput();
-  });
-  lbOverlay.addEventListener("click", function (e) {
-    if (e.target === lbOverlay) { lbOverlay.classList.add("hidden"); focusInput(); }
-  });
-
-  /* ---------- boot ---------- */
-  if (playerName) {
-    nameOverlay.classList.add("hidden");
-    reset();
-  } else {
-    askName();
-  }
-})();
+let wide = 0;
+new ResizeObserver(() => {
+  if (state === 'over') { const n = $('num'); if (big && n.clientWidth) { n.style.fontSize = n.clientHeight + 'px'; big.size(n.clientWidth, n.clientHeight); } return; }
+  if (!stage.clientWidth) return; if (state === 'ready') { if (wide !== stage.clientWidth + ':' + stage.clientHeight) { wide = stage.clientWidth + ':' + stage.clientHeight; reset(false); } return; }
+  measure(); lines.forEach((l) => { l.el.style.fontSize = H + 'px'; share(l); }); stand(); wake(); // a phone's keyboard came up in the middle of it
+}).observe(document.body);
+reset(!matchMedia('(hover: none)').matches); load();

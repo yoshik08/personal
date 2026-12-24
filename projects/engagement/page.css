@@ -1,8 +1,0 @@
-.eg{display:grid;gap:12px}
-.eg-c{width:100%;height:auto;aspect-ratio:1200/760;background:#000;border-radius:14px;cursor:crosshair;touch-action:manipulation}
-.eg-b{display:flex;flex-wrap:wrap;gap:8px}
-.eg-k::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:#ff6b8a}
-.eg-k[data-k="1"]::before{background:#ffc94d}
-.eg-k[data-k="2"]::before{background:#2fd6c3}
-.eg-k[aria-pressed="true"]{outline:2px solid #fff;outline-offset:-4px}
-.eg-s{margin:0;color:#000;font-variant-numeric:tabular-nums}

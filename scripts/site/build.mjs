@@ -78,20 +78,20 @@ ${js.join('\n')}
 </html>
 `;
 }
-const nav = (here, home = false) => `<header class="nav">${home ? '' : '<a class="nav-y" href="/">yoshik</a>'}<nav aria-label="Main"><a href="/projects"${here === 'projects' ? ' aria-current="page"' : ''}>Projects</a><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="#contact">Contact</a></nav></header>`;
+const NOW = `<div class="now" id="live">
+    <span class="now-art" id="spArt" aria-hidden="true"></span>
+    <p class="now-t"><span id="spLabel">last played —</span> <a id="spHeroLink" target="_blank" rel="noopener">quiet</a><span id="spHeroArtists"></span></p>
+    <button class="now-b" id="lyricsBtn" type="button" style="display:none">Lyrics</button>
+    <div hidden><span id="spTrack"></span><span id="spArtist"></span><span id="spDot"></span><i id="spProg"></i><span id="audioBars"></span><span id="dcAva"></span><span id="dcName"></span><span id="dcStatus"></span><span id="dcDot"></span><a id="dcOpen"></a><button id="dcCopyName" type="button"></button></div>
+  </div>`;
+const nav = (here, home = false) => `<header class="nav${home ? ' nav-h' : ''}">${home ? NOW : '<a class="nav-y" href="/">yoshik</a>'}<nav aria-label="Main"><a href="/projects"${here === 'projects' ? ' aria-current="page"' : ''}>Projects</a><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="#contact">Contact</a></nav>${home ? '<a class="dare" href="/type">Beat me in a typing test?</a>' : ''}</header>`;
 const foot = (live = '') => `<footer class="foot" id="contact">
   <a class="foot-mail" href="mailto:me@yoshik.xyz" aria-label="me@yoshik.xyz"><span class="living" data-living="me@yoshik.xyz" aria-hidden="true">me@yoshik.xyz</span></a>
   <div class="foot-r"><nav aria-label="Elsewhere">${LINKS.map(([n, h]) => `<a href="${h}" target="_blank" rel="noopener">${n}</a>`).join('')}</nav>${live}</div>
 </footer>`;
 
 // ---------- / ----------
-const NOW = `<div class="now" id="live">
-    <span class="now-art" id="spArt" aria-hidden="true"></span>
-    <p class="now-t"><span id="spLabel">last played</span> <a id="spHeroLink" target="_blank" rel="noopener">quiet</a><span id="spHeroArtists"></span></p>
-    <button class="now-b" id="lyricsBtn" type="button" style="display:none">Lyrics</button>
-    <div hidden><span id="spTrack"></span><span id="spArtist"></span><span id="spDot"></span><i id="spProg"></i><span id="audioBars"></span><span id="dcAva"></span><span id="dcName"></span><span id="dcStatus"></span><span id="dcDot"></span><a id="dcOpen"></a><button id="dcCopyName" type="button"></button></div>
-  </div>`;
-const TECH = ['TypeScript', 'Rust', 'Kotlin', 'Python', 'JavaScript', 'Java', 'React', 'Next.js', 'Electron', 'Node.js', 'WebGL', 'WebAssembly', 'WebExtensions', 'MongoDB', 'MySQL', 'ONNX', 'scikit-learn'];
+const TECH = ['TypeScript', 'Rust', 'Kotlin', 'Python', 'JavaScript', 'React', 'Next.js', 'Electron', 'Node.js', 'WebGL', 'WebAssembly', 'WebExtensions', 'MongoDB', 'ONNX'];
 const uses = (t) => work.filter((p) => p.made.includes(t) || (t === 'WebGL' && p.made.includes('Three.js')));
 const home = page({
   path: '/', name: 'yoshik', desc: 'Software developer', image: '/assets/embed.png', cls: 'home',
@@ -116,7 +116,7 @@ ${front.map((r) => `    <div class="trade covers" data-n="${r.length}">${r.map((
     <dl>${TECH.map((t) => [t, uses(t)]).filter(([, u]) => u.length).sort((a, b) => b[1].length - a[1].length).map(([t, u]) => `<div><dt>${t}</dt><dd>${u.map((p) => `<a href="/projects/${p.slug}" style="--c:${p.c}">${p.title}</a>`).join('')}</dd></div>`).join('')}</dl>
   </section>
 </main>
-${foot(NOW)}
+${foot()}
 ${readFileSync(join(HERE, 'partials/lyrics-overlay.html'), 'utf8')}`,
 });
 put('index.html', home);
@@ -169,5 +169,5 @@ put('404.html', page({
   path: '/404', name: 'Not here', desc: 'There is no page at this address.', image: '/assets/embed.png', cls: 'lost', head: '<meta name="robots" content="noindex">\n',
   body: `${nav('')}\n<main id="main"><h1 class="lost-n" aria-label="404"><span class="living" data-living="404" aria-hidden="true">404</span></h1><p>No page at this address. <a href="/projects">All ${work.length} projects</a> are over there.</p></main>`,
 }));
-put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', '/projects', ...work.map((p) => '/projects/' + p.slug), '/attenly', '/lyrics', '/gba', '/notes', '/type', '/engagement', '/sportsphere'].map((u) => `  <url><loc>https://yoshik.xyz${u}</loc></url>`).join('\n')}\n</urlset>\n`);
+put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', '/projects', ...work.map((p) => '/projects/' + p.slug), '/attenly', '/lyrics', '/gba', '/notes', '/type'].map((u) => `  <url><loc>https://yoshik.xyz${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 console.log('built', work.length, 'projects');

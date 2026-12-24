@@ -124,9 +124,17 @@ export async function read(T, alpha, seen = () => {}) {
 // ---------- the worker: does the sums away from the page ----------
 if (typeof document === 'undefined' && typeof self !== 'undefined' && typeof self.postMessage === 'function') {
   let T = null;
+  // the weights come once, in pieces, so the page can say how far they are
+  const load = async (url) => {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('weights ' + res.status);
+    const total = +res.headers.get('content-length') || 0, parts = [], reader = res.body.getReader();
+    for (let got = 0;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; self.postMessage({ got, total }); }
+    return unpack(await new Blob(parts).arrayBuffer());
+  };
   self.onmessage = async ({ data }) => {
     try {
-      T ||= await unpack(await (await fetch(data.weights)).arrayBuffer());
+      T ||= await load(data.weights);
       const t0 = performance.now(), r = await read(T, data.alpha, (stage, pic) => self.postMessage({ id: data.id, stage, pic }));
       self.postMessage({ id: data.id, ...r, ms: performance.now() - t0 });
     } catch (e) { self.postMessage({ id: data.id, error: String(e) }); }
@@ -137,21 +145,29 @@ if (typeof document === 'undefined' && typeof self !== 'undefined' && typeof sel
 if (typeof document !== 'undefined' && document.querySelector('.cs')) {
   const root = document.querySelector('.cs'), pad = root.querySelector('.cs-pad'), g = pad.getContext('2d', { willReadFrequently: true });
   const cols = root.querySelector('.cs-cols'), word = root.querySelector('.cs-word'), say = root.querySelector('.cs-say'), pics = [...root.querySelectorAll('.cs-stage')];
+  const mark = root.querySelector('.cs-mark');
   const small = document.createElement('canvas'); small.width = 120; small.height = 50;
   const sg = small.getContext('2d', { willReadFrequently: true });
-  let worker = null, id = 0, busy = false, again = false, img = null, tool = 'erase', drawing = null;
+  const bar = root.querySelector('.cs-bar i');
+  let ready = false, started = false, worker = null, id = 0, busy = false, again = false, img = null, tool = 'erase', drawing = null;
   cols.innerHTML = Array.from({ length: 30 }, () => '<li><i></i><b>·</b></li>').join('');
   const run = () => {
     if (busy) { again = true; return; }
     if (!worker) {
       worker = new Worker(import.meta.url, { type: 'module' });
       worker.onmessage = ({ data }) => {
-        if (data.error) { busy = false; say.textContent = 'The network could not load here.'; return; }
+        if (data.error) { busy = false; worker.terminate(); worker = null; root.classList.remove('busy', 'loading'); say.textContent = 'The network did not load. Touch the picture to try again.'; return; }
+        if (data.got) {
+          const all = Math.max(data.total || 2.66e6, data.got), mb = (n) => (n / 1048576).toFixed(1);
+          root.classList.add('loading'); bar.style.width = `${(data.got / all) * 100}%`;
+          say.textContent = data.got < all ? `Loading the network, ${mb(data.got)} of ${mb(all)} MB` : 'Reading';
+          return;
+        }
         if (data.pic) return paint(data.stage, data.pic);
         if (data.probs) done(data);
       };
     }
-    busy = true; root.classList.add('busy'); say.textContent = 'Reading';
+    busy = true; root.classList.add('busy'); say.textContent = ready ? 'Reading' : 'Loading the network';
     sg.clearRect(0, 0, 120, 50); sg.drawImage(pad, 0, 0, 120, 50);
     const px = sg.getImageData(0, 0, 120, 50).data, alpha = new Float32Array(6000);
     for (let i = 0; i < 6000; i++) alpha[i] = px[i * 4 + 3] / 255;
@@ -165,7 +181,7 @@ if (typeof document !== 'undefined' && document.querySelector('.cs')) {
     c.getContext('2d').putImageData(d, 0, 0);
   };
   const done = ({ probs, word: w, ms }) => {
-    busy = false; root.classList.remove('busy');
+    busy = false; ready = true; root.classList.remove('busy', 'loading');
     let last = -1;
     [...cols.children].forEach((li, s) => {
       const p = probs[s], best = p.indexOf(Math.max(...p)), kept = best !== last && best !== 0; last = best;
@@ -191,7 +207,20 @@ if (typeof document !== 'undefined' && document.querySelector('.cs')) {
     g.strokeStyle = '#ef476f'; g.lineWidth = tool === 'erase' ? 46 : 26; g.lineCap = 'round';
     g.beginPath(); g.moveTo(...a); g.lineTo(b[0] + 0.1, b[1]); g.stroke();
   };
-  pad.addEventListener('pointerdown', (e) => { if (!img) return; pad.setPointerCapture(e.pointerId); drawing = at(e); stroke(drawing, drawing); });
+  // arrows move a brush over the picture, space or enter dabs with it
+  const key = [600, 250];
+  pad.addEventListener('keydown', (e) => {
+    const step = { ArrowLeft: [-40, 0], ArrowRight: [40, 0], ArrowUp: [0, -40], ArrowDown: [0, 40] }[e.key];
+    if (step) {
+      e.preventDefault();
+      const from = [...key];
+      key[0] = Math.max(0, Math.min(1200, key[0] + step[0])); key[1] = Math.max(0, Math.min(500, key[1] + step[1]));
+      if (e.shiftKey) { stroke(from, key); run(); }
+      mark.style.left = `${key[0] / 12}%`; mark.style.top = `${key[1] / 5}%`; mark.hidden = false;
+    } else if ((e.key === ' ' || e.key === 'Enter') && img) { e.preventDefault(); mark.hidden = false; stroke([key[0], key[1] - 30], [key[0], key[1] + 30]); run(); }
+  });
+  pad.addEventListener('blur', () => { mark.hidden = true; });
+  pad.addEventListener('pointerdown', (e) => { if (!img) return start(); if (!worker) run(); pad.setPointerCapture(e.pointerId); drawing = at(e); stroke(drawing, drawing); });
   pad.addEventListener('pointermove', (e) => { if (!drawing) return; const p = at(e); stroke(drawing, p); drawing = p; });
   for (const ev of ['pointerup', 'pointercancel']) pad.addEventListener(ev, () => { if (drawing) { drawing = null; run(); } });
   root.addEventListener('click', (e) => {
@@ -201,6 +230,9 @@ if (typeof document !== 'undefined' && document.querySelector('.cs')) {
     else if (b.dataset.act === 'scratch') { let x = 120; for (let k = 0; k < 2; k++) { const y = 100 + Math.random() * 300, p = [x, y]; x += 300; stroke(p, [x, 500 - y]); } run(); }
     else if (b.dataset.act === 'reset') reset();
   });
-  const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); load('camago'); } }, { rootMargin: '200px' });
+  // nothing heavy is fetched until the demo is nearly in sight, or somebody reaches for it
+  const start = () => { if (!started) { started = true; seen.disconnect(); load('camago'); } };
+  const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) start(); }, { rootMargin: '80px' });
   seen.observe(root);
+  for (const ev of ['pointerdown', 'focusin']) root.addEventListener(ev, start);
 }

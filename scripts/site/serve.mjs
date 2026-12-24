@@ -13,6 +13,7 @@ const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
 const rules = JSON.parse(readFileSync(join(ROOT, 'vercel.json'), 'utf8')).headers || [];
 createServer(async (q, r) => {
   const url = new URL(q.url, 'http://x'); let p = decodeURIComponent(url.pathname);
+  if (p.startsWith('/api/') && q.method !== 'GET') { r.writeHead(501, { 'content-type': 'application/json' }); return r.end('{"error":"the preview does not write to the live site"}'); }
   if (p.startsWith('/api/')) { try { const a = await fetch('https://yoshik.xyz' + q.url); r.writeHead(a.status, { 'content-type': a.headers.get('content-type') || 'text/plain' }); r.end(Buffer.from(await a.arrayBuffer())); } catch { r.writeHead(502); r.end(); } return; }
   if (CLOSED.test(p.replace(/\\/g, '/'))) { r.writeHead(404); return r.end('not here'); }
   let f = join(ROOT, normalize(p)); if (!f.startsWith(normalize(ROOT))) { r.writeHead(403); return r.end(); }

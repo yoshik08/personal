@@ -15,7 +15,7 @@ const PW = process.env.PLAYWRIGHT || 'C:/vibecoded/gba/node_modules/playwright';
 export const FFMPEG = process.env.FFMPEG || 'C:/Users/yoshik/AppData/Local/Temp/claude/s/117724856253/scratchpad/bin/ffmpeg.exe';
 export const { chromium } = createRequire(import.meta.url)(PW);
 /** At most SLOTS browsers at once on this machine, whoever starts them; the others wait their turn. */
-const SLOTS = +(process.env.SLOTS || 10), LOCKS = join(tmpdir(), 'rec-slots');
+const SLOTS = +(process.env.SLOTS || 4), LOCKS = join(tmpdir(), 'rec-slots');
 async function slot() {
   mkdirSync(LOCKS, { recursive: true });
   for (;;) {

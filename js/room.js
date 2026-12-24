@@ -117,7 +117,7 @@ export function room(hero) {
     const tall = W / H < 0.95;
     rows = tall ? 3 : 1;
     const inner = W - 2 * m;
-    if (tall) { S = Math.min(inner / 2.15, H * 0.18); orgY = Math.min(H * 0.66, 76 + S * 3 + S * GAP * 2); }
+    if (tall) { S = Math.min(inner / 2.15, H * 0.18); orgY = Math.min(H * 0.7, 112 + S * 3 + S * GAP * 2); }
     else { S = Math.min(H * 0.43, inner / 3.75); orgY = Math.max(76 + S, H * 0.575); }
     dirty = true;
   }

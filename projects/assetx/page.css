@@ -1,7 +1,0 @@
-.ax{background:#000;color:#fff;border-radius:16px;padding:16px}
-.ax svg{display:block;width:100%;height:auto}
-.ax line{stroke:#333;stroke-width:2}.ax line.on{stroke:#3ee0ff;stroke-width:4}
-.ax g{cursor:pointer;outline:none}.ax rect{fill:#111;stroke:#333;stroke-width:2}
-.ax text{fill:#fff;font:600 17px ui-monospace,monospace;text-anchor:middle}
-.ax g.near rect{stroke:#3ee0ff}.ax g.on rect{fill:#3ee0ff}.ax g.on text{fill:#000}.ax g:focus-visible rect{stroke:#fff}
-.ax-s{min-height:4.5em;margin:12px 4px 0;font:15px/1.5 ui-monospace,monospace}

@@ -39,6 +39,16 @@
       "source": "/val/:path*",
       "destination": "/sexyval",
       "permanent": false
+    },
+    {
+      "source": "/projects/engagement",
+      "destination": "/projects",
+      "permanent": false
+    },
+    {
+      "source": "/projects/sportsphere",
+      "destination": "/projects",
+      "permanent": false
     }
   ],
   "rewrites": [

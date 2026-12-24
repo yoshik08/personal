@@ -25,6 +25,10 @@ img, video, canvas { display: block; } picture { display: contents; }
 .nav a:hover, .nav [aria-current] { text-decoration: underline; text-decoration-thickness: 2px; }
 .nav-y { font-weight: 700; }
 
+/* the front page has the last song on the left and a dare on the right */
+.nav-h { gap: 22px; } .nav-h nav { margin-left: auto; } .nav-h .now { flex: 0 1 auto; font-weight: 400; color: var(--dim); font-size: 15px; } .nav-h .now a { padding: 0; } .nav-h .now-t { max-width: 34vw; }
+.nav .dare { background: #fff; color: #000; font-weight: 600; padding: 9px 16px; border-radius: var(--r); white-space: nowrap; } .nav .dare:hover { background: #1ed760; text-decoration: none; }
+
 /* ---------- the room ---------- */
 .hero { position: relative; height: 100svh; min-height: 540px; max-height: 1400px; overflow: hidden; background: #000; }
 .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; } .gl canvas { visibility: visible; }
@@ -189,6 +193,10 @@ pre code { font-size: inherit; line-height: inherit; } pre b { font-weight: 400;
   .m { aspect-ratio: var(--arm, var(--ar)); } .cov .m { aspect-ratio: auto; }
   .b-film .frame { margin-inline: calc(-1 * var(--side) + 6px); }
   .top-t { height: clamp(110px, 24vh, 230px); } .next { --cov-h: 88vw; }
+}
+@media (max-width: 860px) {
+  .nav-h { height: auto; flex-wrap: wrap; padding-top: 8px; gap: 2px 14px; } .nav-h nav { order: 1; width: 100%; margin: 0; justify-content: space-between; } .nav-h .now { order: 2; flex: 1 1 0; font-size: 14px; gap: 9px; } .nav-h .dare { order: 3; font-size: 14px; padding: 8px 12px; }
+  .nav-h .now-t { max-width: none; } .nav-h #spLabel, .nav-h .now-b { display: none !important; } .nav-h .now-art { width: 28px; height: 28px; }
 }
 @media (max-width: 420px) { .nav nav { gap: 16px; } }
 @media (prefers-reduced-motion: reduce) {
