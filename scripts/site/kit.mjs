@@ -73,6 +73,8 @@ export function kit(p, ROOT) {
     demo: (h, intro, html) => `<section class="b b-demo"><div class="demo-t"><h2 id="${id(h)}">${h}</h2>${intro ? `<div class="prose">${paras(intro)}</div>` : ''}</div><div class="demo-b" id="demo">${html}</div></section>`,
     /** Another page in a frame, loaded only when asked for. */
     embed: ({ src, name, alt, label, caption }) => `<figure class="b b-film b-embed"><div class="frame" data-embed="${esc(src)}">${media(name, alt)}<button class="btn embed-go" type="button">${label}</button></div>${cap(caption)}</figure>`,
+    /** Two pictures of the same thing, one over the other, with an edge to drag. */
+    wipe: ([a, altA], [b, altB], caption) => `<figure class="b b-film b-wipe"><div class="frame" style="--x:50%">${media(a, altA)}<div class="wipe-b">${media(b, altB)}</div><input type="range" min="0" max="100" value="50" step="0.5" aria-label="Move the edge between the two pictures"></div>${cap(caption)}</figure>`,
     /** Anything else. */
     raw: (html) => `<section class="b b-raw">${html}</section>`,
   };

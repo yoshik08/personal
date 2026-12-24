@@ -1,0 +1,2 @@
+.fr { position: relative; } .fr-c { width: 100%; height: auto; border-radius: 12px; background: #000; cursor: grab; touch-action: pan-y; } .fr-c:active { cursor: grabbing; }
+.fr-b { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }

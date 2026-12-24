@@ -146,6 +146,8 @@ pre code { font-size: inherit; line-height: inherit; } pre b { font-weight: 400;
 .demo-t { display: grid; grid-template-columns: 5fr 7fr; gap: 14px 40px; }
 .b-embed .m { opacity: .55; } .embed-go { position: absolute; inset: 0; margin: auto; width: max-content; height: max-content; background: var(--c); color: #000; font-size: 20px; padding: 16px 28px; }
 .b-embed iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: #000; }
+.wipe-b { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--x)); } .b-wipe .frame::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--x); width: 3px; margin-left: -1.5px; background: var(--c); pointer-events: none; }
+.b-wipe input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; } .b-wipe .frame:focus-within { outline: 3px solid var(--c); outline-offset: 3px; }
 .next { margin-top: clamp(70px, 10vw, 170px); --cov-h: clamp(300px, 46vw, 760px); } .next .cov { border-radius: 0; --pad: var(--side); }
 
 /* ---------- the last line ---------- */

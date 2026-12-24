@@ -123,6 +123,9 @@ $$('.b-walk').forEach((w) => {
   steps.forEach((s) => io.observe(s));
 });
 
+// ---------- the edge between two pictures ----------
+$$('.b-wipe input').forEach((i) => i.addEventListener('input', () => i.parentElement.style.setProperty('--x', i.value + '%')));
+
 // ---------- frames that load when asked ----------
 $$('[data-embed]').forEach((f) => f.querySelector('.embed-go').addEventListener('click', () => {
   const i = Object.assign(document.createElement('iframe'), { src: f.dataset.embed, allow: 'fullscreen; autoplay; gamepad; accelerometer; gyroscope', title: f.querySelector('.m').getAttribute('aria-label') || f.querySelector('.m').alt || '' });
