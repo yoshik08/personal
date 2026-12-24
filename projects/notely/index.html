@@ -18,7 +18,7 @@
 <meta property="og:url" content="https://yoshik.xyz/projects/notely">
 <meta property="og:title" content="Notely">
 <meta property="og:description" content="Handwriting on an endless page, in the browser, made for Apple Pencil.">
-<meta property="og:image" content="https://yoshik.xyz/assets/work/notely/embed.jpg?v=aaa5ea">
+<meta property="og:image" content="https://yoshik.xyz/assets/work/notely/embed.jpg?v=cd312f">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -36,7 +36,6 @@
   <dl class="spec"><div><dt>Runs on</dt><dd>Web</dd></div><div><dt>Made with</dt><dd>TypeScript, Next.js, Canvas, MongoDB</dd></div></dl>
 <section class="b b-text"><h2 id="a-page-that-does-not-run-out">A page that does not run out</h2><div class="prose"><p>Notely is handwritten notes in the browser. Write anywhere, keep going, find the note again in a library that shows each page as itself.</p>
 <p>It is made for an iPad with an Apple Pencil. A mouse and a finger work too. The front page has a sheet you can write on before signing in, and what you write is kept on the device and offered as your first note.</p></div></section>
-<figure class="b b-film"><div class="frame"><video class="m" src="/assets/work/notely/cover.mp4?v=2f525b" poster="/assets/work/notely/cover.webp?v=3c769d" width="960" height="600" style="--ar:960/600" muted loop playsinline preload="none" aria-label="Writing on the front page of Notely"></video></div><figcaption>The front page at <a href="/notes">yoshik.xyz/notes</a>, being written on.</figcaption></figure>
 <section class="b b-demo"><div class="demo-t"><h2 id="where-the-width-comes-from">Where the width comes from</h2><div class="prose"><p>The stored stroke is a list of points with pressure. The shape on the paper is worked out from them. A mouse has no pressure, so speed stands in for it.</p>
 <p>Write on the sheet. Show the points to see what is actually kept.</p></div></div><div class="demo-b" id="demo"><div class="nt"><canvas class="nt-c" tabindex="0" aria-label="A sheet of paper to write on. Keyboard: Enter draws a sample line, Backspace undoes"></canvas><div class="nt-b"><button class="btn" type="button" data-a="undo">Undo</button><button class="btn" type="button" data-a="clear">Clear</button><button class="btn" type="button" data-a="points" aria-pressed="false">Show points</button></div></div></div></section>
 <figure class="b b-code"><div class="code-t"><div class="prose"><p>Run before the outline is built. Long segments get points in between, pressure included. The stored note is not touched.</p>
@@ -61,7 +60,7 @@
 <section class="b b-text"><h2 id="offline-without-losing-a-line">Offline without losing a line</h2><div class="prose"><p>Every edit is written to a journal on the device before it is sent, and leaves it only after the server confirms. Each operation can be applied twice with the same result, so replaying one that had already arrived does no harm.</p>
 <p>Deleted notes stay recoverable for 30 days, and earlier versions can be restored.</p></div></section>
 </main>
-<div class="next" style="--c:#a7f03c"><a class="cov" href="/projects/gba" data-slug="gba" aria-label="Next: GBA"><span class="ti" aria-hidden="true"><span class="ln">GBA</span></span><div class="win"><video class="m" src="/assets/work/gba/cover.mp4?v=c1e94e" poster="/assets/work/gba/cover.webp?v=103770" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></a></div>
+<div class="next" style="--c:#a7f03c"><a class="cov" href="/projects/gba" data-slug="gba" aria-label="Next: GBA"><span class="ti" aria-hidden="true"><span class="ln">GBA</span></span><div class="win"><video class="m" src="/assets/work/gba/cover.mp4?v=5aa0ba" poster="/assets/work/gba/cover.webp?v=8223fb" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></a></div>
 <footer class="foot" id="contact">
   <a class="foot-mail" href="mailto:me@yoshik.xyz" aria-label="me@yoshik.xyz"><span class="living" data-living="me@yoshik.xyz" aria-hidden="true">me@yoshik.xyz</span></a>
   <div class="foot-r"><nav aria-label="Elsewhere"><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/a-yoshik-212a75362/" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/yoshik767" target="_blank" rel="noopener">X</a><a href="https://www.instagram.com/yoshik767/" target="_blank" rel="noopener">Instagram</a><a href="https://discord.com/users/746561388612157460" target="_blank" rel="noopener">Discord</a></nav></div>

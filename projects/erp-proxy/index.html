@@ -18,7 +18,7 @@
 <meta property="og:url" content="https://yoshik.xyz/projects/erp-proxy">
 <meta property="og:title" content="ERP Proxy">
 <meta property="og:description" content="One Flask file that lets another app talk to a website that only half wants to talk.">
-<meta property="og:image" content="https://yoshik.xyz/assets/work/erp-proxy/embed.jpg?v=fb02a4">
+<meta property="og:image" content="https://yoshik.xyz/assets/work/erp-proxy/embed.jpg?v=3d2138">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -36,7 +36,6 @@
   <dl class="spec"><div><dt>Runs on</dt><dd>Server</dd></div><div><dt>Made with</dt><dd>Python, Flask</dd></div></dl>
 <section class="b b-text"><h2 id="one-file-in-the-middle">One file in the middle</h2><div class="prose"><p>Attenly, an attendance app, has to talk to a college ERP: an old style website with logins, cookies and redirects. This is a small server that can stand between the two. A request goes in, the same request comes out the other side, and the answer comes back.</p>
 <p>A proxy that loses one cookie is a login that never works. So cookies, redirects and waiting times are the parts that have to arrive intact.</p></div></section>
-<figure class="b b-film"><div class="frame"><video class="m" src="/assets/work/erp-proxy/hero.mp4?v=80dfa5" poster="/assets/work/erp-proxy/hero.webp?v=fd9d25" width="1440" height="900" style="--ar:1440/900" muted loop playsinline preload="none" aria-label="A request passes through the proxy step by step while its headers are rewritten"></video></div><figcaption>One request and its answer. Addresses and cookie values are placeholders.</figcaption></figure>
 <section class="b b-demo"><div class="demo-t"><h2 id="follow-one-request">Follow one request</h2><div class="prose"><p>The same rules as the Python, in the same order. Press next, or use the arrow keys.</p></div></div><div class="demo-b" id="demo"><div class="ep" tabindex="0" aria-label="A request passing through the proxy, step by step"></div></div></section>
 <figure class="b b-code"><div class="code-t"><div class="prose"><p><b>Redirects are not followed.</b> The app gets the 302 itself, with the address rewritten so the next request comes back through here.</p>
 <p><b>Set-Cookie is copied by hand.</b> The requests library joins repeated headers with commas, so three cookies arrived as one broken one and the login was lost. The raw headers underneath still have them apart.</p></div><p class="code-f"><a href="https://github.com/yoshik08/erp-proxy/blob/main/app.py" target="_blank" rel="noopener">app.py</a></p></div><pre tabindex="0"><code>resp = requests.request(

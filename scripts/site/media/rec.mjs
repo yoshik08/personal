@@ -97,7 +97,7 @@ export async function record({ url, out, size = [960, 600], dpr = 1.5, fps = 30,
     if (before) await before(page);
     if (cursor) await page.evaluate((c) => { const d = document.createElement('div'); d.id = '__cur'; d.innerHTML = c; d.style.cssText = 'position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;transform:translate(-60px,-60px)'; document.documentElement.append(d); }, CURSOR);
     const cdp = await page.context().newCDPSession(page);
-    const shoot = async (n) => { const { data } = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 95, optimizeForSpeed: true }); writeFileSync(join(dir, String(n).padStart(5, '0') + '.jpg'), Buffer.from(data, 'base64')); };
+    const shoot = async (n) => { const { data } = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 95, optimizeForSpeed: true, clip: { ...(await page.evaluate(() => ({ x: scrollX, y: scrollY }))), width: page.viewportSize().width, height: page.viewportSize().height, scale: dpr } }); writeFileSync(join(dir, String(n).padStart(5, '0') + '.jpg'), Buffer.from(data, 'base64')); };
     const d = new Hands(page, fps, shoot); d.clock = fake; d.cursor = cursor; d.x = size[0] * 0.8; d.y = size[1] * 1.05;
     await act(d);
     const total = d.n / fps;

@@ -1,0 +1,6 @@
+.md { display: grid; gap: 12px; }
+.md-form { display: flex; gap: 10px; align-items: end; } .md-form label { flex: 1; max-width: 420px; font-weight: 600; display: grid; gap: 6px; }
+.md-word { font: inherit; font-size: 20px; width: 100%; background: #000; color: #fff; border: 0; border-radius: 10px; padding: 11px 16px; }
+.md canvas { width: 100%; height: auto; aspect-ratio: 240 / 150; image-rendering: pixelated; border-radius: 12px; background: #000; cursor: crosshair; touch-action: pan-y; }
+.md-read { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; min-height: 50px; font-variant-numeric: tabular-nums; } .md-read b { font-size: 21px; flex: 1 1 240px; } .md-read i { font-style: normal; font-weight: 700; }
+.md-out { position: absolute; right: 14px; top: 14px; z-index: 2; }

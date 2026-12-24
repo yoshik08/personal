@@ -30,9 +30,10 @@
 
 | Path | What it is |
 | --- | --- |
-| `/` | Home: projects, stack, contact, live Discord status and a Spotify "now playing" card with synced karaoke lyrics |
+| `/` | Home: six letters that open into projects, the covers, a typing dare, and the last song played with synced lyrics |
+| `/projects` | Every project, each with its own page, films and a demo. How it is made: [`scripts/site/README.md`](scripts/site/README.md) |
 | `/play` | Private, uploads-only music library (also served at `play.yoshik.xyz`). See [`play/README.md`](play/README.md) |
-| `/type` | Typing test with a global leaderboard |
+| `/type` | Fifteen seconds of typing against the ghost of my best run, with a global leaderboard |
 | `/engagement` | Engagement predictor: drop a CSV and the model runs in your browser |
 | `/sportsphere` | SportSphere, a sports subscription landing page |
 | `/lyrics-demo` | Per-word lyrics demo |

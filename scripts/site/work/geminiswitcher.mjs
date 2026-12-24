@@ -2,8 +2,8 @@ export default (k) => [
   k.text('One account runs out, the next one takes over', [
     'Antigravity CLI, or <code>agy</code>, is Google’s coding agent for the terminal. It signs into one account at a time, and every account has a limit.',
     'GeminiSwitcher runs <code>agy</code> inside itself. When the limit message appears it quits <code>agy</code>, puts the next account’s token in place and resumes the conversation.',
+    'The films show the real program. The accounts are made up, <code>agy</code> is played by a stand-in script and the keyring is a fake one.',
   ]),
-  k.film('hero', 'A terminal session hits a quota error, a panel switches the account, and the conversation resumes', 'The real program in a real terminal. The accounts are made up, <code>agy</code> is played by a stand-in script and the keyring is a fake one.'),
   k.film('palette', 'A command palette with fuzzy search floating over the session', 'Type <code>/</code> on an empty prompt, or press Ctrl+G anywhere. The session underneath comes back cell for cell when the palette closes.'),
   k.demo('Run one account dry', [
     'The limit patterns, the choice of the next account and the guard against burning through all of them are the program’s own. The answers from <code>agy</code> are not.',

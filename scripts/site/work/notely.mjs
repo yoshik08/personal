@@ -3,7 +3,6 @@ export default (k) => [
     'Notely is handwritten notes in the browser. Write anywhere, keep going, find the note again in a library that shows each page as itself.',
     'It is made for an iPad with an Apple Pencil. A mouse and a finger work too. The front page has a sheet you can write on before signing in, and what you write is kept on the device and offered as your first note.',
   ]),
-  k.film('cover', 'Writing on the front page of Notely', 'The front page at <a href="/notes">yoshik.xyz/notes</a>, being written on.'),
   k.demo('Where the width comes from', [
     'The stored stroke is a list of points with pressure. The shape on the paper is worked out from them. A mouse has no pressure, so speed stands in for it.',
     'Write on the sheet. Show the points to see what is actually kept.',

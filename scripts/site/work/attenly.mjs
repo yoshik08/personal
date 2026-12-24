@@ -1,9 +1,8 @@
 export default (k) => [
   k.text('Can you skip the next one', [
     'Attenly is university attendance without the university website. Link the ERP account once (the ERP is the college portal) and it keeps attendance, timetable and CGPA up to date. The login captcha is read by a small model on the server.',
-    'It is a student project and has nothing to do with KL University officially.',
+    'It is a student project and has nothing to do with KL University officially. The films show the app on test data; the student is invented.',
   ]),
-  k.film('hero', 'The attendance screen, then the forecast, timetable and day planner', 'Demo data. The student is invented.'),
   k.demo('Count what you can miss', [
     'The percentage is weighted: lectures and tutorials count 100, practicals 50, skilling sessions 25, then it is rounded up. This is the same arithmetic the app runs.',
     'Change the counts and the target.',

@@ -3,7 +3,7 @@ export default (k) => [
     'Weakword Coach is a Windows app around the real Monkeytype typing test. Your ordinary tests show it which letters and pairs slow you down, it builds short practice rounds for them, then retests you against a baseline frozen before the first round.',
     'Unofficial: Monkeytype is the work of Miodec and its contributors.',
   ]),
-  k.film('after', 'The Coach panel open over Monkeytype after a session', 'The Coach over Monkeytype. Screenshots come from the automated tests with scripted typing, so the numbers are not realistic.'),
+  k.film('after', 'The Coach panel open over Monkeytype after a session', 'The Coach over Monkeytype. All pictures and films here use made-up typing data, so the numbers say nothing about how much it helps.'),
   k.demo('Type, and see what it would pick', [
     'Type the line a few times. Keys light up by how slow or how often missed they are, and the app\'s own scoring picks what to practise. It waits for 15 tries over 2 lines before calling anything weak.',
   ], `<div class="ww"><p class="ww-line" aria-live="off"></p><input class="ww-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type the line above" placeholder="Type here"><div class="ww-kb" aria-label="Keyboard heat map"></div><p class="ww-why">Nothing measured yet.</p><p class="ww-words"></p><button class="btn ww-x" type="button">Start over</button></div>`),

@@ -11,6 +11,9 @@ const args = process.argv.slice(2), lan = args.includes('--lan'), port = +(args.
 const CLOSED = /(^|\/)\.|^\/(node_modules|scripts|api)(\/|$)|^\/(package(-lock)?|vercel)\.json$/i;
 const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp4': 'video/mp4', '.woff2': 'font/woff2', '.json': 'application/json', '.wasm': 'application/wasm', '.xml': 'application/xml', '.txt': 'text/plain' };
 const rules = JSON.parse(readFileSync(join(ROOT, 'vercel.json'), 'utf8')).headers || [];
+/** A film may be replaced while somebody watches it; that must not take the server down. */
+const send = (s, r) => { s.on('error', () => r.destroy()); r.on('close', () => s.destroy()); s.pipe(r); };
+process.on('uncaughtException', (e) => console.log('went on after:', e.message));
 createServer(async (q, r) => {
   const url = new URL(q.url, 'http://x'); let p = decodeURIComponent(url.pathname);
   if (p.startsWith('/api/') && q.method !== 'GET') { r.writeHead(501, { 'content-type': 'application/json' }); return r.end('{"error":"the preview does not write to the live site"}'); }
@@ -22,6 +25,6 @@ createServer(async (q, r) => {
   const size = statSync(f).size, head = { 'content-type': TYPE[extname(f)] || 'application/octet-stream', 'accept-ranges': 'bytes', 'cache-control': 'no-cache' };
   for (const x of rules) if (new RegExp('^' + x.source + '$').test(p)) for (const h of x.headers) if (h.key !== 'Cache-Control') head[h.key] = h.value;
   const m = /bytes=(\d+)-(\d*)/.exec(q.headers.range || '');
-  if (m) { const a = +m[1], b = m[2] ? Math.min(+m[2], size - 1) : size - 1; r.writeHead(206, { ...head, 'content-range': `bytes ${a}-${b}/${size}`, 'content-length': b - a + 1 }); createReadStream(f, { start: a, end: b }).pipe(r); }
-  else { r.writeHead(200, { ...head, 'content-length': size }); createReadStream(f).pipe(r); }
+  if (m) { const a = +m[1], b = m[2] ? Math.min(+m[2], size - 1) : size - 1; r.writeHead(206, { ...head, 'content-range': `bytes ${a}-${b}/${size}`, 'content-length': b - a + 1 }); send(createReadStream(f, { start: a, end: b }), r); }
+  else { r.writeHead(200, { ...head, 'content-length': size }); send(createReadStream(f), r); }
 }).listen(port, lan ? '0.0.0.0' : '127.0.0.1', () => { console.log('http://127.0.0.1:' + port); if (lan) for (const [n, l] of Object.entries(networkInterfaces())) for (const a of l) if (a.family === 'IPv4' && !a.internal) console.log(n + ': http://' + a.address + ':' + port); });

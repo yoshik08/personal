@@ -17,7 +17,7 @@
 <meta property="og:url" content="https://yoshik.xyz/projects/val-web">
 <meta property="og:title" content="Val for the web">
 <meta property="og:description" content="The web-only store checker that SexyVal grew out of.">
-<meta property="og:image" content="https://yoshik.xyz/assets/work/val-web/embed.jpg?v=f521d8">
+<meta property="og:image" content="https://yoshik.xyz/assets/work/val-web/embed.jpg?v=2e97d1">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -34,8 +34,8 @@
 <main id="main" class="body">
   <dl class="spec"><div><dt>Runs on</dt><dd>Web</dd></div><div><dt>Made with</dt><dd>TypeScript, Next.js, Express, MongoDB</dd></div></dl>
 <section class="b b-text"><h2 id="a-store-check-in-a-browser-tab">A store check in a browser tab</h2><div class="prose"><p>Valorant shows four skins a day, and only inside the game. Val showed them on a web page, with the Night Market when it was running, the wallet, and who was on your side during agent select.</p>
-<p>You signed in with Google and pasted one Riot cookie, once. The password never touched the site.</p></div></section>
-<figure class="b b-film"><div class="frame"><video class="m" src="/assets/work/val-web/hero.mp4?v=13a036" poster="/assets/work/val-web/hero.webp?v=845875" width="1440" height="900" style="--ar:1440/900" muted loop playsinline preload="none" aria-label="The daily shop with four skins, a countdown and a wallet"></video></div><figcaption>A still copy of the page, built from the repository's own stylesheet. The account and skins are made up.</figcaption></figure>
+<p>You signed in with Google and pasted one Riot cookie, once. The password never touched the site.</p>
+<p>The site itself is offline now. The film above is a copy built from its own stylesheet, with an invented account and invented skins.</p></div></section>
 <figure class="b b-code"><div class="code-t"><div class="prose"><p>A stored cookie can sign in as its owner, so it is encrypted before it reaches the database. <b>AES-256-GCM</b>, a fresh random value each time, and a tag that makes decryption fail if the blob was altered.</p></div><p class="code-f"><a href="https://github.com/yoshik08/val/blob/main/apps/api/src/persist/crypto.ts" target="_blank" rel="noopener">apps/api/src/persist/crypto.ts</a></p></div><pre tabindex="0"><code><b>export</b> <b>function</b> enc(plain: string): string {
   <b>const</b> iv = randomBytes(<s>12</s>);
   <b>const</b> c = createCipheriv(ALGO, key(), iv);

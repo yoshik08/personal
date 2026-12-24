@@ -8,7 +8,8 @@ export default (k) => [
     ['Swipe', 'The most used apps are already on the first frame, the panel rises on a spring with no overshoot, and the keyboard comes up under it.', 'open', 'The panel of eight apps rising above the keyboard'],
     ['Type', 'Prefixes first, then the starts of words, then initials, then letters in order. Apps opened often rise, and that weight halves every seven days.', 'type', 'Typing into Flick narrows a list of apps'],
     ['Count', 'Type a sum and the answer takes the top row. Go copies it.', 'calc', 'A sum typed into the search field with its answer above it'],
-    ['Ask', 'With text in the field, a second card offers the AI apps that are installed. A tap hands them the words. This picture and the next are rendered from the real panel code, with placeholder icons.', 'ask', 'A question in the search field, with a card of AI apps above it and Ask ChatGPT as the highlighted row'],
+    ['Ask', 'With text in the field, a second card offers the AI apps that are installed. A tap hands them the words. The AI apps in this recording are stand-ins.', 'ask', 'A question in the search field, with a card of AI apps above it and Ask ChatGPT as the highlighted row'],
+    ['Gone', 'Pick a row and the app opens on top. The panel does not wait around for it. Recorded on an emulator with the real app.', 'find', 'Typing sett, tapping Settings, and the settings app opening'],
   ], { phone: true }),
   k.demo('Try it', [
     'A drawn phone, with the matching, ranking, calculator and spring ported from the Kotlin. Drag up and inward from a bottom corner, then type. The apps and their history are made up.',

@@ -3,7 +3,6 @@ export default (k) => [
     'Attenly, an attendance app, has to talk to a college ERP: an old style website with logins, cookies and redirects. This is a small server that can stand between the two. A request goes in, the same request comes out the other side, and the answer comes back.',
     'A proxy that loses one cookie is a login that never works. So cookies, redirects and waiting times are the parts that have to arrive intact.',
   ]),
-  k.film('hero', 'A request passes through the proxy step by step while its headers are rewritten', 'One request and its answer. Addresses and cookie values are placeholders.'),
   k.demo('Follow one request', [
     'The same rules as the Python, in the same order. Press next, or use the arrow keys.',
   ], '<div class="ep" tabindex="0" aria-label="A request passing through the proxy, step by step"></div>'),

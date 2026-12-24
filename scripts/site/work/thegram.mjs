@@ -35,7 +35,6 @@ function wordScore(query: string, word: string): number {
   const distance = Math.min(whole, prefix);
   return distance <= max ? 0.5 - 0.1 * distance : 0;
 }` }),
-  k.film('found', 'Searching the settings', 'Search in the dashboard.'),
   k.facts('In numbers', [
     ['2', 'permissions, storage and downloads, plus access to Instagram and its picture servers.'],
     ['4', 'ways a page can send a request, all wrapped to hold read receipts.'],

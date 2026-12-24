@@ -30,7 +30,7 @@ function simplex(seed) {
 }
 // [name, ground colour], by the game's biome numbers
 const B = { 0: ['Sunny Flower Meadow', '#4E8A42'], 1: ['Wildflower Fields', '#549646'], 2: ['Birch Woods', '#5A8E4C'], 3: ['Misty Pine Taiga', '#2D542E'], 4: ['Cherry Blossom Hills', '#F1948A'], 5: ['Sky-Island Cliffs', '#6E6B5E'], 6: ['Swamp and Mangrove', '#3E6338'], 7: ['River and Lake', '#3A8FD4'], 8: ['Coast and Beach', '#D4B886'], 9: ['Autumn Maple Woods'], 10: ['Misty Highlands'], 11: ['Snowy Peaks'], 12: ['Glowing Hollow'], 13: ['Old Growth Forest'], 14: ['Bamboo Grove'], 15: ['Mushroom Fields'], 16: ['Sunflower Plains'], 17: ['Savanna'], 18: ['Badlands Mesa'], 19: ['Desert Dunes'], 20: ['Oasis'], 21: ['Snowy Tundra'], 22: ['Frozen Lake'], 23: ['Ice Spikes'], 24: ['Volcanic Ash'], 25: ['Coral Shallows', '#3498DB'], 26: ['Deep Ocean', '#1A5276'] };
-for (const [k, v] of Object.entries(JSON.parse(root.dataset.pal))) B[k][1] = v;
+for (const [k, v] of Object.entries(JSON.parse(root.dataset.pal))) if (B[k]) B[k][1] = v;
 
 function classify(el, m, t, er) {
   if (el < -0.35) { if (el < -0.7) return 26; if (t < 0.22) return 22; if (t > 0.68 && m > 0.62) return 25; return 7; }
