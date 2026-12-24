@@ -1,4 +1,4 @@
-/* artwork: generative covers for songs without art, and accent colour
+/* artwork: drawn covers for songs without art, and accent colour
    extraction from real covers (drives the now-playing light + accents). */
 
 export function hash(s) {
@@ -7,35 +7,28 @@ export function hash(s) {
   for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); }
   return x >>> 0;
 }
-const hueOf = (seed) => hash(seed) % 360;
 
 const genCache = new Map();
-/** deterministic cover: two soft light sources + vinyl grooves, as an svg data url */
+/** a cover for a song that came without one: a few flat shapes, always the same for the same song */
+const INKS = [["#ff4d2e", "#ffd23f", "#1b1b3a"], ["#2b59ff", "#ff8fb1", "#f4efe6"], ["#0fa36b", "#ffe45c", "#0b2a22"], ["#ff3d8b", "#ffb347", "#2a1150"], ["#7a3cff", "#5ce1ff", "#120c2b"], ["#f2a900", "#d7263d", "#22130b"], ["#00b2c2", "#f5f1e3", "#07333a"], ["#e8e3d5", "#ff5a36", "#1d1d1f"]];
 export function genArt(seed) {
   seed = String(seed || "play");
   if (genCache.has(seed)) return genCache.get(seed);
-  const n = hash(seed);
-  const h1 = n % 360, h2 = (h1 + 35 + (n >> 9) % 90) % 360;
-  const x1 = 18 + (n >> 3) % 40, y1 = 14 + (n >> 7) % 36;
-  const x2 = 55 + (n >> 11) % 35, y2 = 52 + (n >> 13) % 38;
-  const cx = 30 + (n >> 5) % 40, cy = 30 + (n >> 15) % 40;
-  let rings = "";
-  for (let r = 6; r < 120; r += 5.5) rings += `<circle cx="${cx}" cy="${cy}" r="${r}"/>`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">
-<defs>
-<radialGradient id="a" cx="${x1}%" cy="${y1}%" r="75%"><stop offset="0" stop-color="hsl(${h1} 85% 62%)"/><stop offset="1" stop-color="hsl(${h1} 85% 62%)" stop-opacity="0"/></radialGradient>
-<radialGradient id="b" cx="${x2}%" cy="${y2}%" r="70%"><stop offset="0" stop-color="hsl(${h2} 80% 55%)"/><stop offset="1" stop-color="hsl(${h2} 80% 55%)" stop-opacity="0"/></radialGradient>
-</defs>
-<rect width="100" height="100" fill="hsl(${h1} 30% 7%)"/>
-<rect width="100" height="100" fill="url(#a)" opacity=".9"/>
-<rect width="100" height="100" fill="url(#b)" opacity=".75"/>
-<g fill="none" stroke="#fff" stroke-opacity=".07" stroke-width=".35">${rings}</g>
-<circle cx="${cx}" cy="${cy}" r="2.2" fill="#000" fill-opacity=".35"/>
-</svg>`;
-  const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace(/\n/g, ""));
+  const n = hash(seed), m = hash(seed + "+"), [a, b, c] = INKS[m % INKS.length], kind = (n >>> 5) % 6, turn = ((n >>> 9) % 4) * 90, bit = (n >>> 13) % 2;
+  const shape = [
+    () => `<circle cx="50" cy="${bit ? 58 : 44}" r="31" fill="${b}"/><path d="M0 ${bit ? 58 : 64}h100v50H0z" fill="${c}"/>`,
+    () => [0, 1, 2, 3].map((i) => `<circle r="${96 - i * 24}" fill="${[c, b, a, c][i]}"/>`).join(""),
+    () => [0, 1, 2, 3, 4].map((i) => `<rect x="${8 + i * 18}" y="${18 + ((n >>> (i * 3 + 2)) % 5) * 9}" width="11" height="100" fill="${i % 2 ? c : b}"/>`).join(""),
+    () => `<path d="M0 0h50v50H0zM50 50h50v50H50z" fill="${c}"/><circle cx="${bit ? 25 : 75}" cy="${bit ? 75 : 25}" r="25" fill="${b}"/><path d="M50 50h50a50 50 0 0 1-50 50z" fill="${b}"/>`,
+    () => `<path d="M-10 78 40 18l34 40 14-16 30 36v40H-10z" fill="${c}"/><circle cx="${bit ? 76 : 24}" cy="24" r="11" fill="${b}"/>`,
+    () => [44, 33, 22, 11].map((r, i) => `<circle cx="50" cy="50" r="${r}" fill="${[c, b, a, c][i]}"/>`).join(""),
+  ][kind]();
+  const spin = kind === 1 || kind === 3 ? ` transform="rotate(${turn} 50 50)"` : "";
+  const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="${a}" d="M0 0h100v100H0z"/><g${spin}>${shape}</g></svg>`);
   genCache.set(seed, url);
   return url;
 }
+const seedHue = (seed) => { const [a, b] = INKS[hash(String(seed) + "+") % INKS.length].map((h) => rgbToHsl(...[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)))); const k = a[1] > 45 ? a : b; return hsl(k[0], Math.max(70, Math.min(95, k[1])), 66); };
 
 export const artOf = (song) => (song && song.artworkUrl) || genArt(song ? song.id || song.name : "");
 export const fallbackOf = (song) => genArt(song ? song.id || song.name : "");
@@ -49,7 +42,7 @@ document.addEventListener("error", (e) => {
 /* ---------- accent colour ---------- */
 const accentCache = new Map();
 function hsl(hh, s, l) { return `hsl(${Math.round(hh)} ${Math.round(s)}% ${Math.round(l)}%)`; }
-function seedAccent(seed) { return hsl(hueOf(seed), 80, 68); }
+const seedAccent = (seed) => seedHue(seed);
 
 function rgbToHsl(r, g, b) {
   r /= 255; g /= 255; b /= 255;

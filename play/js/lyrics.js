@@ -1,163 +1,75 @@
-/* lyrics: fetched once per song, synced to the audio clock on rAF.
-   word timings (lrcmux) fill each word as it's sung; line timings (lrclib)
-   light the line. auto-scroll pauses while you scroll by hand. */
-import { api, esc, motionOK } from "./core.js";
+/* lyrics: the wall (/wall.js), on the clock of the <audio> element. Words where a source times words, lines where it
+   only times lines, a plain page to scroll where there is no timing at all. The server finds them and keeps them. */
+import { api, esc, motionOK, store, sheet, toast } from "./core.js";
 import { player } from "./player.js";
 
-const memo = new Map(); // song id → promise of {source, lines|plain}
-
+const memo = new Map(); // song id and name → promise
+const keyOf = (s) => s.id + "|" + s.name + "|" + (s.artist || "");
 function fetchLyrics(song) {
-  const key = song.id + "|" + song.name + "|" + (song.artist || "");
-  if (!memo.has(key)) {
-    const q = `?artist=${encodeURIComponent(song.artist || "")}&title=${encodeURIComponent(song.name)}&duration=${Math.round(song.duration || 0)}`;
-    const p = api.get("/api/lyrics" + q, { timeout: 30000 });
-    p.catch(() => memo.delete(key));
-    memo.set(key, p);
-  }
-  return memo.get(key);
+  const k = keyOf(song);
+  if (!memo.has(k)) { const p = api.get(`/api/songs/${song.id}/lyrics`, { timeout: 30000 }); p.catch(() => memo.delete(k)); memo.set(k, p); }
+  return memo.get(k);
 }
+/** ask for the next song's words while this one plays */
+export const warmLyrics = (song) => { if (song) fetchLyrics(song).catch(() => {}); };
 
-/** with gaps of silence marked by a breathing "•••" line, like Apple Music */
-function withInterludes(lines) {
-  const out = [];
-  if (lines.length && lines[0].time > 5000) out.push({ time: 400, end: lines[0].time - 300, dots: true });
-  lines.forEach((ln, i) => {
-    out.push(ln);
-    const next = lines[i + 1];
-    if (!next) return;
-    const lineEnd = ln.words && ln.words.length ? ln.words[ln.words.length - 1] + 1200 : ln.time + 4500;
-    if (next.time - lineEnd > 7000) out.push({ time: lineEnd, end: next.time - 300, dots: true });
-  });
-  return out;
-}
+const offsets = store.get("play_lyr", {});
+export const offsetOf = (s) => offsets[s.id] || 0;
+function setOffset(s, ms) { if (ms) offsets[s.id] = ms; else delete offsets[s.id]; store.set("play_lyr", offsets); }
+
+const toWall = (lines) => lines.map((l, i) => {
+  const next = lines[i + 1], w = l.words && l.text.split(/\s+/);
+  if (!w || w.length !== l.words.length) return { time: l.time, end: next ? Math.min(next.time, l.time + 7000) : l.time + 6000, text: l.text, gap: l.gap };
+  return { time: l.time, gap: l.gap, text: l.text, words: w.map((text, j) => { const start = l.words[j]; let end = l.ends && l.ends[j] > start ? l.ends[j] : l.words[j + 1] ?? start + 500; if (l.words[j + 1] != null) end = Math.min(Math.max(end, start + 40), Math.max(l.words[j + 1], start + 40)); return { text, start, end }; }) };
+});
 
 export class LyricsView {
   constructor(host) {
-    this.host = host;
-    this.song = null;
-    this.lines = [];
-    this.active = -2;
-    this.raf = 0;
-    this.userScrollUntil = 0;
-    this.visible = false;
-    host.addEventListener("wheel", () => this.userScrolled(), { passive: true });
-    host.addEventListener("touchmove", () => this.userScrolled(), { passive: true });
-    host.addEventListener("click", (e) => {
-      const el = e.target.closest(".ly-line[data-t]");
-      if (!el) return;
-      player.seekTo(parseFloat(el.dataset.t) / 1000);
-      if (!player.isPlaying) player.play();
-      this.userScrollUntil = 0;
-      this.active = -2;
-    });
+    this.host = host; this.key = null; this.song = null; this.visible = false; this.synced = false; this.last = 0; this.pos = 0; this.snap = true;
+    host.innerHTML = `<div class="ly-wall"></div><div class="ly-page" hidden></div>`;
+    [this.stage, this.page] = host.children;
+    this.wall = window.ykWall.create(this.stage, { reduced: () => !motionOK(), onSeek: (ms) => { player.seekTo((ms - offsetOf(this.song)) / 1000 + 0.01); if (!player.isPlaying) player.play(); this.snap = true; } });
+    const tick = (now) => {
+      requestAnimationFrame(tick);
+      if (!this.visible || !this.synced || document.hidden) { this.last = now; return; }
+      const dt = Math.min(100, now - this.last); this.last = now;
+      /* currentTime moves in steps in some browsers: count between them, and lean back towards it */
+      const real = player.time * 1000;
+      this.pos = player.isPlaying && !player.buffering ? this.pos + dt : real;
+      const off = real - this.pos; if (Math.abs(off) > 180) { if (Math.abs(off) > 1500) this.snap = true; this.pos = real; } else this.pos += off * 0.12;
+      this.wall.update(this.pos + offsetOf(this.song) + 25, dt, this.snap); this.snap = false;
+    };
+    requestAnimationFrame(tick);
   }
-
-  userScrolled() {
-    this.userScrollUntil = performance.now() + 3500;
-    this.host.classList.add("free");
-  }
-
-  async show(song) {
-    if (!song) { this.host.innerHTML = ""; this.song = null; return; }
-    if (this.song && this.song.id === song.id && this.song.name === song.name && this.song.artist === song.artist) return;
-    this.song = song;
-    this.lines = [];
-    this.active = -2;
-    this.host.classList.remove("free");
-    this.host.innerHTML = `<div class="ly-state"><div class="ly-skel"><i></i><i></i><i></i><i></i></div></div>`;
+  message(html) { this.synced = false; this.wall.clear(); this.stage.hidden = true; this.page.hidden = false; this.page.className = "ly-page ly-note"; this.page.innerHTML = html; }
+  async show(song, again) {
+    if (!song) { this.key = null; this.message(""); return; }
+    const k = keyOf(song); this.song = song;
+    if (this.key === k && !again) return;
+    this.key = k; this.message(`<p>Finding the words</p>`);
     let d;
     try { d = await fetchLyrics(song); }
-    catch (e) {
-      if (this.song !== song) return;
-      this.host.innerHTML = `<div class="ly-state"><p>Couldn't load lyrics</p><button class="btn ghost sm" data-retry>Try again</button></div>`;
-      this.host.querySelector("[data-retry]").onclick = () => { this.song = null; this.show(song); };
-      return;
-    }
-    if (this.song !== song) return;
-    if (d.lines && d.lines.length) {
-      this.lines = withInterludes(d.lines);
-      this.render(d.source, true);
-    } else if (d.plain) {
-      this.lines = d.plain.split("\n").map((text) => ({ text: text.trim() })).filter((l) => l.text);
-      this.render(d.source, false);
-    } else {
-      this.host.innerHTML = `<div class="ly-state"><p class="ly-none">No lyrics found for this song</p>
-        <p class="ly-hint">${song.artist ? "" : "Adding the artist name (Edit info) helps find them."}</p></div>`;
-    }
-    this.start();
+    catch (e) { if (this.key !== k) return; this.message(`<p>The lyrics did not load.</p><button class="btn soft" data-retry>Try again</button>`); this.page.querySelector("button").onclick = () => this.show(song, true); return; }
+    if (this.key !== k) return;
+    if (d.lines && d.lines.length) { this.page.hidden = true; this.stage.hidden = false; this.wall.set(toWall(d.lines)); this.synced = true; this.snap = true; this.pos = player.time * 1000; }
+    else if (d.plain) { this.message(""); this.page.className = "ly-page"; this.page.innerHTML = d.plain.split(/\r?\n/).map((t) => t.trim() ? `<p>${esc(t)}</p>` : "<br>").join(""); this.page.scrollTop = 0; }
+    else this.message(`<p>No lyrics for this one.</p>${song.artist ? "" : "<small>Adding the artist’s name helps to find them.</small>"}`);
   }
-
-  render(source, synced) {
-    const motion = motionOK();
-    const html = this.lines.map((ln, i) => {
-      if (ln.dots) return `<div class="ly-line ly-dots" data-i="${i}" data-t="${ln.time}"><span></span><span></span><span></span></div>`;
-      let inner;
-      if (synced && ln.words && motion) {
-        const ws = ln.text.split(/\s+/);
-        inner = ws.map((w, j) => `<span class="w" data-j="${j}">${esc(w)}</span>`).join(" ");
-      } else inner = esc(ln.text);
-      return `<div class="ly-line${synced ? "" : " plain"}" data-i="${i}"${synced ? ` data-t="${ln.time}"` : ""}>${inner}</div>`;
-    }).join("");
-    this.host.innerHTML = `<div class="ly-pad"></div>${html}<div class="ly-pad"></div>
-      <div class="ly-credit">${synced ? "" : "Not time-synced · "}lyrics from ${esc(source)}</div>`;
-    this.synced = synced;
-    this.els = [...this.host.querySelectorAll(".ly-line")];
+  setVisible(v) { if (v && !this.visible) this.snap = true; this.visible = v; }
+  /** look again on the server, past what it has kept */
+  async refind(song) {
+    try { await api.post(`/api/songs/${song.id}/lyrics/refresh`); } catch (e) { return toast("The lyrics did not load. Try again in a moment.", { kind: "error" }); }
+    memo.delete(keyOf(song)); if (this.song && this.song.id === song.id) this.show(song, true);
   }
+}
 
-  setVisible(v) { this.visible = v; if (v) { this.active = -2; this.start(); } }
-
-  start() {
-    cancelAnimationFrame(this.raf);
-    if (!this.synced || !this.lines.length) return;
-    const tick = () => {
-      this.raf = requestAnimationFrame(tick);
-      if (!this.visible || document.hidden) return;
-      this.frame(player.time * 1000);
-    };
-    tick();
-  }
-  stop() { cancelAnimationFrame(this.raf); }
-
-  frame(now) {
-    const lines = this.lines;
-    let a = -1;
-    for (let i = 0; i < lines.length; i++) { if (lines[i].time <= now) a = i; else break; }
-    if (a !== this.active) {
-      const prev = this.active;
-      this.active = a;
-      this.els.forEach((el, i) => {
-        el.classList.toggle("on", i === a);
-        el.classList.toggle("past", i < a);
-        const d = Math.abs(i - a);
-        el.style.setProperty("--d", Math.min(d, 6));
-      });
-      if (prev >= 0 && this.els[prev]) this.els[prev].querySelectorAll(".w").forEach((w) => w.style.removeProperty("--p"));
-      if (performance.now() > this.userScrollUntil) {
-        this.host.classList.remove("free");
-        const el = this.els[Math.max(0, a)];
-        if (el) {
-          const top = el.offsetTop - this.host.clientHeight * 0.36;
-          this.host.scrollTo({ top, behavior: motionOK() && prev !== -2 ? "smooth" : "auto" });
-        }
-      }
-    }
-    // word fill inside the active line
-    const ln = lines[a];
-    if (ln && ln.words) {
-      const el = this.els[a];
-      const next = lines[a + 1];
-      const ws = el.querySelectorAll(".w");
-      for (let j = 0; j < ws.length; j++) {
-        const s = ln.words[j];
-        const e = ln.words[j + 1] != null ? ln.words[j + 1] : Math.min(next ? next.time : s + 800, s + 1200);
-        const p = now <= s ? 0 : now >= e ? 1 : (now - s) / (e - s);
-        const v = p.toFixed(3);
-        if (ws[j]._p !== v) { ws[j]._p = v; ws[j].style.setProperty("--p", v); }
-      }
-    }
-    if (ln && ln.dots) {
-      const p = Math.min(1, Math.max(0, (now - ln.time) / Math.max(1, ln.end - ln.time)));
-      this.els[a].style.setProperty("--p", p.toFixed(3));
-    }
-  }
+export function timingSheet(view, s) {
+  const s_ = sheet(`<h3 class="sheet-title">Lyrics timing</h3><p class="sheet-text">For “${esc(s.name)}” only.</p>
+    <div class="nudge"><button class="btn soft" data-n="-50">Later</button><output></output><button class="btn soft" data-n="50">Earlier</button></div>
+    <div class="sheet-actions"><button class="btn ghost" data-find>Look for other lyrics</button><button class="btn primary" data-close>Done</button></div>`, { cls: "narrow clear" });
+  const out = s_.el.querySelector("output"), paint = () => { const v = offsetOf(s); out.textContent = v ? `${v > 0 ? "+" : "−"}${Math.abs(v)} ms` : "In time"; };
+  s_.el.querySelectorAll("[data-n]").forEach((b) => { b.onclick = () => { setOffset(s, Math.max(-3000, Math.min(3000, offsetOf(s) + +b.dataset.n))); paint(); }; });
+  out.onclick = () => { setOffset(s, 0); paint(); };
+  s_.el.querySelector("[data-find]").onclick = () => { s_.close(); view.refind(s); };
+  paint();
 }

@@ -1,10 +1,12 @@
 /* app: shell, router, player dock, now playing, drag & drop, keyboard */
-import { $, $$, h, esc, bus, api, toast, fmtTime, clamp, A, spring, motionOK, store, closeTopSheet, closeMenu, enter } from "./core.js";
+import { $, $$, h, esc, bus, api, toast, fmtTime, clamp, A, spring, motionOK, store, closeTopSheet, closeMenu, menu } from "./core.js";
 import { icon } from "./icons.js";
 import { auth } from "./auth.js";
 import { lib } from "./library.js";
 import { player } from "./player.js";
-import { LyricsView } from "./lyrics.js";
+import { LyricsView, timingSheet, warmLyrics } from "./lyrics.js";
+import { fitLine, fontReady } from "./fit.js";
+import { demo } from "./demo.js";
 import { artOf, fallbackOf, accentOf } from "./art.js";
 import { reviewUploads, chooseFiles } from "./upload.js";
 import * as views from "./views.js";
@@ -13,81 +15,84 @@ const root = document.documentElement;
 const phone = () => matchMedia("(max-width: 900px)").matches;
 
 /* ---------- static shell ---------- */
+const transport = (big) => `
+  <button class="iconbtn tog" data-act="shuffle" aria-label="Shuffle">${icon("shuffle")}</button>
+  <button class="iconbtn${big ? " xl" : ""}" data-act="prev" aria-label="Previous">${icon("skip-back", true)}</button>
+  <button class="pp${big ? " xxl" : ""}" data-act="toggle" aria-label="Play">${icon("play", true, "i-play")}${icon("pause", true, "i-pause")}<span class="pp-spin"></span></button>
+  <button class="iconbtn${big ? " xl" : ""}" data-act="next" aria-label="Next">${icon("skip-forward", true)}</button>
+  <button class="iconbtn tog" data-act="repeat" aria-label="Repeat">${icon("repeat", false, "i-rep")}${icon("repeat-once", false, "i-rep1")}</button>`;
+/* the title of the song is the seek bar: as wide as the room, bright as far as the song has got */
+const titleBar = `<div class="title" data-scrub="seek"><b class="tt-dim" aria-hidden="true"></b><b class="tt-lit" aria-hidden="true"></b><i class="s-tip"></i></div>`;
+
 function shell() {
-  const nav = [["library", "#/", "vinyl-record", "Library"], ["playlists", "#/playlists", "playlist", "Playlists"], ["settings", "#/settings", "gear-six", "Settings"]];
-  $("#side").innerHTML = `<a class="brand" href="#/" aria-label="play — home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>play</span></a>
-    <nav class="nav">${nav.map(([r, href, ic, label]) => `<a href="${href}" data-route="${r}"><span class="ni">${icon(ic)}${icon(ic, true)}</span>${label}</a>`).join("")}
-      <button class="nav-add" data-add>${icon("plus")}Add music</button></nav>
-    <div class="side-pls" id="sidepls"></div>
-    <div class="side-foot" id="userbox"></div>`;
+  const nav = [["library", "#/", "vinyl-record", "Songs"], ["liked", "#/favourites", "heart", "Favourites"], ["playlists", "#/playlists", "playlist", "Playlists"], ["settings", "#/settings", "gear-six", "Settings"]];
+  $("#side").innerHTML = `<a class="brand" href="#/">play</a>
+    <nav class="nav">${nav.map(([r, href, , label]) => `<a href="${href}" data-route="${r}">${label}</a>`).join("")}</nav>
+    <button class="btn soft add" data-add>${icon("plus")}<span>Add music</span></button>
+    <div id="userbox"></div>`;
   $("#tabs").innerHTML = nav.map(([r, href, ic, label]) => `<a href="${href}" data-route="${r}"><span class="ni">${icon(ic)}${icon(ic, true)}</span><span>${label}</span></a>`).join("");
   $("#side [data-add]").onclick = () => auth.user ? chooseFiles() : auth.signIn();
 
   $("#dock").innerHTML = `
-    <div class="dk-line"><i></i></div>
-    <button class="dk-art" data-open aria-label="Open now playing"><img alt=""></button>
-    <button class="dk-meta" data-open><span class="dk-t"></span><span class="dk-a"></span></button>
-    <div class="dk-center">
-      <div class="dk-ctrls">
-        <button class="iconbtn tog" data-act="shuffle" aria-label="Shuffle">${icon("shuffle")}</button>
-        <button class="iconbtn" data-act="prev" aria-label="Previous">${icon("skip-back", true)}</button>
-        <button class="pp" data-act="toggle" aria-label="Play">${icon("play", true, "i-play")}${icon("pause", true, "i-pause")}<span class="pp-spin"></span></button>
-        <button class="iconbtn" data-act="next" aria-label="Next">${icon("skip-forward", true)}</button>
-        <button class="iconbtn tog" data-act="repeat" aria-label="Repeat">${icon("repeat", false, "i-rep")}${icon("repeat-once", false, "i-rep1")}</button>
+    ${titleBar}
+    <div class="dk-row">
+      <button class="dk-now" data-open aria-label="Open now playing"><img alt=""><span><b class="dk-t"></b><span class="dk-a"></span></span></button>
+      <button class="iconbtn tog like" data-act="like" aria-label="Favourite">${icon("heart", false, "l0")}${icon("heart", true, "l1")}</button>
+      <div class="dk-ctrls">${transport()}</div>
+      <div class="dk-right">
+        <span class="dk-time"><span class="t-cur">0:00</span> / <span class="t-dur">0:00</span></span>
+        <button class="btn soft sm tog" data-act="lyrics">Lyrics</button>
+        <button class="btn soft sm tog" data-act="queue">Queue</button>
+        <div class="vol"><button class="iconbtn" data-act="mute" aria-label="Mute">${icon("speaker-high", false, "i-vol")}${icon("speaker-x", false, "i-mute")}</button><div class="scrub" data-scrub="vol"></div></div>
+        <button class="iconbtn" data-np-more aria-label="More">${icon("dots-three")}</button>
       </div>
-      <div class="dk-seek"><span class="t-cur">0:00</span><div class="scrub" data-scrub="seek"></div><span class="t-dur">0:00</span></div>
-    </div>
-    <div class="dk-right">
-      <button class="iconbtn tog" data-act="lyrics" aria-label="Lyrics">${icon("microphone-stage")}</button>
-      <button class="iconbtn tog" data-act="queue" aria-label="Queue">${icon("queue")}</button>
-      <div class="vol"><button class="iconbtn" data-act="mute" aria-label="Mute">${icon("speaker-high", false, "i-vol")}${icon("speaker-x", false, "i-mute")}</button><div class="scrub vol-s" data-scrub="vol"></div></div>
-    </div>
-    <button class="pp mini-pp" data-act="toggle" aria-label="Play">${icon("play", true, "i-play")}${icon("pause", true, "i-pause")}<span class="pp-spin"></span></button>
-    <button class="iconbtn mini-next" data-act="next" aria-label="Next">${icon("skip-forward", true)}</button>`;
+      <button class="pp mini-pp" data-act="toggle" aria-label="Play">${icon("play", true, "i-play")}${icon("pause", true, "i-pause")}<span class="pp-spin"></span></button>
+    </div>`;
 
   $("#np").innerHTML = `
-    <div class="np-bg" aria-hidden="true"><img class="b1" alt=""><img class="b2" alt=""><div class="np-veil"></div></div>
-    <header class="np-top"><button class="iconbtn lg" data-close-np aria-label="Close">${icon("caret-down")}</button>
-      <div class="np-src"><span>Playing from</span><b></b></div>
-      <button class="iconbtn lg" data-np-more aria-label="More">${icon("dots-three")}</button></header>
+    <div class="np-bg" aria-hidden="true"><img alt=""></div>
+    <header class="np-top">
+      <img class="np-thumb" alt=""><div class="np-head"><b class="np-t"></b><span class="np-a"></span></div>
+      <div class="np-tabs"><button class="btn soft sm" data-tab="cover">Cover</button><button class="btn soft sm" data-tab="lyrics">Lyrics</button><button class="btn soft sm" data-tab="queue">Queue</button></div>
+      <button class="iconbtn lg" data-close-np aria-label="Close">${icon("caret-down")}</button></header>
     <div class="np-body">
-      <div class="np-left">
-        <div class="np-art"><img alt=""></div>
-        <div class="np-mini"><img alt=""><div><b class="np-t2"></b><span class="np-a2"></span></div></div>
-        <div class="np-info"><h2 class="np-t"></h2><p class="np-a"></p></div>
-        <div class="np-seek"><div class="scrub big" data-scrub="seek"></div><div class="np-times"><span class="t-cur">0:00</span><span class="t-left">-0:00</span></div></div>
-        <div class="np-ctrls">
-          <button class="iconbtn tog" data-act="shuffle" aria-label="Shuffle">${icon("shuffle")}</button>
-          <button class="iconbtn xl" data-act="prev" aria-label="Previous">${icon("skip-back", true)}</button>
-          <button class="pp xxl" data-act="toggle" aria-label="Play">${icon("play", true, "i-play")}${icon("pause", true, "i-pause")}<span class="pp-spin"></span></button>
-          <button class="iconbtn xl" data-act="next" aria-label="Next">${icon("skip-forward", true)}</button>
-          <button class="iconbtn tog" data-act="repeat" aria-label="Repeat">${icon("repeat", false, "i-rep")}${icon("repeat-once", false, "i-rep1")}</button>
-        </div>
-        <div class="np-vol">${icon("speaker-low")}<div class="scrub" data-scrub="vol"></div>${icon("speaker-high")}</div>
-        <div class="np-tabs">
-          <button class="iconbtn tog" data-tab="lyrics" aria-label="Lyrics">${icon("microphone-stage")}</button>
-          <button class="iconbtn tog" data-tab="queue" aria-label="Up next">${icon("queue")}</button>
-        </div>
-      </div>
-      <div class="np-right">
-        <div class="seg np-seg"><button data-tab="lyrics">Lyrics</button><button data-tab="queue">Up Next</button></div>
-        <div class="np-panel lyrics" id="lyrics"></div>
-        <div class="np-panel queue" id="queue" hidden></div>
-      </div>
+      <div class="np-art"><img alt=""></div>
+      <div class="np-panel lyrics" id="lyrics"></div>
+      <div class="np-panel queue" id="queue" hidden></div>
+    </div>
+    <div class="np-foot">${titleBar}
+      <div class="np-times"><span class="t-cur">0:00</span><span class="t-left">-0:00</span></div>
+      <div class="np-ctrls">${transport(true)}</div>
+      <div class="np-extra"><button class="iconbtn lg tog like" data-act="like" aria-label="Favourite">${icon("heart", false, "l0")}${icon("heart", true, "l1")}</button><button class="iconbtn lg" data-np-more aria-label="More">${icon("dots-three")}</button></div>
     </div>`;
+}
+
+/* ---------- the title ---------- */
+function fitTitles() {
+  const s = player.current;
+  if (!s) return;
+  const text = s.name.toUpperCase();
+  $$(".title").forEach((el) => {
+    const w = el.clientWidth, cap = parseFloat(getComputedStyle(el.firstElementChild).fontSize);
+    if (!w || !cap) return;
+    const f = fitLine(text, w, cap);
+    el.querySelectorAll("b").forEach((b) => { b.textContent = text; b.style.fontStretch = f.stretch.toFixed(1) + "%"; b.style.transform = `scaleX(${f.scale.toFixed(4)})`; });
+  });
 }
 
 /* ---------- scrubbers (seek + volume), pointer + keyboard ---------- */
 const scrubs = [];
 function makeScrub(el, { get, set, step, label, preview }) {
-  el.innerHTML = `<div class="s-track"><i class="s-buf"></i><i class="s-fill"></i><i class="s-knob"></i></div>${preview ? `<span class="s-tip"></span>` : ""}`;
+  const title = el.classList.contains("title");
+  if (!title) el.innerHTML = `<div class="s-track"><i class="s-fill"></i><i class="s-knob"></i></div>`;
   el.tabIndex = 0;
   el.setAttribute("role", "slider");
   el.setAttribute("aria-label", label);
   const fill = el.querySelector(".s-fill"), knob = el.querySelector(".s-knob"), tip = el.querySelector(".s-tip");
   let drag = null;
   const frac = (e) => { const r = el.getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width, 0, 1); };
-  const paint = (f) => { fill.style.transform = `scaleX(${f})`; knob.style.left = f * 100 + "%"; };
+  const lit = el.querySelector(".tt-lit");
+  const paint = (f) => { if (title) { lit.parentNode.style.setProperty("--p", (f * 100).toFixed(2) + "%"); return; } fill.style.transform = `scaleX(${f})`; knob.style.left = f * 100 + "%"; };
   el.addEventListener("pointerdown", (e) => {
     if (e.button) return;
     drag = frac(e);
@@ -121,12 +126,11 @@ function makeScrub(el, { get, set, step, label, preview }) {
   });
   const s = {
     el,
-    update(buf) {
+    update() {
       if (drag !== null) return;
       const f = get();
       paint(f);
       el.setAttribute("aria-valuenow", Math.round(f * 100));
-      if (buf != null) el.querySelector(".s-buf").style.transform = `scaleX(${buf})`;
     },
   };
   scrubs.push(s);
@@ -142,16 +146,14 @@ function syncTrack() {
   $("#dock").hidden = !s;
   if (!s) { closeNP(); return; }
   const art = artOf(s), fb = fallbackOf(s);
-  $$("#dock .dk-art img, #np .np-art img, #np .np-mini img").forEach((im) => { if (im.src !== art) { im.dataset.fb = fb; im.src = art; } });
-  $$("#np .np-bg img").forEach((im) => { im.dataset.fb = fb; im.src = art; });
-  $("#dock .dk-t").textContent = s.name;
-  $("#dock .dk-a").textContent = s.artist || "Unknown artist";
-  $("#np .np-t").textContent = s.name;
-  $("#np .np-a").textContent = s.artist || "Unknown artist";
-  $("#np .np-t2").textContent = s.name;
-  $("#np .np-a2").textContent = s.artist || "Unknown artist";
-  $("#np .np-src b").textContent = player.source;
-  document.title = `${s.name}${s.artist ? " · " + s.artist : ""} — play`;
+  $$("#dock img, #np .np-art img, #np .np-thumb, #np .np-bg img").forEach((im) => { if (im.src !== art) { im.dataset.fb = fb; im.src = art; } });
+  $$(".dk-t, .np-t").forEach((e) => { e.textContent = s.name; });
+  $$(".dk-a, .np-a").forEach((e) => { e.textContent = s.artist || "Unknown artist"; });
+  $$(".title").forEach((e) => e.setAttribute("aria-label", "Seek in " + s.name));
+  $$("[data-act=like]").forEach((b) => { b.classList.toggle("on", !!s.liked); b.setAttribute("aria-pressed", String(!!s.liked)); });
+  fitTitles();
+  warmLyrics(s); warmLyrics(player.queue[player.index + 1]);
+  document.title = `${s.name}${s.artist ? ", " + s.artist : ""}`;
   accentOf(s).then((c) => {
     if (player.current !== s || c === accent) return;
     accent = c;
@@ -178,11 +180,7 @@ function syncTime() {
   $$(".t-cur").forEach((e) => { e.textContent = fmtTime(t); });
   $$(".t-dur").forEach((e) => { e.textContent = fmtTime(d); });
   $$(".t-left").forEach((e) => { e.textContent = "-" + fmtTime(Math.max(0, d - t)); });
-  const a = player.audio;
-  let buf = 0;
-  try { if (a.buffered.length && d) buf = a.buffered.end(a.buffered.length - 1) / d; } catch (e) {}
-  scrubs.forEach((s) => s.update(s.el.dataset.scrub === "seek" ? clamp(buf, 0, 1) : null));
-  $("#dock .dk-line i").style.transform = `scaleX(${d ? t / d : 0})`;
+  scrubs.forEach((x) => x.update());
 }
 function syncVolume() {
   root.classList.toggle("muted", player.muted || player.volume === 0);
@@ -191,6 +189,7 @@ function syncVolume() {
 
 /* ---------- now playing ---------- */
 let npTab = store.get("play_nptab", "lyrics");
+if (!["cover", "lyrics", "queue"].includes(npTab)) npTab = "lyrics";
 let npClosing = 0; // token of a close animation still running (0 = none)
 function openNP(tab) {
   if (!player.current) return;
@@ -204,22 +203,19 @@ function openNP(tab) {
     root.classList.add("np-open");
     const a = A();
     if (a) {
-      if (phone()) a.animate(np, { translateY: ["100%", "0%"], duration: 620, ease: spring(0.1, 620) });
-      else {
-        a.animate(np, { opacity: [0, 1], duration: 320, ease: "outQuad" });
-        a.animate(np.querySelector(".np-body"), { scale: [0.96, 1], translateY: [18, 0], duration: 700, ease: spring(0.16, 700) });
-      }
-      enter(np.querySelectorAll(".np-info, .np-seek, .np-ctrls, .np-vol"), { y: 12, step: 45, delay: 120 });
+      if (phone()) a.animate(np, { translateY: ["100%", "0%"], duration: 520, ease: spring(0, 520) });
+      else a.animate(np, { opacity: [0, 1], duration: 260, ease: "outQuad" });
     }
   }
   setTab(npTab);
-  syncTrack(); syncState(); syncTime();
+  syncTrack(); syncState(); syncTime(); fitTitles();
 }
 function closeNP() {
   const np = $("#np");
   if (np.hidden || npClosing) return;
   lyricsView && lyricsView.setVisible(false);
   root.classList.remove("np-open");
+  $$("#dock [data-act=lyrics], #dock [data-act=queue]").forEach((b) => b.classList.remove("on"));
   const a = A();
   const token = npClosing = Date.now();
   const done = () => {
@@ -236,13 +232,13 @@ function setTab(tab) {
   store.set("play_nptab", tab);
   const np = $("#np");
   np.dataset.tab = tab;
-  $$("[data-tab]", np).forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+  $$("[data-tab]", np).forEach((b) => { b.classList.toggle("on", b.dataset.tab === tab); b.setAttribute("aria-pressed", String(b.dataset.tab === tab)); });
   $("#lyrics").hidden = tab !== "lyrics";
   $("#queue").hidden = tab !== "queue";
   $$("#dock [data-act=lyrics]").forEach((b) => b.classList.toggle("on", !np.hidden && tab === "lyrics"));
   $$("#dock [data-act=queue]").forEach((b) => b.classList.toggle("on", !np.hidden && tab === "queue"));
-  if (tab === "lyrics") { lyricsView.show(player.current); lyricsView.setVisible(true); }
-  else { lyricsView.setVisible(false); renderQueue(); }
+  lyricsView.setVisible(tab === "lyrics");
+  if (tab === "lyrics") lyricsView.show(player.current); else if (tab === "queue") renderQueue();
 }
 function toggleTabFromDock(tab) {
   const np = $("#np");
@@ -257,9 +253,9 @@ function renderQueue() {
   const qrow = (s, i, isCur) => `<div class="qrow${isCur ? " cur" : ""}" data-qi="${i}">
       <img src="${esc(artOf(s))}" data-fb="${esc(fallbackOf(s))}" alt="" loading="lazy">
       <div class="q-main"><b>${esc(s.name)}</b><span>${esc(s.artist || "Unknown artist")}</span></div>
-      ${isCur ? `<span class="eq"><i></i><i></i><i></i></span>` : `<button class="iconbtn sm" data-qrm aria-label="Remove">${icon("x")}</button>`}</div>`;
+      ${isCur ? `<span class="eq"><i></i><i></i><i></i></span>` : `<button class="iconbtn" data-qup aria-label="Play next">${icon("arrow-up")}</button><button class="iconbtn" data-qrm aria-label="Remove">${icon("x")}</button>`}</div>`;
   q.innerHTML = `${cur ? `<h3 class="q-h">Now playing</h3>${qrow(cur, player.index, true)}` : ""}
-    <div class="q-h-row"><h3 class="q-h">Up next${player.shuffle ? " · shuffled" : ""}</h3>${next.length ? `<button class="txtbtn" data-qclear>Clear</button>` : ""}</div>
+    <div class="q-h-row"><h3 class="q-h">Up next${player.shuffle ? ", shuffled" : ""}</h3>${next.length ? `<button class="txtbtn" data-qclear>Clear</button>` : ""}</div>
     ${next.length ? next.map((s, j) => qrow(s, player.index + 1 + j, false)).join("") : `<p class="q-empty">Nothing queued. ${player.repeat === "all" ? "Repeat is on, so the list starts over." : ""}</p>`}`;
 }
 
@@ -267,7 +263,7 @@ function renderQueue() {
 function swipeToClose(np) {
   let y0 = null, dy = 0, t0 = 0;
   np.addEventListener("pointerdown", (e) => {
-    if (!phone() || e.target.closest(".scrub, .np-panel, button, input")) return;
+    if (!phone() || e.target.closest(".scrub, .title, .np-panel, button, input")) return;
     y0 = e.clientY; dy = 0; t0 = performance.now();
   });
   np.addEventListener("pointermove", (e) => {
@@ -290,21 +286,15 @@ function swipeToClose(np) {
   np.addEventListener("pointercancel", end);
 }
 
-/* ---------- sidebar ---------- */
+/* ---------- who is here ---------- */
 function renderUser() {
-  const u = auth.user;
-  $("#userbox").innerHTML = u
-    ? `<a class="me" href="#/settings"><span class="avatar sm">${u.pic ? `<img src="${esc(u.pic)}" alt="" referrerpolicy="no-referrer">` : esc((u.name || "?")[0])}</span><span>${esc(u.name || u.email)}</span></a>`
-    : `<button class="btn primary sm block" data-signin>Sign in</button>`;
-  const b = $("#userbox [data-signin]");
+  const u = auth.user, box = $("#userbox");
+  root.classList.toggle("guest", !!(u && u.demo));
+  box.innerHTML = u && !u.demo
+    ? `<a class="avatar" href="#/settings" aria-label="${esc(u.name || u.email || "Account")}">${u.pic ? `<img src="${esc(u.pic)}" alt="" referrerpolicy="no-referrer">` : esc((u.name || u.email || "?")[0])}</a>`
+    : `<button class="btn primary" data-signin>${u ? "Sign in to keep it" : "Sign in"}</button>`;
+  const b = box.querySelector("[data-signin]");
   if (b) b.onclick = () => auth.signIn();
-}
-function renderSidePlaylists() {
-  const el = $("#sidepls");
-  if (!auth.user || !lib.playlists.length) { el.innerHTML = ""; return; }
-  const cur = location.hash;
-  el.innerHTML = `<div class="side-h">Playlists</div>` + lib.playlists.slice(0, 30).map((p) =>
-    `<a href="#/playlist/${p.id}" class="${cur === "#/playlist/" + p.id ? "active" : ""}">${esc(p.name)}</a>`).join("");
 }
 
 /* ---------- router ---------- */
@@ -321,13 +311,13 @@ function route() {
   if (auth.mintCode) { r = "mint"; teardown = views.mintCode(v, auth.mintCode); }
   else if (/^#\/playlists\/?$/.test(hsh)) { r = "playlists"; teardown = views.playlists(v); }
   else if ((m = hsh.match(/^#\/playlist\/([a-f0-9]{24})$/i))) { r = "playlists"; teardown = views.playlist(v, m[1]); }
+  else if (/^#\/favourites\/?$/.test(hsh)) { r = "liked"; teardown = views.library(v, true); }
   else if (/^#\/settings\/?$/.test(hsh)) { r = "settings"; teardown = views.settings(v); }
   else teardown = views.library(v);
   $$("[data-route]").forEach((a) => a.classList.toggle("active", a.dataset.route === r));
-  renderSidePlaylists();
   $("#main").scrollTop = 0;
   window.scrollTo(0, 0);
-  if (!$("#np").hidden && phone()) closeNP();
+  if (!$("#np").hidden) closeNP();
 }
 
 /* ---------- drag & drop anywhere ---------- */
@@ -351,7 +341,7 @@ function dropzone() {
     if (!hasFiles(e)) return;
     e.preventDefault();
     hide();
-    if (!auth.user) return toast("Sign in to add music", { kind: "error" });
+    if (!auth.user) auth.tryIt();
     reviewUploads(e.dataTransfer.files);
   });
 }
@@ -378,6 +368,8 @@ function keys() {
     else if (k === "ArrowDown" && !t.closest(".row") && t.getAttribute("role") !== "slider") { e.preventDefault(); player.setVolume(player.volume - 0.05); }
     else if (k === "m" || k === "M") player.toggleMute();
     else if (k === "l" || k === "L") toggleTabFromDock("lyrics");
+    else if (k === "q" || k === "Q") toggleTabFromDock("queue");
+    else if ((k === "f" || k === "F") && player.current) $("#dock [data-act=like]").click();
     else if (k === "/") { const q = $("#libq"); if (q) { e.preventDefault(); q.focus(); } }
   });
 }
@@ -395,36 +387,33 @@ function wire() {
       else if (act === "shuffle") { player.toggleShuffle(); toast("Shuffle " + (player.shuffle ? "on" : "off")); }
       else if (act === "repeat") { player.cycleRepeat(); toast({ off: "Repeat off", all: "Repeat all", one: "Repeat this song" }[player.repeat]); }
       else if (act === "mute") player.toggleMute();
+      else if (act === "like") { const c = player.current; if (c) lib.update(c.id, { liked: !c.liked }).catch((er) => toast(er.message, { kind: "error" })); pulse(b); }
       else if (act === "lyrics") toggleTabFromDock("lyrics");
       else if (act === "queue") toggleTabFromDock("queue");
       return;
     }
-    if (e.target.closest("[data-open]")) return openNP();
+    if (e.target.closest("[data-open]")) return $("#np").hidden ? openNP() : closeNP();
     if (e.target.closest("[data-close-np]")) return closeNP();
     const tab = e.target.closest("#np [data-tab]");
-    if (tab) {
-      const np = $("#np");
-      // on phones the tab buttons toggle between artwork and the panel
-      if (phone() && np.classList.contains("panel-open") && npTab === tab.dataset.tab) { np.classList.remove("panel-open"); lyricsView.setVisible(false); $$("[data-tab]", np).forEach((x) => x.classList.remove("on")); return; }
-      np.classList.add("panel-open");
-      return setTab(tab.dataset.tab);
-    }
-    if (e.target.closest("[data-np-more]")) {
+    if (tab) return setTab(tab.dataset.tab);
+    const more = e.target.closest("[data-np-more]");
+    if (more) {
       const s = player.current;
-      if (s) views.songMenu(e.target.closest("[data-np-more]"), s);
+      if (s) views.songMenu(more, s, { extra: [{ label: "Lyrics timing", icon: "microphone-stage", fn: () => timingSheet(lyricsView, s) }, { label: sleep.at ? "Sleep timer, " + sleep.left() : "Sleep timer", icon: "moon", fn: () => sleepMenu(more) }, "-"] });
       return;
     }
     const qr = e.target.closest(".qrow");
     if (qr) {
       const i = +qr.dataset.qi;
       if (e.target.closest("[data-qrm]")) { player.removeAt(i); return; }
+      if (e.target.closest("[data-qup]")) { player.move(i, player.index + 1); return; }
       if (i !== player.index) player.playAt(i);
     }
     if (e.target.closest("[data-qclear]")) player.clearUpNext();
   });
   // mini-player on phones: the whole bar opens now playing
   $("#dock").addEventListener("click", (e) => {
-    if (phone() && !e.target.closest("[data-act]")) openNP();
+    if (phone() && !e.target.closest("[data-act], [data-open], .title")) openNP();
   });
 
   $$("[data-scrub=seek]").forEach((el) => makeScrub(el, {
@@ -444,13 +433,13 @@ function wire() {
   bus.on("player:time", syncTime);
   bus.on("player:volume", syncVolume);
   bus.on("player:queue", () => { if (!$("#np").hidden && npTab === "queue") renderQueue(); });
-  bus.on("playlists", renderSidePlaylists);
   bus.on("auth", (u) => {
     renderUser();
     if (u) { lib.load(); lib.loadPlaylists(); }
     else { player.reset(); lib.reset(); }
     route();
   });
+  addEventListener("resize", fitTitles); fontReady.then(fitTitles);
   bus.on("lib", () => { if (lib.status === "ready" && !player.current) player.restore(); });
   bus.on("storage:fallback", () => toast("Google Drive is offline, so these went to backup storage. They play normally.", { ms: 6000 }));
 
@@ -460,7 +449,7 @@ function wire() {
     wake.hidden = !on;
     if (on) { const a = A(); if (a) a.animate(wake, { opacity: [0, 1], translateY: [-10, 0], duration: 400, ease: spring(0.3, 400) }); }
   });
-  addEventListener("offline", () => toast("You're offline — songs you've played before still work", { ms: 5000 }));
+  addEventListener("offline", () => toast("You’re offline. Songs you’ve played before still work", { ms: 5000 }));
 
   swipeToClose($("#np"));
   window.addEventListener("hashchange", () => {
@@ -468,6 +457,19 @@ function wire() {
     route();
   });
   matchMedia("(max-width: 900px)").addEventListener("change", () => { if (!$("#np").hidden) setTab(npTab); });
+}
+
+/* ---------- sleep timer ---------- */
+const sleep = { at: 0, end: false, t: 0, left() { return this.end ? "after this song" : `${Math.max(1, Math.round((this.at - Date.now()) / 60000))} min left`; } };
+function setSleep(min) {
+  clearTimeout(sleep.t); sleep.at = 0; sleep.end = player.stopAfter = false;
+  if (min === "end") { sleep.at = 1; sleep.end = player.stopAfter = true; toast("Stops after this song"); }
+  else if (min) { sleep.at = Date.now() + min * 60000; sleep.t = setTimeout(() => { sleep.at = 0; player.fadeOut(); }, min * 60000); toast(`Stops in ${min} minutes`); }
+  else toast("Sleep timer off");
+}
+bus.on("player:slept", () => { sleep.at = 0; sleep.end = false; });
+function sleepMenu(anchor) {
+  menu(anchor, [...[15, 30, 60].map((m) => ({ label: `${m} minutes`, fn: () => setSleep(m) })), { label: "After this song", fn: () => setSleep("end") }, ...(sleep.at ? ["-", { label: "Turn off", fn: () => setSleep(0) }] : [])]);
 }
 
 function pulse(el) {
@@ -489,6 +491,7 @@ async function boot() {
   syncState();
   $("#dock").hidden = true;
   await auth.init();
+  if (!auth.user && new URLSearchParams(location.search).has("try")) auth.tryIt(true);
   renderUser();
   route();
   if (auth.user) { lib.load(); lib.loadPlaylists(); }

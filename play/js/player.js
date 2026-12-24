@@ -168,7 +168,7 @@ export const player = {
     this.mediaMeta();
     try { audio.pause(); } catch (e) {}
 
-    const blob = await cache.get(song.id);
+    const blob = api.demo ? await api.demo.blob(song.id) : await cache.get(song.id);
     if (token !== this._loadToken) return; // user skipped while we looked
     if (this._objUrl) { URL.revokeObjectURL(this._objUrl); this._objUrl = null; }
     if (blob) {
@@ -241,7 +241,21 @@ export const player = {
     if (audio.currentTime > 3 || this.index <= 0) { this.seekTo(0); if (!this.isPlaying) this.play(); return; }
     this.playAt(this.index - 1);
   },
-  onEnded() { this.next(true); },
+  onEnded() {
+    if (this.stopAfter) { this.stopAfter = false; this.set("paused"); audio.currentTime = 0; bus.emit("player:slept"); return; }
+    this.next(true);
+  },
+  /** sleep timer: down over four seconds, then pause with the volume put back */
+  fadeOut() {
+    const v = this.volume, t0 = performance.now();
+    const step = () => {
+      const p = Math.min(1, (performance.now() - t0) / 4000);
+      audio.volume = v * (1 - p);
+      if (p < 1) return setTimeout(step, 60);
+      this.pause(); audio.volume = this.volume; bus.emit("player:slept");
+    };
+    step();
+  },
   seekTo(sec) {
     if (!audio.src) { this._pendingSeek = sec; bus.emit("player:time", this); return; }
     const d = audio.duration || (this.current && this.current.duration) || 0;
@@ -310,7 +324,7 @@ export const player = {
 
   /** after a real listen, keep a copy for instant/offline replays (one at a time) */
   async fillCache(song) {
-    if (song._cached || this._filling || (navigator.connection && navigator.connection.saveData)) return;
+    if (api.demo || song._cached || this._filling || (navigator.connection && navigator.connection.saveData)) return;
     if (await cache.has(song.id)) { song._cached = true; return; }
     this._filling = true;
     try {
@@ -335,10 +349,11 @@ export const player = {
     store.set("play_prefs", { volume: this.volume, shuffle: this.shuffle, repeat: this.repeat });
     clearTimeout(this._prefT);
     this._prefT = setTimeout(() => {
-      if (api.token) api.put("/api/preferences", { preferences: { volume: this.volume, shuffle: this.shuffle, repeat: this.repeat } }).catch(() => {});
+      if (api.token && !api.demo) api.put("/api/preferences", { preferences: { volume: this.volume, shuffle: this.shuffle, repeat: this.repeat } }).catch(() => {});
     }, 1500);
   },
   saveSession() {
+    if (api.demo) return;
     if (!this.current) return store.del("play_session");
     store.set("play_session", {
       ids: this.queue.map((s) => s.id).slice(0, 500),
@@ -349,7 +364,7 @@ export const player = {
   },
   /** after the library loads: put the last queue back, paused at the same second */
   restore() {
-    if (this.current) return;
+    if (this.current || api.demo) return;
     const s = store.get("play_session");
     if (!s || !Array.isArray(s.ids)) return;
     const songs = s.ids.map((id) => lib.byId(id)).filter(Boolean);
@@ -369,7 +384,7 @@ export const player = {
   reset() {
     this.stop();
     this.queue = []; this.index = -1; this.original = null;
-    store.del("play_session");
+    if (!api.demo) store.del("play_session");
     bus.emit("player:queue", this);
     bus.emit("player:track", this);
   },

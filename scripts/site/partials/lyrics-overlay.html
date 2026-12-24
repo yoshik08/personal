@@ -1,51 +1,24 @@
-<!-- synced lyrics overlay -->
+<!-- synced lyrics overlay: the wall from yoshik.xyz/lyrics (wall.js), word by word, or line by line without word timing -->
 <div class="lyrics-overlay" id="lyricsOverlay" aria-hidden="true">
   <div class="lyrics-bg" id="lyricsBg"></div>
-  <div class="lyrics-vignette"></div>
+  <div class="lyrics-light"></div>
+  <div class="lyrics-wall" id="lyricsKaraokeView"><div id="karaokeStage"></div></div>
+  <div class="lyrics-plain" id="lyricsClassicView" style="display:none"><div class="lyrics-lines" id="lyricsLines"></div></div>
+  <p class="lyrics-hint" id="lyricsHint" role="status"></p>
   <div class="lyrics-controls" id="lyricsControls">
     <div class="sync-group" id="syncGroup">
-      <button class="sync-nudge" id="syncMinus" data-hover aria-label="lyrics later by 50ms" title="Lyrics later (−50ms)">−</button>
-      <button class="sync-btn" id="syncBtn" data-hover aria-label="resync lyrics" title="Resync (S)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg><span id="syncLabel">Sync</span></button>
-      <button class="sync-nudge" id="syncPlus" data-hover aria-label="lyrics earlier by 50ms" title="Lyrics earlier (+50ms)">+</button>
+      <button class="sync-nudge" id="syncMinus" data-hover aria-label="Words later" title="Words later">−</button>
+      <button class="sync-btn" id="syncBtn" data-hover title="Resync (S). Hold to reset"><span id="syncLabel">Sync</span></button>
+      <button class="sync-nudge" id="syncPlus" data-hover aria-label="Words earlier" title="Words earlier">+</button>
     </div>
-    <button class="karaoke-toggle hp-toggle" id="hpToggle" data-hover aria-pressed="false" title="Bluetooth headphones: show lyrics 225ms later to match the audio delay (H)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg><span>Headphones</span></button>
-    <button class="karaoke-toggle" id="karaokeToggle" data-hover aria-label="toggle karaoke mode" title="Karaoke Mode (K)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg> Karaoke</button>
-    <button class="lyrics-close" id="lyricsClose" data-hover aria-label="close lyrics">✕</button>
+    <button class="hp-toggle" id="hpToggle" data-hover aria-pressed="false" title="Bluetooth headphones: shows the words 225 ms later (H)">Headphones</button>
+    <button id="karaokeToggle" hidden></button>
+    <button class="lyrics-close" id="lyricsClose" data-hover aria-label="Close lyrics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
-
-  <!-- classic view -->
-  <div class="lyrics-body" id="lyricsClassicView">
-    <div class="lyrics-side">
-      <img id="lyricsArt" alt="">
-      <div class="lyrics-side-text">
-        <p class="lyrics-title"><a id="lyricsTitle" target="_blank" rel="noopener"></a></p>
-        <p class="lyrics-artist" id="lyricsArtist"></p>
-      </div>
-      <div class="lyrics-progress"><i id="lyricsProg"></i></div>
-    </div>
-    <div class="lyrics-lines" id="lyricsLines"></div>
+  <div class="lyrics-foot">
+    <img id="lyricsArt" alt="">
+    <div><a id="lyricsTitle" target="_blank" rel="noopener"></a><span id="lyricsArtist"></span></div>
+    <a class="lyrics-more" href="/lyrics">Lyrics for any song</a>
+    <div class="lyrics-progress"><i id="lyricsProg"></i></div>
   </div>
-
-  <!-- karaoke view: per-word, verci-style (karaoke.js) -->
-  <div class="lyrics-karaoke" id="lyricsKaraokeView" style="display: none;">
-    <div class="vk" id="karaokeStage" data-style="visual"><div class="vk-glow"></div><div class="vk-world" id="vkWorld"></div></div>
-    <div class="vk-meta"><img id="kTopCover" alt=""><div><b id="kTopTitle"></b><span id="kTopArtist"></span></div></div>
-    <div class="vk-prog"><i id="kTopProg"></i></div>
-    <div class="vk-settings" id="vkSettings">
-      <div class="vk-seg" role="group" aria-label="karaoke style">
-        <button data-s="ship" aria-pressed="false">Ship</button>
-        <button data-s="fisheye" aria-pressed="false">Fisheye</button>
-        <button data-s="fisheye-visual" aria-pressed="false">Fisheye Visual</button>
-        <button data-s="visual" aria-pressed="true">Visual</button>
-      </div>
-      <div class="vk-colors">
-        <label><input type="color" data-c="lyric" value="#ffffff" aria-label="lyric colour"><span>lyric</span></label>
-        <label><input type="color" data-c="highlight" value="#ff3d8b" aria-label="highlight colour"><span>highlight</span></label>
-        <label><input type="color" data-c="secondary" value="#d6906c" aria-label="secondary colour"><span>secondary</span></label>
-      </div>
-      <button class="vk-reset" id="vkReset" type="button">reset</button>
-    </div>
-  </div>
-
-  <p class="lyrics-hint" id="lyricsHint"></p>
 </div>

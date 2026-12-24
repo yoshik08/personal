@@ -14,8 +14,8 @@
 <link rel="preload" href="/assets/fonts/text.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/room/letters.png" as="image">
 <link rel="stylesheet" href="/site.css?v=40a438be">
-<link rel="stylesheet" href="/karaoke.css?v=f93ccb33">
-<link rel="stylesheet" href="/lyrics.css?v=3b9eb1c4">
+<link rel="stylesheet" href="/wall.css?v=f4f7d549">
+<link rel="stylesheet" href="/lyrics.css?v=7160e01a">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yoshik.xyz/">
 <meta property="og:title" content="yoshik">
@@ -76,7 +76,7 @@
   <h2 class="sr">Notely</h2><p class="cov-l">Handwriting on an endless page, in the browser, made for Apple Pencil.</p>
 </article></div>
     <div class="trade covers" data-n="4"><article class="cell" style="--c:#a7f03c" data-on="Web" data-made="JavaScript|WebAssembly|Vite|Google Drive API">
-  <a class="cov" href="/projects/gba" data-slug="gba"><span class="ti" aria-hidden="true"><span class="ln">GBA</span></span><div class="win"><video class="m" src="/assets/work/gba/cover.mp4?v=5aa0ba" poster="/assets/work/gba/cover.webp?v=8223fb" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></a>
+  <a class="cov" href="/projects/gba" data-slug="gba"><span class="ti" aria-hidden="true"><span class="ln">GBA</span></span><div class="win"><video class="m" src="/assets/work/gba/cover.mp4?v=94502d" poster="/assets/work/gba/cover.webp?v=1aee80" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></a>
   <h2 class="sr">GBA</h2><p class="cov-l">A Game Boy Advance in a browser tab, with saves that follow you to every device.</p>
 </article>
 <article class="cell" style="--c:#4fd98a" data-on="Web|Game" data-made="TypeScript|WebGL|Web Audio">
@@ -84,12 +84,12 @@
   <h2 class="sr">MEADOW</h2><p class="cov-l">A quiet, endless 2D nature world where every sprite and sound is made by code.</p>
 </article>
 <article class="cell" style="--c:#8f9bff" data-on="Web" data-made="JavaScript|Node.js|Express|MongoDB">
-  <a class="cov" href="/projects/play" data-slug="play"><span class="ti" aria-hidden="true"><span class="ln">Play</span></span><div class="win"><video class="m" src="/assets/work/play/cover.mp4?v=eab945" poster="/assets/work/play/cover.webp?v=eec04f" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></a>
-  <h2 class="sr">Play</h2><p class="cov-l">A private music library for the songs no streaming service has.</p>
+  <a class="cov" href="/projects/play" data-slug="play"><span class="ti" aria-hidden="true"><span class="ln">Play</span></span><div class="win"><video class="m" src="/assets/work/play/cover.mp4?v=53d6ab" poster="/assets/work/play/cover.webp?v=1c8b6f" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></a>
+  <h2 class="sr">Play</h2><p class="cov-l">A private library for the songs you own, with the words on the wall as they are sung.</p>
 </article>
 <article class="cell" style="--c:#ff3d8b" data-on="Web" data-made="JavaScript|Spotify API|Vercel Functions">
-  <a class="cov" href="/projects/lyrics" data-slug="lyrics"><span class="ti" aria-hidden="true"><span class="ln">Lyrics</span></span><div class="win"><video class="m" src="/assets/work/lyrics/cover.mp4?v=59f201" poster="/assets/work/lyrics/cover.webp?v=245d04" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></a>
-  <h2 class="sr">Lyrics</h2><p class="cov-l">Whatever you play on Spotify, sung along word by word on a big screen.</p>
+  <a class="cov" href="/projects/lyrics" data-slug="lyrics"><span class="ti" aria-hidden="true"><span class="ln">Lyrics</span></span><div class="win"><video class="m" src="/assets/work/lyrics/cover.mp4?v=db972f" poster="/assets/work/lyrics/cover.webp?v=4f4aea" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></a>
+  <h2 class="sr">Lyrics</h2><p class="cov-l">Search a song and read it, or connect Spotify and watch every word light up as it is sung.</p>
 </article></div>
     <p class="rows-more"><a class="more" href="/projects"><span class="living" data-living="All 19 projects" aria-hidden="true">All 19 projects</span><span class="sr">All 19 projects</span></a></p>
   </section>
@@ -101,60 +101,33 @@
   <a class="foot-mail" href="mailto:me@yoshik.xyz" aria-label="me@yoshik.xyz"><span class="living" data-living="me@yoshik.xyz" aria-hidden="true">me@yoshik.xyz</span></a>
   <div class="foot-r"><nav aria-label="Elsewhere"><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/a-yoshik-212a75362/" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/yoshik767" target="_blank" rel="noopener">X</a><a href="https://www.instagram.com/yoshik767/" target="_blank" rel="noopener">Instagram</a><a href="https://discord.com/users/746561388612157460" target="_blank" rel="noopener">Discord</a></nav></div>
 </footer>
-<!-- synced lyrics overlay -->
+<!-- synced lyrics overlay: the wall from yoshik.xyz/lyrics (wall.js), word by word, or line by line without word timing -->
 <div class="lyrics-overlay" id="lyricsOverlay" aria-hidden="true">
   <div class="lyrics-bg" id="lyricsBg"></div>
-  <div class="lyrics-vignette"></div>
+  <div class="lyrics-light"></div>
+  <div class="lyrics-wall" id="lyricsKaraokeView"><div id="karaokeStage"></div></div>
+  <div class="lyrics-plain" id="lyricsClassicView" style="display:none"><div class="lyrics-lines" id="lyricsLines"></div></div>
+  <p class="lyrics-hint" id="lyricsHint" role="status"></p>
   <div class="lyrics-controls" id="lyricsControls">
     <div class="sync-group" id="syncGroup">
-      <button class="sync-nudge" id="syncMinus" data-hover aria-label="lyrics later by 50ms" title="Lyrics later (−50ms)">−</button>
-      <button class="sync-btn" id="syncBtn" data-hover aria-label="resync lyrics" title="Resync (S)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg><span id="syncLabel">Sync</span></button>
-      <button class="sync-nudge" id="syncPlus" data-hover aria-label="lyrics earlier by 50ms" title="Lyrics earlier (+50ms)">+</button>
+      <button class="sync-nudge" id="syncMinus" data-hover aria-label="Words later" title="Words later">−</button>
+      <button class="sync-btn" id="syncBtn" data-hover title="Resync (S). Hold to reset"><span id="syncLabel">Sync</span></button>
+      <button class="sync-nudge" id="syncPlus" data-hover aria-label="Words earlier" title="Words earlier">+</button>
     </div>
-    <button class="karaoke-toggle hp-toggle" id="hpToggle" data-hover aria-pressed="false" title="Bluetooth headphones: show lyrics 225ms later to match the audio delay (H)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg><span>Headphones</span></button>
-    <button class="karaoke-toggle" id="karaokeToggle" data-hover aria-label="toggle karaoke mode" title="Karaoke Mode (K)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg> Karaoke</button>
-    <button class="lyrics-close" id="lyricsClose" data-hover aria-label="close lyrics">✕</button>
+    <button class="hp-toggle" id="hpToggle" data-hover aria-pressed="false" title="Bluetooth headphones: shows the words 225 ms later (H)">Headphones</button>
+    <button id="karaokeToggle" hidden></button>
+    <button class="lyrics-close" id="lyricsClose" data-hover aria-label="Close lyrics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
-
-  <!-- classic view -->
-  <div class="lyrics-body" id="lyricsClassicView">
-    <div class="lyrics-side">
-      <img id="lyricsArt" alt="">
-      <div class="lyrics-side-text">
-        <p class="lyrics-title"><a id="lyricsTitle" target="_blank" rel="noopener"></a></p>
-        <p class="lyrics-artist" id="lyricsArtist"></p>
-      </div>
-      <div class="lyrics-progress"><i id="lyricsProg"></i></div>
-    </div>
-    <div class="lyrics-lines" id="lyricsLines"></div>
+  <div class="lyrics-foot">
+    <img id="lyricsArt" alt="">
+    <div><a id="lyricsTitle" target="_blank" rel="noopener"></a><span id="lyricsArtist"></span></div>
+    <a class="lyrics-more" href="/lyrics">Lyrics for any song</a>
+    <div class="lyrics-progress"><i id="lyricsProg"></i></div>
   </div>
-
-  <!-- karaoke view: per-word, verci-style (karaoke.js) -->
-  <div class="lyrics-karaoke" id="lyricsKaraokeView" style="display: none;">
-    <div class="vk" id="karaokeStage" data-style="visual"><div class="vk-glow"></div><div class="vk-world" id="vkWorld"></div></div>
-    <div class="vk-meta"><img id="kTopCover" alt=""><div><b id="kTopTitle"></b><span id="kTopArtist"></span></div></div>
-    <div class="vk-prog"><i id="kTopProg"></i></div>
-    <div class="vk-settings" id="vkSettings">
-      <div class="vk-seg" role="group" aria-label="karaoke style">
-        <button data-s="ship" aria-pressed="false">Ship</button>
-        <button data-s="fisheye" aria-pressed="false">Fisheye</button>
-        <button data-s="fisheye-visual" aria-pressed="false">Fisheye Visual</button>
-        <button data-s="visual" aria-pressed="true">Visual</button>
-      </div>
-      <div class="vk-colors">
-        <label><input type="color" data-c="lyric" value="#ffffff" aria-label="lyric colour"><span>lyric</span></label>
-        <label><input type="color" data-c="highlight" value="#ff3d8b" aria-label="highlight colour"><span>highlight</span></label>
-        <label><input type="color" data-c="secondary" value="#d6906c" aria-label="secondary colour"><span>secondary</span></label>
-      </div>
-      <button class="vk-reset" id="vkReset" type="button">reset</button>
-    </div>
-  </div>
-
-  <p class="lyrics-hint" id="lyricsHint"></p>
 </div>
 
 <script type="module" src="/js/site.js?v=a7acd461"></script>
-<script src="/karaoke.js?v=a1665e4d" defer></script>
-<script src="/live.js?v=0d671e58" defer></script>
+<script src="/wall.js?v=c3a6c3c0" defer></script>
+<script src="/live.js?v=9b81d050" defer></script>
 </body>
 </html>

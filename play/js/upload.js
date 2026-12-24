@@ -131,7 +131,7 @@ export function pickCover(title, artist, current) {
       const d = await api.get("/api/search?q=" + encodeURIComponent(q), { timeout: 20000 }).catch(() => ({ tracks: [] }));
       const seen = new Set();
       const ts = (d.tracks || []).filter((t) => t.albumArt && !seen.has(t.albumArt) && seen.add(t.albumArt)).slice(0, 12);
-      if (!ts.length) { grid.innerHTML = `<div class="cover-empty">No artwork found — try different words</div>`; return; }
+      if (!ts.length) { grid.innerHTML = `<div class="cover-empty">No artwork found. Try different words</div>`; return; }
       grid.innerHTML = ts.map((t, i) => `<button class="cover-opt${t.albumArt === current ? " sel" : ""}" data-i="${i}">
         <img src="${esc(t.albumArt)}" alt="" loading="lazy"><span>${esc(t.album || t.title)}</span><small>${esc(t.artist)}</small></button>`).join("");
       grid.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => {
@@ -150,13 +150,13 @@ export function pickCover(title, artist, current) {
 export async function reviewUploads(fileList) {
   const files = [...fileList].filter(isAudioFile);
   const skipped = fileList.length - files.length;
-  if (skipped) toast(plural(skipped, "file") + " skipped — not audio", { kind: "error" });
+  if (skipped) toast(plural(skipped, "file") + " skipped, not audio", { kind: "error" });
   if (!files.length) return;
-  if (!api.token) return toast("Sign in to add music", { kind: "error" });
+  if (!api.token && !api.demo) return toast("Sign in to add music", { kind: "error" });
 
   const items = files.slice(0, 50).map((f, i) => ({ key: i, file: f, title: "", artist: "", album: "", artworkUrl: "", duration: 0, ready: false }));
   const s = sheet(`<h3 class="sheet-title">Add ${plural(items.length, "song")}</h3>
-    <p class="sheet-text">Check the names — they're used to find artwork and lyrics.</p>
+    <p class="sheet-text">The names are used to find the cover and the lyrics.</p>
     <div class="rv-list">${items.map((it) => `<div class="rv" data-k="${it.key}">
       <button class="rv-art" title="Change artwork"><img alt="" src="${genArt(it.file.name)}"><span class="rv-spin"></span></button>
       <div class="rv-fields">
@@ -257,7 +257,6 @@ async function runQueue() {
       job.progress = 1;
       job.fallback = !!song.storedFallback;
       lib.upsert(song);
-      api.post(`/api/songs/${song.id}/lyrics/refresh`).catch(() => {});
     } catch (e) {
       job.status = "error";
       job.error = e.message;

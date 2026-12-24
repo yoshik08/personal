@@ -41,13 +41,13 @@
      gradually over ~5s (no visible jump), large drift/seek hard-resets. */
 /* core math, pasted into script.js section 10b (ES5) */
 var SYNC = { POLL_MS: 3500, OPEN_POLL_MS: 2000,
-             SNAP_MS: 120, IGNORE_MS: 15, SLEW_MS: 150, WINDOW: 4 };
+             SNAP_MS: 450, IGNORE_MS: 8, SLEW_MS: 700, WINDOW: 12 };
 function createPlaybackClock(nowFn) {
   nowFn = nowFn || function () { return performance.now(); };
   var baseMs = 0, basePerf = 0, playing = false, corrMs = 0, corrStart = 0;
   function get(now) {
     var pos = baseMs + (playing ? now - basePerf : 0);
-    if (corrMs) { var e = now - corrStart; if (e >= SYNC.SLEW_MS) corrMs = 0; else pos += corrMs * (1 - e / SYNC.SLEW_MS); }
+    if (corrMs) { var e = now - corrStart; if (e >= SYNC.SLEW_MS) corrMs = 0; else { var q = 1 - e / SYNC.SLEW_MS; pos += corrMs * q * q; } }
     return pos;
   }
   return {
@@ -76,15 +76,14 @@ function sampleFrom(d, tSend, tArrive) {
 }
 /* freshest-sample envelope: Spotify's progress_ms is only ever stale (late), never early,
    so among recent good samples the one projecting furthest is the least stale */
-function envelopeTarget(win, now) {
-  var minUnc = Infinity, best = -Infinity, i;
-  for (i = 0; i < win.length; i++) minUnc = Math.min(minUnc, win[i].unc);
-  for (i = 0; i < win.length; i++) {
-    if (win[i].unc > 2 * minUnc + 20) continue;
-    best = Math.max(best, win[i].pos + (now - win[i].at));
+  function envelopeTarget(win, now) {
+    var minUnc = Infinity, est = [], i;
+    for (i = 0; i < win.length; i++) minUnc = Math.min(minUnc, win[i].unc);
+    for (i = 0; i < win.length; i++) if (win[i].unc <= 2 * minUnc + 20) est.push(win[i].pos + (now - win[i].at));
+    est.sort(function (a, b) { return b - a; });
+    /* with enough samples, the two freshest are averaged so that one odd answer can not pull the clock ahead */
+    return est.length >= 5 ? (est[0] + est[1]) / 2 : est[0];
   }
-  return best;
-}
 
   /* lyric index lookup: advance forward from the hint when playing normally
      (O(1) amortized), binary search when seeking backward */
@@ -744,7 +743,7 @@ function envelopeTarget(win, now) {
   var lyrLeadMs = 0;
   var kLeadMs = 150;
   try {
-    if (localStorage.getItem("lyrLeadV") !== "4") {
+    if (localStorage.getItem("lyrLeadV") !== "5") {
       /* clean slate: scrolling over the sync pill used to shift and save these silently
          (±25-50ms per wheel tick, one trackpad swipe = a second or more), so saved values
          from before this fix cannot be trusted */
@@ -754,11 +753,11 @@ function envelopeTarget(win, now) {
         if (/^(kLead|lLead|lyrLead):/.test(lk) || lk === "kLeadMs" || lk === "lyrLeadMs") stale.push(lk);
       }
       stale.forEach(function (k) { localStorage.removeItem(k); });
-      localStorage.setItem("lyrLeadV", "4");
+      localStorage.setItem("lyrLeadV", "5");
     }
   } catch (e) {}
   var karaokeMode = false;
-  try { karaokeMode = localStorage.getItem("karaokeMode") === "true"; } catch(e) {}
+  karaokeMode = true; /* always the wall; the plain list is only for lyrics without any timing */
   var karaokePref = karaokeMode; /* the user's choice; forced-off for word-less songs doesn't change it */
   /* bluetooth headphones play audio late (codec + radio buffering; spotify reports the app's position,
      not what reaches your ears). this is a manual toggle, OFF by default: -225ms is the value measured
@@ -834,31 +833,22 @@ function envelopeTarget(win, now) {
     };
     img.src = imgSrc;
   }
+  function paintCover(c) {
+    var st = lyricsOverlay.style, hue = function (k) { return k[0] + " " + k[1] + "% " + k[2] + "%"; };
+    for (var n in c.ink) st.setProperty("--" + n, c.ink[n]);
+    st.setProperty("--b1", hue(c.a)); st.setProperty("--b2", hue(c.b));
+  }
   function paintDominantColors(img) {
-    {
-      var cvs = document.createElement("canvas");
-      var ctx = cvs.getContext("2d", { willReadFrequently: true });
-      cvs.width = 16; cvs.height = 16;
-      ctx.drawImage(img, 0, 0, 16, 16);
-      var data = ctx.getImageData(0, 0, 16, 16).data;
-      var r=0, g=0, b=0, count=0;
-      for(var i=0; i<data.length; i+=4) {
-        if(data[i+3] < 100) continue;
-        r += data[i]; g += data[i+1]; b += data[i+2]; count++;
-      }
-      if(count > 0) {
-        r = Math.floor(r/count); g = Math.floor(g/count); b = Math.floor(b/count);
-        var hsl = rgbToHsl(r,g,b);
-        var bgHue = hsl[0];
-        var bgSat = Math.max(30, Math.min(hsl[1] * 1.2, 90));
-        var bgLum = Math.max(15, Math.min(hsl[2] * 0.8, 25));
-        var bgLighter = Math.min(bgLum + 12, 40);
-        lyricsBg.style.setProperty("--lyr-bg-gradient", "linear-gradient(135deg, hsla(" + bgHue + ", " + bgSat + "%, " + bgLum + "%, 0.8), hsla(" + ((bgHue+30)%360) + ", " + bgSat + "%, " + Math.max(5, bgLum-5) + "%, 0.9), #000)");
-        lyricsOverlay.style.setProperty("--k-inactive", "hsl(" + bgHue + "," + Math.max(10, bgSat - 20) + "%," + Math.min(bgLum + 15, 60) + "%)");
-        var accHue = (bgHue + 180) % 360;
-        lyricsOverlay.style.setProperty("--k-accent", "hsl(" + accHue + ", 100%, 65%)");
-      }
-    }
+    var n = 28, cvs = document.createElement("canvas"), ctx = cvs.getContext("2d", { willReadFrequently: true });
+    cvs.width = cvs.height = n; ctx.drawImage(img, 0, 0, n, n);
+    var d = ctx.getImageData(0, 0, n, n).data, bins = [], i;
+    for (i = 0; i < 24; i++) bins.push([0, 0, 0]);
+    for (i = 0; i < d.length; i += 4) { var h = rgbToHsl(d[i], d[i + 1], d[i + 2]), w = Math.pow(h[1] / 100, 1.5) * (1 - Math.abs(h[2] - 52) / 60); if (w > 0.02) { var b = bins[Math.floor(h[0] / 15) % 24]; b[0] += w; b[1] += w * h[1]; b[2] += w * h[0]; } }
+    var best = function (far) { var k = -1; bins.forEach(function (b, q) { if (far != null) { var a = Math.abs(q * 15 - far); if (Math.min(a, 360 - a) < 40) return; } if (b[0] > 1 && (k < 0 || b[0] > bins[k][0])) k = q; }); return k < 0 ? null : [bins[k][2] / bins[k][0], bins[k][1] / bins[k][0]]; };
+    var one = best(null), two = one && (best(one[0]) || [(one[0] + 28) % 360, one[1] * 0.7]);
+    var hex = function (h, s, l) { s /= 100; l /= 100; var f = function (k) { k = (k + h / 30) % 12; var v = l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return ("0" + Math.round(v * 255).toString(16)).slice(-2); }; return "#" + f(0) + f(8) + f(4); };
+    if (!one) paintCover({ ink: { lyric: "#ffffff", highlight: "#ffffff", secondary: "#a8a8a8" }, a: [0, 0, 24], b: [0, 0, 16] });
+    else paintCover({ ink: { lyric: "#ffffff", highlight: hex(one[0], Math.max(62, Math.min(96, one[1] * 1.15)), 63), secondary: hex(two[0], Math.max(38, Math.min(80, two[1])), 70) }, a: [Math.round(one[0]), Math.round(Math.max(45, one[1])), 33], b: [Math.round(two[0]), Math.round(Math.max(40, two[1])), 32] });
   }
 
   /* ---------- karaoke engine (karaoke.js) ---------- */
@@ -868,41 +858,23 @@ function envelopeTarget(win, now) {
     for (var i = 0; i < parts.length; i++) frag.appendChild(toAppleEmoji(parts[i]));
     return frag;
   }
+  /* the wall takes words, or whole lines when a song has no word timing */
   var vk = null;
-  (function initVK() {
-    if (!window.ykVK || !karaokeStage) return;
-    vk = ykVK.create(karaokeStage, {
-      reduced: function () { return !motionOK() || window.matchMedia("(prefers-reduced-motion: reduce)").matches; },
-      iconKey: function (t) { return emojiFor(t); },
-      iconNode: emojiNode
-    });
-    var DEF = { lyric: "#ffffff", highlight: "#ff3d8b", secondary: "#d6906c" };
-    var saved = {};
-    try { saved = JSON.parse(localStorage.getItem("vkSettings") || "{}"); } catch (e) {}
-    var st = { style: saved.style || "visual", colors: Object.assign({}, DEF, saved.colors) };
-    var bar = document.getElementById("vkSettings");
-    function paint() {
-      vk.setStyle(st.style); vk.setColors(st.colors);
-      if (bar) {
-        [].forEach.call(bar.querySelectorAll("[data-s]"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-s") === st.style ? "true" : "false"); });
-        [].forEach.call(bar.querySelectorAll("[data-c]"), function (i) { i.value = st.colors[i.getAttribute("data-c")]; });
-      }
-      try { localStorage.setItem("vkSettings", JSON.stringify(st)); } catch (e) {}
-    }
-    window.__vkSetStyle = function (name) { st.style = name; paint(); };
-    if (bar) {
-      bar.addEventListener("click", function (e) {
-        var b = e.target.closest("[data-s]");
-        if (b) { st.style = b.getAttribute("data-s"); paint(); }
-        if (e.target.closest("#vkReset")) { st = { style: "visual", colors: Object.assign({}, DEF) }; paint(); }
-      });
-      bar.addEventListener("input", function (e) {
-        var c = e.target.getAttribute && e.target.getAttribute("data-c");
-        if (c) { st.colors[c] = e.target.value; paint(); }
-      });
-    }
-    paint();
-  })();
+  if (window.ykWall && karaokeStage) {
+    var wall = ykWall.create(karaokeStage, { reduced: function () { return !motionOK(); } });
+    vk = {
+      setWords: function (list) {
+        var L = [], by = null;
+        list.forEach(function (w) {
+          if (w.whole) { L.push({ time: w.start, end: w.end, text: w.text }); return; }
+          if (!by || by.li !== w.lineIdx) { by = { li: w.lineIdx, time: w.start, words: [] }; L.push(by); }
+          by.words.push({ text: w.text, start: w.start, end: w.end });
+        });
+        wall.set(L);
+      },
+      update: wall.update, clear: wall.clear, resize: wall.resize
+    };
+  }
 
   var hpToggle = document.getElementById("hpToggle");
   function paintHeadphones() {
@@ -944,7 +916,7 @@ function envelopeTarget(win, now) {
     lyricsOverlay.classList.toggle("karaoke-mode", karaokeMode);
     resetKIdle();
     lyricsClassicView.style.display = karaokeMode ? "none" : "";
-    lyricsKaraokeView.style.display = karaokeMode ? "flex" : "none";
+    lyricsKaraokeView.style.display = karaokeMode ? "" : "none";
     if (!karaokeMode) {
       setLyricsPadding();
     } else {
@@ -953,7 +925,6 @@ function envelopeTarget(win, now) {
     }
     if (typeof updateSyncLabel !== "undefined") updateSyncLabel();
   }
-  karaokeToggle.addEventListener("click", toggleKaraokeMode);
 
   var syncBtn = document.getElementById("syncBtn");
   var syncLabel = document.getElementById("syncLabel");
@@ -977,15 +948,19 @@ function envelopeTarget(win, now) {
   document.getElementById("syncPlus").addEventListener("click", function() { nudgeSync(50); });
   document.getElementById("syncMinus").addEventListener("click", function() { nudgeSync(-50); });
   
-  /* karaoke lead by word source: apple syllable timings are exact; the others carry the
-     provider bias this code has always applied. used whenever a track has no custom offset. */
+  /* how early or late each source is, in ms, measured on 24 songs against Apple's own syllable timings (Dec 2026):
+     NetEase words +40, KuGou words -80, Deezer words +130; LRCLIB lines +40, lrcmux +90, NetEase +120. A source that
+     runs late is shown that much sooner. SEE_MS covers the frame it takes to paint. */
+  var SEE_MS = 35;
+  function bias(src, words) {
+    src = String(src || "").toLowerCase();
+    if (src === "apple") return 0;
+    if (words) return src === "netease" ? 40 : src === "kugou" ? -80 : 130;
+    return src === "lrclib" ? 40 : src === "netease" ? 120 : 90;
+  }
   function autoKLead(key) {
-    var entry = lyrStore.get(key || spState.key);
-    var p = entry ? entry.calibProvider : null;
-    if (p === "netease") return -400;
-    if (p === "kugou") return -100;
-    if (p === "apple") return 0;
-    return 150;
+    var e = lyrStore.get(key || spState.key); if (!e) return SEE_MS;
+    return SEE_MS + (e.wordLines ? bias(e.wordProvider || e.calibProvider || e.wordSource, true) : bias(e.lineSource, false));
   }
   /* resting label: "Sync" when on auto, the offset itself (tinted) when this track is nudged,
      so a shifted song can never look normal */
@@ -994,7 +969,7 @@ function envelopeTarget(win, now) {
     var v = userOffset();
     syncBtn.classList.toggle("custom", custom);
     syncBtn.title = custom ? "Offset for this song (hold to reset)" : "Resync (S)";
-    return custom ? (v >= 0 ? "+" : "") + v + "ms" : (karaokeMode ? "K Sync" : "Sync");
+    return custom ? (v >= 0 ? "+" : "") + v + "ms" : ("Sync");
   }
   /* what the pill shows: your tweak on top of the automatic lead (+50 means "50ms earlier") */
   function userOffset() { return karaokeMode ? kLeadMs - autoKLead() : lyrLeadMs; }
@@ -1051,7 +1026,7 @@ function envelopeTarget(win, now) {
   });
 
   function renderSynced(lines, wordLines, durationMs) {
-    lyricsHint.textContent = "";
+    lyricsHint.textContent = ""; lyricsHint.classList.remove("low");
     lyricsLines.innerHTML = "";
     karaokeWordList = [];
     var frag = document.createDocumentFragment();
@@ -1102,25 +1077,16 @@ function envelopeTarget(win, now) {
       });
     });
 
-    var seenSongEmojis = {};
-    karaokeWordList.forEach(function(kw) {
-      var se = emojiFor(kw.text);
-      if (se && !seenSongEmojis[se]) {
-        seenSongEmojis[se] = true;
-        var sMatches = (EMOJI_REGEX && se.match(EMOJI_REGEX)) || [se];
-        for (var smi = 0; smi < sMatches.length; smi++) {
-          preloadEmoji(sMatches[smi]);
-        }
-      }
-    });
+    if (!anyHasWords) lines.forEach(function (ln, i) { var nx = lines[i + 1]; if (ln.text) karaokeWordList.push({ start: ln.time, end: nx ? nx.time : ln.time + 6000, text: ln.text, lineIdx: i, whole: true }); });
     if (vk) { vk.setWords(karaokeWordList); kSnapNext = true; }
 
-    updateKaraokeToggle(anyHasWords);
+    updateKaraokeToggle(karaokeWordList.length > 0);
     setLyricsPadding();
   }
 
   function renderPlain(plain) {
-    lyricsHint.textContent = "unsynced lyrics";
+    lyricsHint.textContent = "These words have no timing";
+    lyricsHint.classList.add("low");
     lyricsLines.innerHTML = "";
     karaokeWordList = [];
     updateKaraokeToggle(false);
@@ -1141,7 +1107,7 @@ function envelopeTarget(win, now) {
     lyricsLines.innerHTML = "";
     karaokeWordList = [];
     updateKaraokeToggle(false);
-    lyricsHint.textContent = "no lyrics found for this one";
+    lyricsHint.textContent = "No lyrics for this one";
   }
 
   function renderLyrEntry(key, durationMs) {
@@ -1164,13 +1130,13 @@ function envelopeTarget(win, now) {
     lyrActiveIdx = -1; kActiveIdx = -1; lyrRenderedKey = null;
     lyricsLines.innerHTML = "";
     if (vk) vk.clear();
-    lyricsHint.textContent = "finding lyrics…";
+    lyricsHint.textContent = "Finding the words"; lyricsHint.classList.remove("low");
     lyricsHint.style.cursor = "";
     lyricsHint.onclick = null;
     var base = "/api/lyrics?artist=" + encodeURIComponent((artist || "").split(",")[0]) +
       "&title=" + encodeURIComponent(title) +
       "&duration=" + Math.round((durationMs || 0) / 1000) + 
-      (spState.isrc ? "&isrc=" + encodeURIComponent(spState.isrc) : "") + "&v=6";
+      (spState.isrc ? "&isrc=" + encodeURIComponent(spState.isrc) : "") + "&v=8";
       
     /* never swallow a non-ok response: a 429 must reach the rate-limit path, and a 5xx / network
        failure must NOT be cached as "this song has no lyrics". */
@@ -1193,7 +1159,7 @@ function envelopeTarget(win, now) {
       var entry = { empty: true, wordFailed: wordFailed };
       if (dLine && dLine.lines && dLine.lines.length) {
         entry.lines = dLine.lines;
-        entry.source = dLine.source;
+        entry.lineSource = dLine.source;
       } else if (dLine && dLine.plain) {
         entry.plain = dLine.plain;
       }
@@ -1201,6 +1167,7 @@ function envelopeTarget(win, now) {
       if (dWord && dWord.lines && dWord.lines.length && dWord.wordSync) {
         entry.wordLines = dWord.lines;
         entry.calibProvider = dWord.calib ? dWord.calib.provider : null;
+        entry.wordSource = dWord.source; entry.wordProvider = dWord.provider;
       }
       
       lyrPut(key, entry);
@@ -1213,6 +1180,7 @@ function envelopeTarget(win, now) {
             if (dw && dw.lines && dw.lines.length && dw.wordSync) {
               entry.wordLines = dw.lines;
               entry.calibProvider = dw.calib ? dw.calib.provider : null;
+              entry.wordSource = dw.source; entry.wordProvider = dw.provider;
               entry.wordFailed = false;
               if (spState.key === key && lyricsOverlay.classList.contains("open")) { lyrRenderedKey = null; }
             }
@@ -1240,7 +1208,7 @@ function envelopeTarget(win, now) {
       if (!err.rate && tries < 1 && lyricsOverlay.classList.contains("open")) {
         lyrTries[key] = tries + 1;
         lyrFailUntil[key] = Date.now() + 3500;
-        lyricsHint.textContent = "retrying…";
+        lyricsHint.textContent = "Trying again";
         setTimeout(function () {
           if (lyricsOverlay.classList.contains("open") && spState.key === key && !lyrStore.has(key))
             fetchLyrics(title, artist, durationMs, true);
@@ -1249,7 +1217,7 @@ function envelopeTarget(win, now) {
       }
       lyrFailUntil[key] = Infinity; /* stay failed until the user taps */
       lyricsLines.innerHTML = "";
-      lyricsHint.textContent = err.rate ? "too many requests — tap to retry" : "couldn't load lyrics — tap to retry";
+      lyricsHint.textContent = err.rate ? "Too many requests. Tap to try again" : "The lyrics did not load. Tap to try again";
       lyricsHint.style.cursor = "pointer";
       lyricsHint.onclick = function () {
         lyricsHint.style.cursor = "";
@@ -1347,7 +1315,7 @@ function envelopeTarget(win, now) {
       karaokeToggle.classList.toggle("active", karaokeMode);
       lyricsOverlay.classList.toggle("karaoke-mode", karaokeMode);
       lyricsClassicView.style.display = karaokeMode ? "none" : "";
-      lyricsKaraokeView.style.display = karaokeMode ? "flex" : "none";
+      lyricsKaraokeView.style.display = karaokeMode ? "" : "none";
       return;
     }
 
@@ -1462,7 +1430,7 @@ function envelopeTarget(win, now) {
     karaokeToggle.classList.toggle("active", karaokeMode);
     lyricsOverlay.classList.toggle("karaoke-mode", karaokeMode);
     lyricsClassicView.style.display = karaokeMode ? "none" : "";
-    lyricsKaraokeView.style.display = karaokeMode ? "flex" : "none";
+    lyricsKaraokeView.style.display = karaokeMode ? "" : "none";
     resetKIdle();
     if (spState.key) {
       if (lyrStore.has(spState.key)) renderLyrEntry(spState.key, spState.durationMs);
@@ -1484,10 +1452,8 @@ function envelopeTarget(win, now) {
     if (tag === "input" || tag === "textarea" || e.target.isContentEditable) return;
     if (e.key === "Escape" && lyricsOverlay.classList.contains("open")) { closeLyrics(); return; }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if ((e.key === "k" || e.key === "K") && lyricsOverlay.classList.contains("open")) toggleKaraokeMode();
     if ((e.key === "s" || e.key === "S") && lyricsOverlay.classList.contains("open")) doSync();
     if ((e.key === "h" || e.key === "H") && lyricsOverlay.classList.contains("open")) toggleHeadphones();
-    if (karaokeMode && lyricsOverlay.classList.contains("open") && window.ykVK && window.__vkSetStyle && e.key >= "1" && e.key <= "4") window.__vkSetStyle(ykVK.STYLES[+e.key - 1]);
     if ((e.key === "d" || e.key === "D") && lyricsOverlay.classList.contains("open")) {
        var dbg = document.getElementById("kDebugLabel");
        if (dbg) dbg.style.display = dbg.style.display === "none" ? "block" : "none";

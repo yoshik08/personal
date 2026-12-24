@@ -1,5 +1,5 @@
 /* views: library, playlists, playlist, settings, signed-out landing, drive-code screen */
-import { api, bus, esc, h, $, $$, fmtTime, fmtTotal, plural, toast, menu, confirmSheet, formSheet, sheet, enter, A, spring, store, fmtBytes } from "./core.js";
+import { api, bus, esc, h, $, $$, fmtTime, fmtTotal, plural, toast, menu, confirmSheet, formSheet, sheet, enter, A, spring, store, fmtBytes, motionOK } from "./core.js";
 import { icon } from "./icons.js";
 import { auth } from "./auth.js";
 import { lib } from "./library.js";
@@ -19,6 +19,7 @@ function songRow(s, i) {
     <div class="row-main"><div class="row-t">${esc(s.name)}</div><div class="row-a">${esc(s.artist || "Unknown artist")}</div></div>
     <div class="row-album">${esc(s.album || "")}</div>
     <div class="row-d">${s.duration ? fmtTime(s.duration) : "—"}</div>
+    <button class="iconbtn tog like row-like${s.liked ? " on" : ""}" data-like aria-label="Favourite" aria-pressed="${!!s.liked}">${icon("heart", false, "l0")}${icon("heart", true, "l1")}</button>
     <button class="iconbtn row-more" data-more aria-label="More for ${esc(s.name)}">${icon("dots-three")}</button>
   </div>`;
 }
@@ -46,6 +47,7 @@ function bindRows(list, getSongs, source, opts = {}) {
     if (!row) return;
     const s = getSongs()[+row.dataset.i];
     if (e.target.closest("[data-more]")) return songMenu(e.target.closest("[data-more]"), s, opts);
+    if (e.target.closest("[data-like]")) return lib.update(s.id, { liked: !s.liked }).catch((er) => toast(er.message, { kind: "error" }));
     play(+row.dataset.i);
   });
   list.addEventListener("keydown", (e) => {
@@ -64,9 +66,11 @@ function bindRows(list, getSongs, source, opts = {}) {
 }
 
 /* ---------- song actions ---------- */
-export function songMenu(anchor, s, { playlistId } = {}) {
+export function songMenu(anchor, s, { playlistId, extra = [] } = {}) {
   if (!s) return;
   const items = [
+    ...extra,
+    { label: s.liked ? "Remove from favourites" : "Add to favourites", icon: "heart", fn: () => lib.update(s.id, { liked: !s.liked }).catch((e) => toast(e.message, { kind: "error" })) },
     { label: "Play next", icon: "list-plus", fn: () => player.playNext(s) },
     { label: "Add to queue", icon: "queue", fn: () => player.addToQueue(s) },
     { label: "Add to playlist…", icon: "playlist", fn: () => addToPlaylistSheet(s) },
@@ -104,7 +108,6 @@ async function editSong(s) {
   try {
     await lib.update(s.id, f);
     toast("Saved", { kind: "ok" });
-    if (f.name || f.artist) api.post(`/api/songs/${s.id}/lyrics/refresh`).catch(() => {});
   } catch (e) { toast("Couldn't save: " + e.message, { kind: "error" }); }
 }
 
@@ -144,21 +147,21 @@ function collage(p, small = false) {
 
 /* ---------- signed out ---------- */
 function landing(v) {
-  v.innerHTML = `<section class="hero">
-    <div class="hero-art" aria-hidden="true">
-      <div class="disc"><div class="disc-grooves"></div><div class="disc-sheen"></div><div class="disc-label"></div></div>
-      <div class="hero-bars">${Array.from({ length: 28 }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</div>
-    </div>
-    <div class="hero-copy">
-      <h1 class="display">Your music.<br>Nowhere else.</h1>
-      <p class="lede">A private library for the songs you own. Upload once, play anywhere, follow the lyrics word by word.</p>
-      <button class="btn primary lg" data-signin><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.3 9.14 5.38 12 5.38z"/></svg>Continue with Google</button>
-      <p class="fine">Private to you. No streaming catalogue, no ads, no tracking.</p>
-    </div></section>`;
+  v.innerHTML = `<section class="landing">
+    <h1>Your songs,<br>anywhere you are</h1>
+    <p>Upload the music you own and play it on any device, with the words on the wall as they are sung. It is private, and there is nothing to pay.</p>
+    <div class="land-b"><button class="btn primary lg" data-signin><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.3 9.14 5.38 12 5.38z"/></svg>Continue with Google</button><button class="btn soft lg" data-try>${icon("play", true)}Try it first</button></div>
+    <div class="land-wall" aria-hidden="true"></div></section>`;
   v.querySelector("[data-signin]").onclick = () => auth.signIn();
-  enter(v.querySelectorAll(".hero-copy > *"), { y: 18, step: 70, delay: 80 });
-  const a = A();
-  if (a) a.animate(v.querySelector(".hero-art"), { opacity: [0, 1], scale: [0.9, 1], rotate: [-8, 0], duration: 1400, ease: spring(0.15, 1400) });
+  v.querySelector("[data-try]").onclick = () => { auth.tryIt(); location.hash = "#/"; };
+  // the wall behind it, singing to itself
+  const host = v.querySelector(".land-wall"), text = ["upload it once", "play it anywhere", "every word in time", "or line by line", "nobody else is listening", "just you and the songs"], L = [];
+  let t = 600, raf = 0, t0 = 0, last = 0;
+  text.forEach((x) => { const words = x.split(" ").map((w) => { const start = t; t += 210 + w.length * 45; return { text: w, start, end: t - 30 }; }); L.push({ time: words[0].start, words }); t += 900; });
+  const w = window.ykWall.create(host, { small: true, reduced: () => !motionOK() }); w.set(L);
+  const tick = (n) => { raf = requestAnimationFrame(tick); if (!t0) t0 = n; const p = motionOK() ? (n - t0) % (t + 1200) : 3200; w.update(p, Math.min(60, n - last), p < 40); last = n; };
+  raf = requestAnimationFrame(tick);
+  return () => { cancelAnimationFrame(raf); w.destroy(); };
 }
 
 /* ---------- library ---------- */
@@ -169,34 +172,35 @@ const SORTS = {
   plays: { label: "Most played", fn: (a, b) => (b.plays || 0) - (a.plays || 0) || new Date(b.lastPlayedAt || 0) - new Date(a.lastPlayedAt || 0) },
 };
 
-export function library(v) {
+export function library(v, liked = false) {
   if (!auth.user) return landing(v);
   let sort = store.get("play_sort", "recent");
   if (!SORTS[sort]) sort = "recent";
   let q = "";
   let shown = [];
 
+  const from = liked ? "Favourites" : "Songs";
   v.innerHTML = `<header class="phead">
-      <div class="phead-text"><h1 class="display">Library</h1><p class="sub" id="libsub"></p></div>
+      <div class="phead-text"><h1 class="display">${from}</h1><p class="sub" id="libsub"></p></div>
       <div class="phead-actions">
         <button class="btn primary" data-playall>${icon("play", true)}<span>Play</span></button>
         <button class="btn soft" data-shuffle>${icon("shuffle")}<span>Shuffle</span></button>
-        <button class="btn soft icon-only-sm" data-add title="Add music">${icon("plus")}<span>Add music</span></button>
+        <button class="btn soft only-phone" data-add>${icon("plus")}<span>Add music</span></button>
       </div></header>
     <section class="shelf-wrap" id="shelf" hidden><h2 class="h2">Recently played</h2><div class="shelf" id="shelfrow"></div></section>
     <div class="toolbar" id="toolbar">
-      <label class="search">${icon("magnifying-glass")}<input id="libq" placeholder="Search your library" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
+      <label class="search">${icon("magnifying-glass")}<input id="libq" placeholder="Search your songs" aria-label="Search your songs" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
       <button class="btn soft sm" id="sortbtn" aria-label="Sort">${icon("sort-ascending")}<span>${SORTS[sort].label}</span></button>
     </div>
     <div class="list" id="songs"></div>`;
 
   const list = $("#songs", v), sub = $("#libsub", v), shelf = $("#shelf", v), shelfRow = $("#shelfrow", v);
-  bindRows(list, () => shown, "Library");
+  bindRows(list, () => shown, from);
 
   function draw(animate) {
-    const all = lib.songs;
+    const all = liked ? lib.songs.filter((x) => x.liked) : lib.songs;
     const total = all.reduce((a, s) => a + (s.duration || 0), 0);
-    sub.textContent = all.length ? `${plural(all.length, "song")} · ${fmtTotal(total)}` : "";
+    sub.textContent = all.length ? `${plural(all.length, "song")}, ${fmtTotal(total)}` : "";
     $$(".phead-actions [data-playall], .phead-actions [data-shuffle]", v).forEach((b) => { b.disabled = !all.length; });
     $("#toolbar", v).hidden = !all.length;
 
@@ -212,11 +216,11 @@ export function library(v) {
       shelf.hidden = true;
       return;
     }
+    if (!all.length && liked && lib.songs.length) { list.innerHTML = `<div class="state"><h3>No favourites yet</h3><p>Press the heart on a song and it shows up here.</p></div>`; shelf.hidden = true; return; }
     if (!all.length) {
       list.innerHTML = `<div class="empty-drop" data-add>
-        <div class="ed-art" aria-hidden="true"><span></span><span></span><span></span>${icon("music-notes-plus")}</div>
         <h3>Drop your music here</h3>
-        <p>MP3, M4A, FLAC, WAV — drag files anywhere on this page, or</p>
+        <p>MP3, M4A, FLAC, WAV or OGG. Drag files anywhere on this page.</p>
         <button class="btn primary">${icon("upload-simple")}<span>Choose files</span></button></div>`;
       shelf.hidden = true;
       return;
@@ -224,7 +228,7 @@ export function library(v) {
 
     // recently played shelf
     const recent = all.filter((s) => s.lastPlayedAt).sort((a, b) => new Date(b.lastPlayedAt) - new Date(a.lastPlayedAt)).slice(0, 12);
-    shelf.hidden = recent.length < 3 || !!q;
+    shelf.hidden = liked || recent.length < 3 || !!q;
     if (!shelf.hidden) {
       shelfRow.innerHTML = recent.map((s) => `<button class="shelf-card" data-id="${s.id}">
         <span class="sc-art">${img(s)}<span class="sc-play">${icon("play", true)}</span></span>
@@ -246,8 +250,8 @@ export function library(v) {
 
   v.querySelector("[data-add]").onclick = chooseFiles;
   list.addEventListener("click", (e) => { if (e.target.closest(".empty-drop")) chooseFiles(); });
-  v.querySelector("[data-playall]").onclick = () => { player.shuffle && player.toggleShuffle(); player.playList(shown.length ? shown : lib.songs, 0, "Library"); };
-  v.querySelector("[data-shuffle]").onclick = () => player.playList(shown.length ? shown : lib.songs, 0, "Library", { shuffleAll: true });
+  v.querySelector("[data-playall]").onclick = () => { player.shuffle && player.toggleShuffle(); player.playList(shown, 0, from); };
+  v.querySelector("[data-shuffle]").onclick = () => player.playList(shown, 0, from, { shuffleAll: true });
   const qi = $("#libq", v);
   qi.addEventListener("input", () => { q = qi.value.trim(); draw(false); });
   qi.addEventListener("keydown", (e) => { if (e.key === "Escape") { qi.value = ""; q = ""; draw(false); qi.blur(); } });
@@ -331,7 +335,7 @@ export function playlist(v, id) {
       <header class="pl-head">
         <div class="pl-art">${collage(covers)}</div>
         <div class="pl-info"><h1 class="display">${esc(data.name)}</h1>
-          <p class="sub">${plural(songs.length, "song")}${songs.length ? " · " + fmtTotal(total) : ""}</p>
+          <p class="sub">${plural(songs.length, "song")}${songs.length ? ", " + fmtTotal(total) : ""}</p>
           <div class="phead-actions">
             <button class="btn primary" data-playall ${songs.length ? "" : "disabled"}>${icon("play", true)}<span>Play</span></button>
             <button class="btn soft" data-shuffle ${songs.length ? "" : "disabled"}>${icon("shuffle")}<span>Shuffle</span></button>
@@ -408,27 +412,30 @@ export function settings(v) {
   const motion = document.documentElement.dataset.motion || "auto";
   v.innerHTML = `<header class="phead"><div class="phead-text"><h1 class="display">Settings</h1></div></header>
     <section class="group"><h2 class="h2">Account</h2><div class="card-list">
-      ${u ? `<div class="set"><span class="avatar">${u.pic ? `<img src="${esc(u.pic)}" alt="" referrerpolicy="no-referrer">` : esc((u.name || u.email || "?")[0])}</span>
+      ${u && u.demo ? `<div class="set"><div class="set-main"><b>Looking around</b><span>These songs are made up, and what you add is gone when this tab closes. Sign in to keep your own.</span></div>
+        <button class="btn soft sm" data-logout>Leave</button><button class="btn primary sm" data-signin>Sign in</button></div>`
+      : u ? `<div class="set"><span class="avatar">${u.pic ? `<img src="${esc(u.pic)}" alt="" referrerpolicy="no-referrer">` : esc((u.name || u.email || "?")[0])}</span>
         <div class="set-main"><b>${esc(u.name || "")}</b><span>${esc(u.email || "")}</span></div>
         <button class="btn soft sm" data-logout>${icon("sign-out")}<span>Sign out</span></button></div>`
       : `<div class="set"><div class="set-main"><b>Not signed in</b><span>Sign in to reach your library.</span></div>
         <button class="btn primary sm" data-signin>Sign in</button></div>`}
     </div></section>
-    ${u ? `<section class="group"><h2 class="h2">Storage</h2><div class="card-list" id="storage">
+    ${u && !u.demo ? `<section class="group"><h2 class="h2">Storage</h2><div class="card-list" id="storage">
       <div class="set"><span class="dot wait"></span><div class="set-main"><b>Checking…</b><span>&nbsp;</span></div></div></div></section>` : ""}
     <section class="group"><h2 class="h2">Playback</h2><div class="card-list">
-      <div class="set"><div class="set-main"><b>Motion</b><span>Animations, lyric movement and the moving artwork light</span></div>
+      <div class="set"><div class="set-main"><b>Motion</b><span>Animations and the movement of the lyrics</span></div>
         <div class="seg" id="motionseg">${["auto", "on", "off"].map((m) => `<button data-m="${m}" class="${m === motion ? "on" : ""}">${m[0].toUpperCase() + m.slice(1)}</button>`).join("")}</div></div>
       <div class="set"><div class="set-main"><b>Offline copies</b><span id="cachestat">…</span></div>
         <button class="btn soft sm" data-clear>Clear</button></div>
     </div></section>
     <section class="group"><h2 class="h2">Keyboard</h2><div class="card-list keys">
-      ${[["Space", "Play / pause"], ["← →", "Seek 5 seconds"], ["Shift ← →", "Previous / next"], ["↑ ↓", "Volume"], ["M", "Mute"], ["L", "Lyrics"], ["/", "Search library"], ["Esc", "Close"]]
+      ${[["Space", "Play / pause"], ["← →", "Seek 5 seconds"], ["Shift ← →", "Previous / next"], ["↑ ↓", "Volume"], ["M", "Mute"], ["L", "Lyrics"], ["Q", "Queue"], ["F", "Favourite"], ["/", "Search"], ["Esc", "Close"]]
         .map(([k, d]) => `<div class="key"><kbd>${k}</kbd><span>${d}</span></div>`).join("")}
     </div></section>`;
   enter(v.querySelectorAll(".phead, .group"), { y: 14, step: 50 });
-  if (u) v.querySelector("[data-logout]").onclick = () => auth.logout();
-  else v.querySelector("[data-signin]").onclick = () => auth.signIn();
+  const out = v.querySelector("[data-logout]"), sin = v.querySelector("[data-signin]");
+  if (out) out.onclick = () => { auth.logout(); location.hash = "#/"; };
+  if (sin) sin.onclick = () => auth.signIn();
 
   $$("#motionseg button", v).forEach((b) => b.onclick = () => {
     const m = b.dataset.m;
@@ -441,7 +448,7 @@ export function settings(v) {
   const stat = async () => {
     const s = await cache.stats();
     const el = $("#cachestat", v);
-    if (el) el.textContent = s.tracks ? `${plural(s.tracks, "song")} · ${fmtBytes(s.bytes)} of ${fmtBytes(s.maxBytes)} — songs you've played start instantly` : "Songs you play are kept here so they start instantly";
+    if (el) el.textContent = s.tracks ? `${plural(s.tracks, "song")} · ${fmtBytes(s.bytes)} of ${fmtBytes(s.maxBytes)}. Songs you’ve played start at once` : "Songs you play are kept here so they start at once";
   };
   stat();
   v.querySelector("[data-clear]").onclick = async () => {
@@ -452,16 +459,16 @@ export function settings(v) {
     toast("Offline copies cleared");
   };
 
-  if (u) api.get("/api/storage/status").then((st) => {
+  if (u && !u.demo) api.get("/api/storage/status").then((st) => {
     const box = $("#storage", v);
     if (!box) return;
     const rows = [];
     const driveOff = /^disabled/.test(st.drive.reason || "");
     rows.push(st.drive.ok
-      ? `<div class="set"><span class="dot ok"></span><div class="set-main"><b>Google Drive</b><span>Connected · new uploads go to the “yoshik-play” folder</span></div></div>`
+      ? `<div class="set"><span class="dot ok"></span><div class="set-main"><b>Google Drive</b><span>Connected. New songs go to the “yoshik-play” folder</span></div></div>`
       : driveOff
         ? `<div class="set"><span class="dot idle"></span><div class="set-main"><b>Google Drive</b><span>Turned off on the server (${esc(st.drive.reason)})</span></div></div>`
-        : `<div class="set"><span class="dot bad"></span><div class="set-main"><b>Google Drive is offline</b><span>${esc(st.drive.reason || "")}${/invalid_grant/.test(st.drive.reason || "") ? " — songs stored in Drive won't play until it's reconnected." : ""}</span></div></div>`);
+        : `<div class="set"><span class="dot bad"></span><div class="set-main"><b>Google Drive is offline</b><span>${esc(st.drive.reason || "")}${/invalid_grant/.test(st.drive.reason || "") ? ". Songs stored in Drive won’t play until it is reconnected." : ""}</span></div></div>`);
     if (st.gridfs && st.gridfs.ok) {
       const pct = Math.min(100, (st.gridfs.usedMB / st.gridfs.capMB) * 100);
       rows.push(`<div class="set"><span class="dot ${st.uploadsTo === "gridfs" ? "ok" : "idle"}"></span><div class="set-main"><b>Backup storage</b>

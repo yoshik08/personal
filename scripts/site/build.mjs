@@ -95,8 +95,8 @@ const TECH = ['TypeScript', 'Rust', 'Kotlin', 'Python', 'JavaScript', 'React', '
 const uses = (t) => work.filter((p) => p.made.includes(t) || (t === 'WebGL' && p.made.includes('Three.js')));
 const home = page({
   path: '/', name: 'yoshik', desc: 'Software developer', image: '/assets/embed.png', cls: 'home',
-  css: [v('karaoke.css'), v('lyrics.css')],
-  js: [`<script src="${v('karaoke.js')}" defer></script>`, `<script src="${v('live.js')}" defer></script>`],
+  css: [v('wall.css'), v('lyrics.css')],
+  js: [`<script src="${v('wall.js')}" defer></script>`, `<script src="${v('live.js')}" defer></script>`],
   preload: '<link rel="preload" href="/assets/room/letters.png" as="image">\n',
   head: `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: 'Yoshik', alternateName: 'yoshik08', url: 'https://yoshik.xyz/', jobTitle: 'Software developer', sameAs: LINKS.slice(0, 4).map((l) => l[1]) })}</script>\n`,
   body: `<div class="hero" data-sdf="/assets/room/letters.png">

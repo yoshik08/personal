@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>play — yoshik.xyz</title>
-<meta name="description" content="A private music library: upload your songs, play them anywhere, follow the lyrics word by word.">
+<title>play</title>
+<meta name="description" content="Upload the songs you own, play them anywhere, with the words on the wall as they are sung.">
 <link rel="canonical" href="https://yoshik.xyz/play">
-<meta property="og:title" content="play — yoshik.xyz">
-<meta property="og:description" content="A private music library: upload your songs, play them anywhere, follow the lyrics word by word.">
+<meta property="og:title" content="play">
+<meta property="og:description" content="Upload the songs you own, play them anywhere, with the words on the wall as they are sung.">
 <meta property="og:url" content="https://yoshik.xyz/play">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
@@ -16,8 +16,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='black'/><rect x='7' y='13' width='3.2' height='10' rx='1.6' fill='white'/><rect x='12.3' y='8' width='3.2' height='15' rx='1.6' fill='white'/><rect x='17.6' y='11' width='3.2' height='12' rx='1.6' fill='white'/><rect x='22.9' y='15' width='3.2' height='8' rx='1.6' fill='white' opacity='.55'/></svg>">
-<link rel="preload" href="/assets/fonts/play/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/play/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/full.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/wall.css">
 <link rel="stylesheet" href="/play/style.css">
 <script>
   /* motion preference before first paint, so nothing animates that shouldn't */
@@ -25,9 +26,9 @@
 </script>
 </head>
 <body>
-<div id="wake" class="wake" hidden role="status"><span class="spinner sm"></span>Waking up the server — this takes a few seconds after a quiet spell</div>
+<div id="wake" class="wake" hidden role="status"><span class="spinner sm"></span>Waking the server. It takes a few seconds after a quiet spell</div>
 <div class="app">
-  <aside id="side" class="side" aria-label="Main"></aside>
+  <header id="side" class="side"></header>
   <main id="main" class="main"><div id="view" class="view"></div></main>
   <div id="dock" class="dock" hidden></div>
   <nav id="tabs" class="tabs" aria-label="Main"></nav>
@@ -35,8 +36,7 @@
 <section id="np" class="np" hidden role="dialog" aria-label="Now playing"></section>
 <div id="drop" class="drop" hidden>
   <div class="drop-card">
-    <div class="drop-rings" aria-hidden="true"><i></i><i></i><i></i></div>
-    <b>Drop to add to your library</b><span>MP3 · M4A · FLAC · WAV · OGG</span>
+    <b>Drop to add to your library</b><span>MP3, M4A, FLAC, WAV or OGG</span>
   </div>
 </div>
 <div id="tray" class="tray" hidden aria-live="polite"></div>
@@ -44,6 +44,7 @@
 <div id="layer"></div>
 <noscript><p style="padding:40px;color:#fff;font-family:system-ui">play needs JavaScript.</p></noscript>
 <script src="/assets/vendor/anime-4.5.0.umd.min.js"></script>
+<script src="/wall.js"></script>
 <script src="/play/config.js"></script>
 <script type="module" src="/play/js/app.js"></script>
 </body>

@@ -1,5 +1,6 @@
 /* auth: google sign-in (redirect flow — works on ios, no popups) → backend jwt */
 import { api, bus, toast, store } from "./core.js";
+import { demo } from "./demo.js";
 
 export const auth = {
   user: null,
@@ -23,7 +24,7 @@ export const auth = {
       if (err !== "access_denied") toast("Google sign-in failed: " + err, { kind: "error" });
     } else if (code) {
       history.replaceState(null, "", location.pathname + (location.hash || "#/"));
-      if (state !== expected) toast("Sign-in link expired — try again", { kind: "error" });
+      if (state !== expected) toast("That sign-in link has expired. Try again", { kind: "error" });
       else await this.exchange(code);
     }
 
@@ -43,15 +44,20 @@ export const auth = {
     bus.on("auth:expired", () => {
       if (!this.user) return;
       this.logout(true);
-      toast("Your session expired — sign in again", { kind: "error" });
+      toast("Your session expired. Sign in again", { kind: "error" });
     });
   },
+
+  /** look around without an account: a made-up library that lives in this tab */
+  tryIt(quiet) { demo.enter(); this.user = { name: "Guest", email: "", demo: true }; if (!quiet) bus.emit("auth", this.user); },
+  leaveDemo() { demo.leave(); this.user = null; bus.emit("auth", null); },
 
   redirectUri() { return location.origin + location.pathname; },
 
   signIn() {
     const cid = window.GOOGLE_CLIENT_ID;
     if (!cid) return toast("Sign-in isn't configured", { kind: "error" });
+    if (location.search) history.replaceState(null, "", location.pathname + location.hash);
     const state = "login-" + Math.random().toString(36).slice(2, 12);
     try { sessionStorage.setItem("play_oauth_state", state); } catch (e) {}
     location.href = "https://accounts.google.com/o/oauth2/v2/auth" +
@@ -77,6 +83,7 @@ export const auth = {
   },
 
   logout(silent) {
+    if (this.user && this.user.demo) return this.leaveDemo();
     this.user = null;
     api.token = null;
     store.del("play_token");

@@ -18,7 +18,9 @@
   <a href="#tests">Tests</a>
 </p>
 
-**This is the source for [yoshik.xyz](https://yoshik.xyz), my personal site.** It's plain HTML, CSS and JS with no build step. Vercel serverless functions in `api/` provide the live parts: Discord status, what I'm playing on Spotify with karaoke lyrics, and the typing-test leaderboard.
+<p align="center"><a href="https://yoshik.xyz"><img src="docs/home.webp" width="880" alt="The home page: six lit letters, then the projects"></a></p>
+
+**This is the source for [yoshik.xyz](https://yoshik.xyz), my personal site.** It's plain HTML, CSS and JS; the pages are generated once and committed. Vercel serverless functions in `api/` provide the live parts: Discord status, what I'm playing on Spotify with karaoke lyrics, and the typing-test leaderboard.
 
 <table>
   <tr><td><b>Stack</b></td><td>Static HTML, CSS and JS, plus Vercel serverless functions in <code>api/</code></td></tr>
@@ -32,10 +34,8 @@
 | --- | --- |
 | `/` | Home: six letters that open into projects, the covers, a typing dare, and the last song played with synced lyrics |
 | `/projects` | Every project, each with its own page, films and a demo. How it is made: [`scripts/site/README.md`](scripts/site/README.md) |
-| `/play` | Private, uploads-only music library (also served at `play.yoshik.xyz`). See [`play/README.md`](play/README.md) |
+| `/play` | A private library for the songs you own; try it without an account (also served at `play.yoshik.xyz`). See [`play/README.md`](play/README.md) |
 | `/type` | Fifteen seconds of typing against the ghost of my best run, with a global leaderboard |
-| `/engagement` | Engagement predictor: drop a CSV and the model runs in your browser |
-| `/sportsphere` | SportSphere, a sports subscription landing page |
 | `/lyrics-demo` | Per-word lyrics demo |
 | `/sexyval` | Redirects to the latest [SexyVal](https://github.com/yoshik08/sexyval) release |
 
@@ -43,7 +43,7 @@
 
 | Path | Project |
 | --- | --- |
-| `/lyrics` | [lyrics](https://github.com/yoshik08/lyrics): synced lyrics and karaoke for your Spotify |
+| `/lyrics` | [lyrics](https://github.com/yoshik08/lyrics): any song's words, and karaoke for your Spotify |
 | `/attenly` | [Attenly](https://github.com/yoshik08/attenly): KL University attendance without the ERP |
 | `/notes` | [notes](https://github.com/yoshik08/yoshik-notes): handwritten notes on an infinite page |
 | `/val` | [SexyVal](https://github.com/yoshik08/sexyval)'s web store |

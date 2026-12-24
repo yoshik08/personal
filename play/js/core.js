@@ -118,6 +118,7 @@ export const api = {
   del(p) { return this.call(p, { method: "DELETE" }); },
   /** multipart upload with progress (xhr: fetch has no upload progress) */
   upload(path, form, onProgress) {
+    if (this.demo) return this.demo.upload(form, onProgress);
     return new Promise((resolve, reject) => {
       const x = new XMLHttpRequest();
       x.open("POST", this.url(path));
@@ -132,7 +133,7 @@ export const api = {
           reject(new Error((d && d.error) || "upload failed (" + x.status + ")"));
         }
       };
-      x.onerror = x.onabort = x.ontimeout = () => reject(new Error("upload interrupted — check your connection"));
+      x.onerror = x.onabort = x.ontimeout = () => reject(new Error("The upload was interrupted. Check your connection"));
       x.send(form);
     });
   },

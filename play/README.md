@@ -1,38 +1,42 @@
-# play — frontend
+# play
 
-Static SPA for [yoshik.xyz/play](https://yoshik.xyz/play), deployed with the personal
-Vercel project. A private, uploads-only music library. No build step: plain ES modules.
+<p align="center"><a href="https://yoshik.xyz/play?try"><img src="docs/play.webp" width="880" alt="A song starts, its words light up on a wall, and its title is dragged like a seek bar"></a></p>
 
-## structure
+**[yoshik.xyz/play](https://yoshik.xyz/play) is a private library for the songs you own.** Upload once, play on any device,
+with the words on the wall as they are sung. [Try it without an account](https://yoshik.xyz/play?try): that library is
+made up, songs included.
+
+- **The title is the seek bar.** It is as wide as the screen and bright as far as the song has got. Drag along it.
+- **Lyrics find themselves** when a song is added: word by word where a source has that, line by line otherwise, and
+  adjustable per song.
+- **Queue, shuffle, repeat, favourites, playlists, sleep timer**, media keys, and the last queue back where it was.
+- **Offline copies** of what you have played, up to 300 MB.
+- **Covers** are matched by name. A song without one gets a drawn cover, always the same.
+
+<p align="center"><img src="docs/queue.webp" width="880" alt="Marking a favourite, opening the queue, moving a song up"></p>
+
+## How it is put together
+
+Static, plain ES modules, no build step; part of the [personal](https://github.com/yoshik08/personal) deployment. The API is
+play-backend on Render (songs in Google Drive, everything else in MongoDB).
 
 ```
-index.html   shell + mount points
-config.js    window.PLAY_API, window.GOOGLE_CLIENT_ID (localhost: ?api=http://localhost:3000)
-style.css    design system — AMOLED black, Archivo (expanded) display, Geist UI
+index.html   shell
+config.js    API address, Google client id (localhost: ?api=http://localhost:3000)
+style.css
 js/
-  app.js      router, player dock, now playing, drag & drop, keyboard
-  core.js     dom helpers, event bus, api client (cold-start aware), toasts, sheets, menus
-  auth.js     google sign-in (redirect flow, state-checked) + drive-mint code screen
-  library.js  songs + playlists store
-  player.js   one <audio>, queue, shuffle/repeat, media session, resume on reload
-  lyrics.js   synced lyrics: word fill (lrcmux) / line (lrclib), interlude dots
-  upload.js   id3 + filename parsing, cover matching, review sheet, upload tray
-  views.js    library, playlists, playlist, settings, landing
-  art.js      generative covers + accent colour from artwork
-  cache.js    indexeddb offline copies (lru, 300mb)
-  icons.js    phosphor icons (regular + fill)
+  app.js      shell, router, title seek bar, dock, now playing, sleep timer, keyboard
+  views.js    songs, favourites, playlists, settings, landing
+  player.js   one <audio>, queue, shuffle, repeat, media session, resume
+  lyrics.js   the wall (/wall.js) on the clock of the audio element
+  demo.js     the made-up library: songs synthesised in the page, answers the API's calls
+  fit.js      one line of text exactly as wide as its room
+  upload.js   tags, file names, cover matching, review, upload tray
+  auth.js     Google sign-in (redirect, state checked), Drive code screen
+  library.js  art.js  cache.js  core.js  icons.js
 ```
 
-Motion uses anime.js 4 (`/assets/vendor/anime-4.5.0.umd.min.js`) and CSS springs;
-everything stands down for Settings → Motion → Off or prefers-reduced-motion.
-Fonts live in `/assets/fonts/play/`.
+`#/` · `#/favourites` · `#/playlists` · `#/playlist/:id` · `#/settings`, and `?try` for the made-up library.
 
-## routes
-
-`#/` library · `#/playlists` · `#/playlist/:id` · `#/settings`
-
-## drive token minting
-
-`scripts/mint-drive-token.js` (backend repo) sends Google back here with
-`state=drive-mint`; the page shows the code with a copy button instead of
-spending it as a sign-in.
+`scripts/mint-drive-token.js` in the backend sends Google back here with `state=drive-mint`; the page shows that code
+with a copy button and never spends it as a sign-in.
