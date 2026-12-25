@@ -1391,7 +1391,9 @@ function sampleFrom(d, tSend, tArrive) {
 
   /* ---------- 11c. continuous sync loop ---------- */
   var spEndPollAt = 0;
+  var syncIdle = 0;
   function startSyncLoop() {
+    clearTimeout(syncIdle);
     bumpLoop("sync");
     var gen = loopGen("sync");
     (function loop() {
@@ -1415,7 +1417,8 @@ function sampleFrom(d, tSend, tArrive) {
         lyrTick();
       }
 
-      requestAnimationFrame(loop);
+      /* in step with the screen only while the words are on it; otherwise twice a second is plenty */
+      if (lyricsOverlay && lyricsOverlay.classList.contains("open")) requestAnimationFrame(loop); else syncIdle = setTimeout(loop, 500);
     })();
   }
   startSyncLoop();
@@ -1424,6 +1427,7 @@ function sampleFrom(d, tSend, tArrive) {
     if (!spState.title) return;
     setLyricsHeader();
     lyricsOverlay.classList.add("open");
+    startSyncLoop();
     lyricsOverlay.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
     lyrRenderedKey = null;

@@ -19,7 +19,7 @@ show more or less of themselves (`transform`, `clip-path`), the floor of the her
 | `/assets/work/<slug>/` | its films and pictures. `cover` is the thumbnail, `hero` the big one on the page, `embed.jpg` the link preview |
 | `/site.css`, `/js/site.js` | everything shared |
 | `/js/type.js` | fitting a line to a width, from the table of letter widths; never measures the page |
-| `/js/room.js` | the hero: one WebGL shader, letters as distance fields, a floor lit by them |
+| `/js/room-worker.js`, `/js/room-layout.js`, `/js/room.js` | the hero: drawn in its own thread, in step with the screen; where the letters stand; the links and films on the page |
 | `font/` | cuts the two typefaces out of Google Sans Flex, writes the width table and the distance fields |
 | `media/rec.mjs` | films interfaces picture by picture, so nothing stutters |
 | `media/covers.mjs` | `room`: the moving covers in the hero. `embed`: the link previews. Run both after changing a cover |
