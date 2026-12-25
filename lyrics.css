@@ -5,7 +5,7 @@
 .lyrics-bg { inset: -12%; background-size: cover; background-position: center; filter: blur(80px) saturate(1.5) brightness(.42); opacity: .5; }
 .lyrics-light { background: radial-gradient(75% 80% at 12% 8%, hsl(var(--b1) / .5), transparent 70%), radial-gradient(80% 80% at 95% 95%, hsl(var(--b2) / .42), transparent 72%), linear-gradient(rgb(0 0 0 / .2), rgb(0 0 0 / .8)); }
 .lyrics-wall, .lyrics-plain, #karaokeStage { position: absolute; inset: 0; }
-#karaokeStage { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-variation-settings: "wdth" 88; --yw-size: clamp(38px, min(9.6vw, 15vh), 150px); --yw-at: .44; }
+#karaokeStage { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-variation-settings: "wdth" 88; --yw-size: clamp(30px, min(3.5vw, 6.2vh), 64px); --yw-at: .42; }
 .lyrics-plain { -webkit-mask: linear-gradient(transparent 6%, #000 18%, #000 78%, transparent 92%); mask: linear-gradient(transparent 6%, #000 18%, #000 78%, transparent 92%); }
 .lyrics-lines { height: 100%; overflow-y: auto; scrollbar-width: none; padding-inline: max(20px, calc(50% - 560px)); } .lyrics-lines::-webkit-scrollbar { display: none; }
 .lyr-line { font: 700 clamp(26px, 4vw, 52px)/1.2 "Bricolage Grotesque", system-ui, sans-serif; font-variation-settings: "wdth" 88; letter-spacing: -.02em; padding: .22em 0; text-wrap: balance; }
@@ -23,4 +23,4 @@
 .lyrics-more { flex: none; font-size: 15px; color: #c4c4c4; padding: 12px 0; }
 .lyrics-progress { position: absolute; inset: auto 0 100%; height: 3px; background: rgb(255 255 255 / .18); } .lyrics-progress i { display: block; height: 100%; width: 0; background: #fff; }
 .lyrics-controls, .lyrics-foot { transition: opacity .5s; } .lyrics-overlay.idle { cursor: none; } .lyrics-overlay.idle .lyrics-controls:not(:focus-within), .lyrics-overlay.idle .lyrics-foot { opacity: 0; }
-@media (max-width: 700px) { .lyrics-controls { left: 16px; } .lyrics-controls .lyrics-close { margin-left: auto; } .lyrics-controls .hp-toggle { padding: 0 13px; } #karaokeStage { --yw-size: clamp(38px, 11.8vw, 60px); --yw-at: .42; } }
+@media (max-width: 700px) { .lyrics-controls { left: 16px; } .lyrics-controls .lyrics-close { margin-left: auto; } .lyrics-controls .hp-toggle { padding: 0 13px; } #karaokeStage { --yw-size: clamp(30px, 8.8vw, 46px); --yw-at: .4; } }

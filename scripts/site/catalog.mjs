@@ -1,6 +1,6 @@
 // Every project, in the order of /projects. The page of a project is work/<slug>.mjs; its footage is assets/work/<slug>/.
-//   lines   the title as it is set on the cover (each line is stretched to the full width)
-//   c       the project's ground colour; type on it is always black
+//   lines   the title as it is set on the cover (only used where a title has to break)
+//   c       the project's colour: the mat under its films, and its name while it is being read
 //   on      where it runs; also the filter on /projects
 //   made    what it is made with (names from TECH)
 //   cover   { win: 'cover' } one window, or { phones: ['a', 'b'] } screens side by side: names of films or pictures in assets/work/<slug>/
@@ -47,7 +47,9 @@ export const work = [
   { slug: 'erp-proxy', title: 'ERP Proxy', lines: ['ERP', 'Proxy'], c: '#a9b6c6', year: 2026, on: ['Server'], made: ['Python', 'Flask'], line: 'One Flask file that lets another app talk to a website that only half wants to talk.',
     links: [['Source', gh('erp-proxy')]] },
 ];
-/** The six letters of the hero. */
-export const lamps = ['fever-road', 'cadence', 'sexyval', 'attenly', 'notely', 'flick'];
-/** The rows on the front page. */
-export const front = [['fever-road', 'sexyval'], ['cadence', 'attenly', 'flick'], ['rosint', 'thegram', 'notely'], ['gba', 'meadow', 'play', 'lyrics']];
+/** The sentence on the front page: [project, how it is called in passing]. */
+export const sentence = [
+  ['fever-road', 'a game about driving through a dream'], ['sexyval', 'a Valorant companion'], ['cadence', 'a Spotify client in Rust'],
+  ['attenly', 'attendance without the university website'], ['notely', 'notes on an endless page'], ['flick', 'a search bar for Android'],
+  ['gba', 'a Game Boy in a browser tab'], ['play', 'a music library'], ['lyrics', 'a wall of lyrics'],
+];

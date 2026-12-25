@@ -1,33 +1,18 @@
-// Makes the moving covers of the room in the hero (assets/room/<slug>.mp4/.webp) and every project's link preview
-// (assets/work/<slug>/embed.jpg) out of the real covers.   node scripts/site/media/covers.mjs room|embed [slug...]   (the preview server must run)
+// Every project's link preview (assets/work/<slug>/embed.jpg): its picture on its colour, its name above.
+//   PORT=7676 node scripts/site/media/covers.mjs [slug...]   (the preview server must run; build again afterwards)
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { lamps, work } from '../catalog.mjs';
-import { launch, record } from './rec.mjs';
-const [, , what, ...only] = process.argv, SITE = 'http://127.0.0.1:' + (process.env.PORT || 7676), ROOT = fileURLToPath(new URL('../../../', import.meta.url));
-/** The page keeps nothing but one cover, as large as the window. */
-const alone = (slug) => async (page) => {
-  await page.evaluate(async (slug) => {
-    const { setCover } = await import('/js/type.js'); await document.fonts.ready;
-    const o = document.querySelector(`.cell .cov[data-slug="${slug}"]`), c = o.cloneNode(true), ground = o.closest('.cell').style.getPropertyValue('--c');
-    document.body.replaceChildren(c); document.documentElement.style.cssText = document.body.style.cssText = 'overflow:hidden;margin:0;padding:0';
-    c.style.cssText = 'position:fixed;inset:0;height:auto;border-radius:0;--c:' + ground; delete c.firstElementChild._lines;
-    setCover(c, innerWidth, innerHeight, Math.round(innerHeight * 0.045));
-    await Promise.all([...c.querySelectorAll('video')].map((v) => { v.preload = 'auto'; v.autoplay = false; v.load(); return new Promise((r) => { v.addEventListener('loadeddata', r, { once: true }); }); }));
-  }, slug);
-};
-if (what === 'room') for (const slug of lamps) {
+import { work } from '../catalog.mjs';
+import { launch } from './rec.mjs';
+const only = process.argv.slice(2), SITE = 'http://127.0.0.1:' + (process.env.PORT || 7676), ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+const b = await launch(), p = await b.newPage({ viewport: { width: 1200, height: 630 } });
+await p.goto(SITE + '/projects'); await p.addStyleTag({ content: 'body{overflow:hidden}.one{position:fixed;inset:0;z-index:99;background:var(--c);color:#000}.one h2{position:absolute;left:72px;top:46px;font-size:46px;font-weight:650;letter-spacing:-.02em;line-height:1.2}.one .pic{position:absolute;inset:122px 0 0;aspect-ratio:auto;border-radius:0;background:none}.one .pic .win{inset:0 72px 0}.one .pic .ph{inset:0 72px 0}' });
+for (const { slug } of work) {
   if (only.length && !only.includes(slug)) continue;
-  await record({ url: SITE + '/projects', out: 'assets/room/' + slug, size: [1120, 700], dpr: 1, fps: 30, crf: +(process.env.CRF || (slug === 'fever-road' ? 32 : 27)), cursor: false, fake: false, loop: 0.3, wait: 500, before: alone(slug), act: async (d) => {
-    const s = await d.page.evaluate(() => Math.min(6, Math.max(0, ...[...document.querySelectorAll('video')].map((v) => v.duration)) || 0.1)); await d.hold(s);
-  } });
+  await p.evaluate(async (slug) => {
+    document.querySelector('.one')?.remove(); const c = document.querySelector(`.pic[data-slug="${slug}"]`).closest('.card').cloneNode(true); c.className = 'one'; document.body.append(c);
+    await Promise.all([...c.querySelectorAll('video')].map((v) => { const i = new Image(); i.src = v.poster; i.className = 'm'; v.replaceWith(i); return i.decode(); }).concat([...c.querySelectorAll('img')].map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}); })));
+  }, slug);
+  writeFileSync(`${ROOT}assets/work/${slug}/embed.jpg`, await p.screenshot({ type: 'jpeg', quality: 86 })); console.log('embed', slug);
 }
-if (what === 'embed') {
-  const b = await launch(), p = await b.newPage({ viewport: { width: 1200, height: 630 } });
-  for (const { slug } of work) {
-    if (only.length && !only.includes(slug)) continue;
-    await p.goto(SITE + '/projects'); await alone(slug)(p); await p.waitForTimeout(250);
-    writeFileSync(`${ROOT}assets/work/${slug}/embed.jpg`, await p.screenshot({ type: 'jpeg', quality: 84 })); console.log('embed', slug);
-  }
-  await b.close();
-}
+await b.close();
