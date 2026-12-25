@@ -1,6 +1,6 @@
 // The page's side of the dark room: links that lie on the letters, the film of an opened letter, and the word to
 // js/room-worker.js, which draws everything in its own thread. Nothing here runs per picture.
-import { metrics, ink } from './type.js';
+import { metrics, ink, setCover } from './type.js';
 import { measure, place, N, WORD } from './room-layout.js';
 const LATE = 1300;
 const lin = (hex) => [1, 3, 5].map((k) => (parseInt(hex.slice(k, k + 2), 16) / 255) ** 2);
@@ -8,7 +8,7 @@ const lin = (hex) => [1, 3, 5].map((k) => (parseInt(hex.slice(k, k + 2), 16) / 2
 export function room(hero) {
   const canvas = hero.querySelector('canvas'), links = [...hero.querySelectorAll('.lamp')], say = hero.querySelector('.say'), about = hero.querySelector('.tell'), pause = hero.querySelector('.pause');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, thrifty = reduce || navigator.connection?.saveData;
-  const lamps = links.map((a, i) => ({ a, ch: WORD[i], t: a.querySelector('.lamp-t'), film: a.dataset.film }));
+  const lamps = links.map((a, i) => ({ a, ch: WORD[i], t: a.querySelector('.lamp-t'), slug: a.dataset.slug }));
   let g, active = -1, drawn = false, thread = null, visible = true, hands = false, turn = -1, timer = 0, filmAt = 0;
   const tell = (m, move) => thread?.postMessage(m, move);
 
@@ -16,21 +16,29 @@ export function room(hero) {
   function stand() {
     place(g, lamps, lamps.map((_, i) => (i === active ? 1 : 0)));
     lamps.forEach((l, i) => {
-      const s = l.a.style; s.transform = `translate(${(l.x * g.S).toFixed(1)}px, ${(g.orgY - (l.y + 1) * g.S).toFixed(1)}px)`; s.width = (l.w * g.S).toFixed(1) + 'px'; s.height = g.S.toFixed(1) + 'px'; s.setProperty('--film', (1.6 * g.S).toFixed(1) + 'px');
+      const s = l.a.style; s.transform = `translate(${(l.x * g.S).toFixed(1)}px, ${(g.orgY - (l.y + 1) * g.S).toFixed(1)}px)`; s.width = (l.w * g.S).toFixed(1) + 'px'; s.height = g.S.toFixed(1) + 'px'; if (l.v) dress(l);
       if (drawn) return; // without a graphics card the letters are text
       l.t.style.fontSize = g.S.toFixed(1) + 'px'; l.t.style.fontVariationSettings = `"wdth" ${l.k.toFixed(2)}`; l.t.style.transform = `scaleX(${(l.w / ink(l.ch, l.k)).toFixed(4)}) translateX(${(-metrics(l.ch, l.k)[1] * g.S).toFixed(2)}px)`; l.t.style.opacity = i === active ? 0 : 1; s.setProperty('--show', i === active ? 1 : 0);
     });
   }
+  /** The opened letter wears the project's real cover: its own type, and the original film played directly, never a copy of it. */
+  function dress(l) { l.v.style.width = (1.6 * g.S).toFixed(1) + 'px'; l.v.style.marginLeft = (-0.8 * g.S).toFixed(1) + 'px'; setCover(l.v, 1.6 * g.S, g.S, g.S * 0.045); }
+  function cover(l) {
+    const from = document.querySelector(`.rows .cov[data-slug="${l.slug}"] .in`); if (!from) return;
+    const c = from.cloneNode(true); c.style.cssText = ''; c.querySelectorAll('.ti, .ln').forEach((e) => e.removeAttribute('style')); l.v = document.createElement('span'); l.v.className = 'lamp-v'; l.v.setAttribute('aria-hidden', 'true'); l.v.append(c); l.a.append(l.v);
+    l.films = [...l.v.querySelectorAll('video')]; l.films.forEach((v) => { v.muted = true; v.preload = 'auto'; }); dress(l);
+  }
+  const still = (l) => l.films.forEach((v) => v.pause()), roll = (l) => Promise.all(l.films.map((v) => v.play().catch(() => {})));
   function open(i) {
     if (i === active) return; clearTimeout(filmAt);
-    const old = lamps[active]; if (old?.v) { old.v.classList.remove('on'); const v = old.v; setTimeout(() => { if (!v.classList.contains('on')) v.pause(); }, 200); }
+    const old = lamps[active]; if (old?.v) { old.v.classList.remove('on'); setTimeout(() => { if (!old.v.classList.contains('on')) still(old); }, 200); }
     active = i; links.forEach((a, k) => a.classList.toggle('on', k === i)); hero.classList.toggle('opened', i >= 0); stand(); tell({ type: 'open', i });
     if (i >= 0) {
       const d = links[i].dataset, l = lamps[i]; about.querySelector('.tell-n').textContent = d.name; about.querySelector('.tell-l').textContent = d.line; about.querySelector('.tell-a').href = links[i].href; hero.style.setProperty('--c', d.c);
-      // The film is an ordinary film, laid over its first picture once the letter has opened
-      if (!thrifty && l.film) {
-        if (!l.v) { l.v = Object.assign(document.createElement('video'), { className: 'lamp-v', muted: true, loop: true, playsInline: true, preload: 'auto', src: l.film, tabIndex: -1 }); l.v.setAttribute('aria-hidden', 'true'); l.a.append(l.v); }
-        filmAt = setTimeout(() => { l.v.play().then(() => { if (active === i) l.v.classList.add('on'); }).catch(() => {}); }, 620);
+      // It is laid over the drawn one once the letter has opened
+      if (!thrifty) {
+        if (!l.v) cover(l);
+        if (l.v) filmAt = setTimeout(() => roll(l).then(() => { if (active === i) l.v.classList.add('on'); }), 600);
       }
     }
     say.toggleAttribute('inert', i >= 0); about.toggleAttribute('inert', i < 0);
@@ -66,6 +74,6 @@ export function room(hero) {
     thread.postMessage({ type: 'start', canvas: off, sdf: url(hero.dataset.sdf), reduce, W: g.W, H: g.H, dpr: devicePixelRatio || 1, late: Date.now() + LATE - 60, lamps: links.map((a) => ({ c: lin(a.dataset.c), poster: url(a.dataset.cover) })) }, [off]);
   } catch { thread = null; hero.classList.remove('wait'); }
   new ResizeObserver(() => { if (hero.clientWidth !== g.W || hero.clientHeight !== g.H) fit(); }).observe(hero);
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; tell({ type: 'visible', on: visible }); const v = lamps[active]?.v; if (v) visible ? v.play().catch(() => {}) : v.pause(); }).observe(hero);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; tell({ type: 'visible', on: visible }); const l = lamps[active]; if (l?.v) visible ? roll(l) : still(l); }).observe(hero);
   hero.room = { open, lamps, hands: stop }; // for making pictures of the room by hand
 }

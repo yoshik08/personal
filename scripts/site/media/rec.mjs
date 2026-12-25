@@ -85,6 +85,8 @@ class Hands {
 /** fake: let the page's own time stand still between pictures (default). Turn off for pages that need real time (network, workers); then the film shows what happened in real time per step.
  *  loop: seconds at the end that melt into the beginning, so the film has no seam. */
 export async function record({ url, out, size = [960, 600], dpr = 1.5, fps = 30, crf = 25, width, poster = 0, cursor = true, fake = true, loop = 0, wait = 800, context = {}, before, act, page: own }) {
+  if (process.env.ONLY && !out.endsWith('/' + process.env.ONLY)) return; // ONLY=cover F60=1: just the covers, smooth and sharp
+  if (process.env.F60) { fps = 60; crf = Math.min(crf, 22); width = undefined; }
   const dir = join(tmpdir(), 'rec-' + process.pid + '-' + Math.random().toString(36).slice(2)); mkdirSync(dir, { recursive: true });
   const browser = own ? null : await launch(); const ctx = own ? null : await browser.newContext({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: dpr, colorScheme: 'dark', ...context });
   const page = own || (await ctx.newPage());
@@ -97,7 +99,7 @@ export async function record({ url, out, size = [960, 600], dpr = 1.5, fps = 30,
     if (before) await before(page);
     if (cursor) await page.evaluate((c) => { const d = document.createElement('div'); d.id = '__cur'; d.innerHTML = c; d.style.cssText = 'position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;transform:translate(-60px,-60px)'; document.documentElement.append(d); }, CURSOR);
     const cdp = await page.context().newCDPSession(page);
-    const shoot = async (n) => { const { data } = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 95, optimizeForSpeed: true, clip: { ...(await page.evaluate(() => ({ x: scrollX, y: scrollY }))), width: page.viewportSize().width, height: page.viewportSize().height, scale: dpr } }); writeFileSync(join(dir, String(n).padStart(5, '0') + '.jpg'), Buffer.from(data, 'base64')); };
+    const shoot = async (n) => { const { data } = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 95, optimizeForSpeed: true, clip: { ...(await page.evaluate(() => ({ x: scrollX, y: scrollY }))), width: (page.viewportSize() || { width: size[0], height: size[1] }).width, height: (page.viewportSize() || { width: size[0], height: size[1] }).height, scale: dpr } }); writeFileSync(join(dir, String(n).padStart(5, '0') + '.jpg'), Buffer.from(data, 'base64')); };
     const d = new Hands(page, fps, shoot); d.clock = fake; d.cursor = cursor; d.x = size[0] * 0.8; d.y = size[1] * 1.05;
     await act(d);
     const total = d.n / fps;
@@ -108,6 +110,7 @@ export async function record({ url, out, size = [960, 600], dpr = 1.5, fps = 30,
 
 /** One sharp picture: <out>.webp */
 export async function still({ url, out, size = [1440, 900], dpr = 1.5, wait = 1200, context = {}, before, clip, quality = 84, page: own }) {
+  if (process.env.ONLY && !out.endsWith('/' + process.env.ONLY)) return;
   const browser = own ? null : await launch(); const page = own || (await (await browser.newContext({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: dpr, colorScheme: 'dark', ...context })).newPage());
   try {
     if (url) await page.goto(url, { waitUntil: 'load' }); await page.waitForTimeout(wait); if (before) await before(page);

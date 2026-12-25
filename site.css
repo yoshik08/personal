@@ -40,7 +40,7 @@ img, video, canvas { display: block; } picture { display: contents; }
 .lamp.on .lamp-t { color: var(--c); }
 .lamp::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--cover) 50% 0 / cover; opacity: var(--show, 0); }
 .gl .lamp-t, .gl .lamp::before, .wait .lamp-t { visibility: hidden; }
-.lamp-v { position: absolute; left: 50%; top: 0; width: var(--film); height: 100%; margin-left: calc(var(--film) / -2); object-fit: fill; opacity: 0; transition: opacity .16s; } .lamp-v.on { opacity: 1; transition-duration: .35s; } .lamp { overflow: hidden; }
+.lamp-v { position: absolute; left: 50%; top: 0; height: 100%; color: #000; opacity: 0; transition: opacity .16s; } .lamp-v.on { opacity: 1; transition-duration: .3s; } .lamp-v .in { border-radius: 0; } .lamp-v .ln { transition: none; } .lamp { overflow: hidden; }
 .under { position: absolute; left: var(--side); right: var(--side); bottom: max(26px, 4.4vh); display: grid; align-items: end; pointer-events: none; }
 .under > * { grid-area: 1 / 1; transition: opacity .35s, transform .6s var(--ease); }
 .say { font-size: clamp(20px, 1.7vw, 28px); font-weight: 500; line-height: 1.2; letter-spacing: -.01em; }

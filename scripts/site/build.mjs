@@ -103,7 +103,7 @@ const home = page({
   <canvas aria-hidden="true"></canvas>
   ${nav('', true)}
   <h1 class="sr">yoshik, software developer</h1>
-  <div class="lamps">${lamps.map((s, i) => { const p = by[s]; return `<a class="lamp" href="/projects/${s}" data-name="${p.title}" data-line="${esc(p.line)}" data-c="${p.c}" data-cover="${stamp(ROOT, `/assets/room/${s}.webp`)}"${existsSync(join(ROOT, `assets/room/${s}.mp4`)) ? ` data-film="${stamp(ROOT, `/assets/room/${s}.mp4`)}"` : ''}><span class="lamp-t" aria-hidden="true">${'YOSHIK'[i]}</span><span class="sr">${p.title}</span></a>`; }).join('')}</div>
+  <div class="lamps">${lamps.map((s, i) => { const p = by[s]; return `<a class="lamp" href="/projects/${s}" data-name="${p.title}" data-line="${esc(p.line)}" data-c="${p.c}" data-slug="${s}" data-cover="${stamp(ROOT, `/assets/room/${s}.webp`)}"><span class="lamp-t" aria-hidden="true">${'YOSHIK'[i]}</span><span class="sr">${p.title}</span></a>`; }).join('')}</div>
   <div class="under"><p class="say">Software developer</p><div class="tell" inert><p class="tell-n"></p><p class="tell-l"></p><a class="tell-a" href="/projects">Open</a></div></div>
   <button class="pause" type="button" aria-label="Stop the letters from opening by themselves">Pause</button>
 </div>
