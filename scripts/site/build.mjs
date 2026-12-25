@@ -43,7 +43,9 @@ const cover = (p, { grow = 1, line = true, tag = 'h3' } = {}) => `<article class
 </article>`;
 
 // ---------- the frame of every page ----------
-function page({ path, name, desc, image, body, css = [], js = [], cls = '', head = '', color = '#000000', preload = '' }) {
+/** how projects open and close (partials/dot.js) */
+const DOT = readFileSync(join(HERE, 'partials/dot.js'), 'utf8').trim();
+function page({ path, name, desc, image, body, css = [], js = [], cls = '', head = '', color = '#000000', preload = '', open = [] }) {
   const url = 'https://yoshik.xyz' + (path === '/' ? '/' : path);
   return `<!DOCTYPE html>
 <html lang="en">
@@ -55,11 +57,14 @@ function page({ path, name, desc, image, body, css = [], js = [], cls = '', head
 <meta name="theme-color" content="${color}">
 <meta name="color-scheme" content="dark">
 <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+<script>${DOT}</script>
+<script type="speculationrules">${JSON.stringify({ prerender: [...open, { where: { selector_matches: 'a.cov, .lamp' }, eagerness: 'conservative' }] })}</script>
 <link rel="canonical" href="${url}">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/full.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/text.woff2" as="font" type="font/woff2" crossorigin>
-${preload}<link rel="stylesheet" href="${v('site.css')}">
+${preload}<link rel="stylesheet" href="${v('feel.css')}">
+<link rel="stylesheet" href="${v('site.css')}">
 ${css.map((c) => `<link rel="stylesheet" href="${c}">\n`).join('')}<meta property="og:type" content="website">
 <meta property="og:url" content="${url}">
 <meta property="og:title" content="${esc(name)}">
@@ -94,7 +99,7 @@ const foot = (live = '') => `<footer class="foot" id="contact">
 const TECH = ['TypeScript', 'Rust', 'Kotlin', 'Python', 'JavaScript', 'React', 'Next.js', 'Electron', 'Node.js', 'WebGL', 'WebAssembly', 'WebExtensions', 'MongoDB', 'ONNX'];
 const uses = (t) => work.filter((p) => p.made.includes(t) || (t === 'WebGL' && p.made.includes('Three.js')));
 const home = page({
-  path: '/', name: 'yoshik', desc: 'Software developer', image: '/assets/embed.png', cls: 'home',
+  path: '/', name: 'yoshik', desc: 'Software developer', image: '/assets/embed.png', cls: 'home', open: [{ where: { selector_matches: '.tech dd a' }, eagerness: 'moderate' }], // the page behind a name is ready by the time its dot is
   css: [v('wall.css'), v('lyrics.css')],
   js: [`<script src="${v('wall.js')}" defer></script>`, `<script src="${v('live.js')}" defer></script>`],
   preload: '<link rel="preload" href="/assets/room/letters.png" as="image">\n',
@@ -113,7 +118,7 @@ ${front.map((r) => `    <div class="trade covers" data-n="${r.length}">${r.map((
     <p class="rows-more"><a class="more" href="/projects"><span class="living" data-living="All ${work.length} projects" aria-hidden="true">All ${work.length} projects</span><span class="sr">All ${work.length} projects</span></a></p>
   </section>
   <section class="tech" aria-label="What they are made with">
-    <dl>${TECH.map((t) => [t, uses(t)]).filter(([, u]) => u.length).sort((a, b) => b[1].length - a[1].length).map(([t, u]) => `<div><dt>${t}</dt><dd>${u.map((p) => `<a href="/projects/${p.slug}" style="--c:${p.c}">${p.title}</a>`).join('')}</dd></div>`).join('')}</dl>
+    <dl>${TECH.map((t) => [t, uses(t)]).filter(([, u]) => u.length).sort((a, b) => b[1].length - a[1].length).map(([t, u]) => `<div><dt>${t}</dt><dd>${u.map((p) => `<a href="/projects/${p.slug}" style="--c:${p.c}"><span>${p.title}</span></a>`).join('')}</dd></div>`).join('')}</dl>
   </section>
 </main>
 ${foot()}

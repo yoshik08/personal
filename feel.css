@@ -1,0 +1,14 @@
+/* How things feel under a hand, on every page. js/feel.js adds .down (held) and the ink: a drop of the hover colour that grows from where the pointer came in
+   and drains to where it left. Only `scale`, `translate` and `opacity` move, so the compositor does it. */
+:root { --spring: linear(0, .029, .108, .224, .361, .503, .638, .757, .857, .935, .992, 1.03, 1.052, 1.062, 1.062, 1.056, 1.046, 1.035, 1.025, 1.015, 1.008, 1.002, .998, .996, .996, .997, 1); --out: cubic-bezier(.16, 1, .3, 1); }
+a, button, input { -webkit-tap-highlight-color: transparent; } a, button { touch-action: manipulation; }
+button, .btn, .dare, .tell-a, .tech dd a { transition: scale .55s var(--spring), color .22s; }
+button.down, .btn.down, .dare.down, .tell-a.down, .tech dd a.down { scale: .93; transition: scale .09s ease-out, color .22s; }
+.inky { position: relative; isolation: isolate; overflow: clip; } .btn.embed-go.inky { position: absolute; }
+.ink { position: absolute; z-index: -2; border-radius: 50%; background: var(--ink, #fff); scale: 0; transition: scale .42s cubic-bezier(.4, 0, .2, 1); pointer-events: none; }
+.hot > .ink { scale: 1; transition: scale .5s var(--out); }
+.inky[aria-pressed] > .ink.on { z-index: -1; background: #fff; scale: 0; transition: scale .5s var(--out); } .inky[aria-pressed=true] > .ink.on { scale: 1; }
+.draw { position: relative; text-decoration: none !important; } .draw::after { content: ""; position: absolute; left: 0; right: 0; bottom: var(--draw, 8px); height: 2px; background: currentColor; scale: 0 1; transform-origin: 100% 50%; transition: scale .45s var(--out); }
+.draw[aria-current]::after { scale: 1; } .draw:focus-visible::after { scale: 1; }
+@media (hover: hover) { .draw:hover::after { scale: 1; transform-origin: 0 50%; } }
+@media (prefers-reduced-motion: reduce) { .ink, .draw::after, button, .btn, .dare, .tell-a, .tech dd a { transition-duration: .01ms !important; } }

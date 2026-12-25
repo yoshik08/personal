@@ -11,7 +11,7 @@ button, input { font: inherit; color: inherit; } button { background: none; bord
 ::selection { background: #fff; color: #000; }
 .clock { position: fixed; inset: 0 0 auto; height: 5px; z-index: 5; } .clock i { display: block; height: 100%; background: var(--c); transform-origin: 0 0; transition: background .3s; }
 header { display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: center; min-height: 64px; padding: 5px var(--side) 0; }
-header a { font-weight: 700; padding: 10px 0; justify-self: start; } #again { justify-self: end; padding: 10px 0; } header a:hover, #again:hover { text-decoration: underline; text-underline-offset: .2em; }
+header a { font-weight: 700; padding: 10px 0; justify-self: start; } #again { justify-self: end; padding: 10px 0; }
 #say { text-align: center; color: var(--c); font-variant-numeric: tabular-nums; text-wrap: balance; }
 main { position: relative; flex: 1; min-height: 260px; overflow: hidden; cursor: text; }
 #in { position: absolute; left: 0; bottom: 0; width: 100%; height: 40px; opacity: 0; border: 0; font-size: 16px; pointer-events: none; }
@@ -32,10 +32,10 @@ main { position: relative; flex: 1; min-height: 260px; overflow: hidden; cursor:
 .num { position: relative; height: clamp(110px, 38vh, 430px); font: 900 100px/1 Full; font-kerning: none; white-space: nowrap; color: var(--c); margin-bottom: min(9vh, 90px); } .num .lt { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .verdict { font-size: clamp(22px, 2.5vw, 38px); line-height: 1.2; letter-spacing: -.012em; max-width: 30em; text-wrap: balance; }
 .cols { display: grid; grid-template-columns: 5fr 7fr; gap: 30px 60px; align-items: start; }
-.go { background: #fff; color: #000; font-weight: 700; font-size: 20px; padding: 16px 34px; border-radius: 10px; } .go:hover { background: var(--c); }
+.go { background: #fff; color: #000; font-weight: 700; font-size: 20px; padding: 16px 34px; border-radius: 10px; } .go { --ink: var(--c); }
 .fine { color: #a3a3a3; margin-top: 16px; max-width: 40ch; }
 form { margin-top: 24px; } form label { display: block; margin-bottom: 8px; } form div { display: flex; gap: 8px; max-width: 360px; }
-form input { flex: 1; min-width: 0; background: #171717; border: 0; border-radius: 10px; padding: 12px 14px; font-size: 17px; } form button { background: #2b2b2b; border-radius: 10px; padding: 12px 18px; font-weight: 600; } form button:hover { background: #fff; color: #000; }
+form input { flex: 1; min-width: 0; background: #171717; border: 0; border-radius: 10px; padding: 12px 14px; font-size: 17px; } form button { background: #2b2b2b; border-radius: 10px; padding: 12px 18px; font-weight: 600; } form button.hot { color: #000; }
 #board { list-style: none; padding: 0; font-variant-numeric: tabular-nums; } #board li { display: grid; grid-template-columns: 2.4em 1fr auto 4em; gap: 10px; padding: 10px 0; border-top: 1px solid #262626; font-size: 18px; align-items: baseline; }
 #board li span:nth-child(1), #board li span:nth-child(4) { color: #a3a3a3; } #board li span:nth-child(4) { text-align: right; } #board b { font: 900 21px/1 Full; font-stretch: 80%; } #board .you { color: var(--c); }
 @media (max-width: 760px) {

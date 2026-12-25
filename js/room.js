@@ -9,7 +9,7 @@ export function room(hero) {
   const canvas = hero.querySelector('canvas'), links = [...hero.querySelectorAll('.lamp')], say = hero.querySelector('.say'), about = hero.querySelector('.tell'), pause = hero.querySelector('.pause');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, thrifty = reduce || navigator.connection?.saveData;
   const lamps = links.map((a, i) => ({ a, ch: WORD[i], t: a.querySelector('.lamp-t'), slug: a.dataset.slug }));
-  let g, active = -1, drawn = false, thread = null, visible = true, hands = false, turn = -1, timer = 0, filmAt = 0;
+  let g, active = -1, drawn = false, thread = null, visible = true, hands = false, turn = -1, timer = 0, filmAt = 0, later = 0;
   const tell = (m, move) => thread?.postMessage(m, move);
 
   // ---------- the links stand where the letters will come to rest ----------
@@ -29,7 +29,10 @@ export function room(hero) {
     l.films = [...l.v.querySelectorAll('video')]; l.films.forEach((v) => { v.muted = true; v.preload = 'auto'; }); dress(l);
   }
   const still = (l) => l.films.forEach((v) => v.pause()), roll = (l) => Promise.all(l.films.map((v) => v.play().catch(() => {})));
+  function wake() { clearTimeout(later); later = setTimeout(() => { if (window.dot?.on) return wake(); const now = () => { if (!about.matches(':hover')) open(links.findIndex((a) => a.matches(':hover'))); }; now(); addEventListener('pointermove', now, { once: true }); }, 120); }
+  addEventListener('pageshow', (e) => { if (e.persisted && hands) wake(); });
   function open(i) {
+    if (window.dot?.on) return wake(); // a page is opening out of a letter, or closing into it
     if (i === active) return; clearTimeout(filmAt);
     const old = lamps[active]; if (old?.v) { old.v.classList.remove('on'); setTimeout(() => { if (!old.v.classList.contains('on')) still(old); }, 200); }
     active = i; links.forEach((a, k) => a.classList.toggle('on', k === i)); hero.classList.toggle('opened', i >= 0); stand(); tell({ type: 'open', i });
@@ -45,6 +48,7 @@ export function room(hero) {
   }
 
   // ---------- hands ----------
+  let leaving = 0; const leave = () => { clearTimeout(leaving); leaving = setTimeout(() => { if (!about.matches(':hover') && !links.some((a) => a.matches(':hover'))) open(-1); }, 520); }; // long enough to reach the button below
   const stop = () => { hands = true; clearTimeout(timer); pause?.remove(); };
   links.forEach((a, i) => {
     a.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') { stop(); open(i); } });
@@ -53,8 +57,8 @@ export function room(hero) {
     a.addEventListener('pointerdown', (e) => { finger = e.pointerType === 'touch'; shown = active === i && hands; });
     a.addEventListener('click', (e) => { if (finger && !shown) { e.preventDefault(); stop(); open(i); } });
   });
-  hero.querySelector('.lamps').addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch' && !about.contains(e.relatedTarget)) open(-1); });
-  about.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') open(-1); });
+  hero.querySelector('.lamps').addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch' && !about.contains(e.relatedTarget)) leave(); });
+  about.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') leave(); }); about.addEventListener('pointerenter', () => clearTimeout(leaving));
   hero.addEventListener('focusout', (e) => { if (!hero.contains(e.relatedTarget) && hands) open(-1); });
   pause?.addEventListener('click', () => { stop(); open(-1); });
   let last = 0; const at = (e, drop) => tell({ type: 'move', x: e.clientX, y: e.clientY + scrollY, drop });

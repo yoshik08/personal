@@ -1,6 +1,7 @@
 // Shared by all pages: titles that fill their line, covers that trade width, films that play while somebody looks,
 // the step-by-step pictures, and the cover that turns into the page behind it.
 import { Living, setCover } from './type.js';
+import './feel.js';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const thrifty = reduce || navigator.connection?.saveData;
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -45,8 +46,11 @@ class Trade {
     });
     if (!this.stack) this.place(); requestAnimationFrame(() => requestAnimationFrame(() => this.line.classList.remove('still')));
   }
+  /** Where the pointer is once a page has closed: a page that comes back is not told that it left. */
+  wake() { clearTimeout(this.later); this.later = setTimeout(() => { if (window.dot?.on) return this.wake(); const now = () => this.choose(this.cells.findIndex((c) => c.matches(':hover'))); now(); addEventListener('pointermove', now, { once: true }); }, 120); }
   choose(i) {
-    if (i === this.pick || this.stack) return; const was = this.pick; this.pick = i;
+    if (window.dot?.on) return this.wake(); // a page is opening out of a cover, or closing into it
+    if (i === this.pick || this.stack || !this.home) return; const was = this.pick; this.pick = i;
     if (was >= 0) { const c = this.cells[was]; c.classList.remove('pick'); c.style.rotate = ''; } if (i >= 0) this.cells[i].classList.add('pick');
     this.place(); look(i >= 0 ? this.cells[i] : null);
   }
@@ -58,6 +62,7 @@ class Trade {
   }
   /** The picked cover leans towards the pointer, in small steps that the compositor joins up. */
   lean(i, e) {
+    if (window.dot?.on || !this.home) return;
     const q = (v) => Math.round(Math.max(-1, Math.min(1, v)) * 6) / 6, r = this.line.getBoundingClientRect(), w = this.widths(this.goals(i))[i];
     const x = q((e.clientX - r.left - this.home[i]) / w * 2 - 1), y = q((e.clientY - r.top) / this.H * 2 - 1), k = x + '|' + y; if (k === this.was) return; this.was = k;
     this.cells[i].style.rotate = x || y ? `${(-y * 0.8).toFixed(3)} ${x.toFixed(3)} 0 ${(Math.hypot(x, y) * 2.6).toFixed(2)}deg` : '';
@@ -74,6 +79,7 @@ const sight = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersec
 $$('.cell').forEach((c) => sight.observe(c)); $$('.next').forEach((c) => sight.observe(c));
 
 let trades = wallOrRows();
+addEventListener('pageshow', (e) => { if (e.persisted) trades.forEach((t) => t.wake()); });
 $$('.next .cov').forEach((c) => solo.observe(c));
 
 // ---------- the wall of all projects: as many lines as the window needs, and a filter ----------
@@ -94,15 +100,24 @@ if (wall) {
   build();
   addEventListener('resize', () => build());
   const btns = $$('.filter button');
-  const choose = (k) => { kind = k; btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === k))); build(true); };
-  btns.forEach((b) => b.addEventListener('click', () => { const go = () => choose(b.dataset.k); history.replaceState(null, '', b.dataset.k ? '#' + encodeURIComponent(b.dataset.k) : location.pathname); if (document.startViewTransition && !reduce) document.startViewTransition(go); else go(); }));
+  const choose = (k) => { kind = k; press(k); build(true); }, press = (k) => btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
+  /** Covers that stay glide to their new places, the others leave and come. */
+  let turn = 0;
+  async function sift(k) {
+    const my = ++turn, seen = (c) => { const r = c.getBoundingClientRect(); return r.bottom > -200 && r.top < innerHeight + 200; }; press(k); const stays = (c) => !k || c.dataset.on.split('|').includes(k), on = cells.filter((c) => c.isConnected && seen(c));
+    await Promise.all(on.filter((c) => !stays(c)).map((c) => c.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.93 }], { duration: 150, easing: 'ease-in', fill: 'forwards' }).finished)).catch(() => {}); if (my !== turn) return;
+    const was = new Map(on.filter(stays).map((c) => [c, c.getBoundingClientRect()])); cells.forEach((c) => c.getAnimations().forEach((x) => { if (x.timeline === document.timeline) x.cancel(); })); kind = k; build(true); trades.forEach((t) => t.size());
+    cells.filter((c) => c.isConnected && (was.has(c) || seen(c))).forEach((c, i) => { const o = was.get(c), r = c.getBoundingClientRect();
+      c.animate(o ? [{ translate: `${(o.left + o.width / 2 - r.left - r.width / 2).toFixed(1)}px ${(o.top - r.top).toFixed(1)}px` }, { translate: '0 0' }] : [{ opacity: 0, translate: '0 60px', scale: 0.94 }, { opacity: 1, translate: '0 0', scale: 1 }], { duration: 640, delay: Math.min(i, 8) * 22, easing: 'cubic-bezier(.2, .9, .2, 1)', fill: 'backwards' }); });
+  }
+  btns.forEach((b) => b.addEventListener('click', () => { history.replaceState(null, '', b.dataset.k ? '#' + encodeURIComponent(b.dataset.k) : location.pathname); if (reduce) choose(b.dataset.k); else sift(b.dataset.k); }));
   const want = decodeURIComponent(location.hash.slice(1)); if (btns.some((b) => b.dataset.k === want)) choose(want);
 }
 
 // ---------- lines that give way to the pointer ----------
 $$('.living').forEach((el) => {
   const line = new Living(el, el.dataset.living, { gain: 1.3 }); if (!reduce && el.closest('.top')) line.rise();
-  const ro = new ResizeObserver(() => { const w = el.clientWidth, h = el.clientHeight; el.style.fontSize = h + 'px'; line.size(w, h); });
+  const ro = new ResizeObserver(() => { const w = el.clientWidth, h = el.clientHeight; el.style.fontSize = h + 'px'; line.size(w, h); requestAnimationFrame(() => window.dot?.set()); });
   ro.observe(el);
 });
 
@@ -112,7 +127,7 @@ if (matchMedia('(max-width: 860px)').matches) films.forEach((v) => { if (v.datas
 if (films.length) {
   const io = new IntersectionObserver((es) => es.forEach((e) => {
     const v = e.target;
-    if (e.isIntersecting) { if (!v._held) v.play().catch(() => {}); } else if (!v.paused) v.pause();
+    v._seen = e.isIntersecting; if (v._seen) (window.dot?.on ? window.dot.over : Promise.resolve()).then(() => { if (v._seen && !v._held) v.play().catch(() => {}); }); else if (!v.paused) v.pause(); // not while the page is still growing
   }), { threshold: 0.25 });
   films.forEach((v) => {
     if (v.closest('.cov')) return; // covers are looked after above
@@ -138,13 +153,3 @@ $$('[data-embed]').forEach((f) => f.querySelector('.embed-go').addEventListener(
   const i = Object.assign(document.createElement('iframe'), { src: f.dataset.embed, allow: 'fullscreen; autoplay; gamepad; accelerometer; gyroscope', title: f.querySelector('.m').getAttribute('aria-label') || f.querySelector('.m').alt || '' });
   f.textContent = ''; f.append(i); i.focus();
 }));
-
-// ---------- the cover becomes the page, and the page the cover again ----------
-const slug = (u) => (new URL(u).pathname.match(/^\/projects\/([\w-]+)/) || [])[1];
-const mark = (el, vt) => { if (!el) return; el.style.viewTransitionName = 'cover'; const off = () => { el.style.viewTransitionName = ''; }; vt.finished.then(off, off); };
-const inView = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
-addEventListener('pageswap', (e) => { const to = e.viewTransition && e.activation?.entry?.url && slug(e.activation.entry.url); if (!to) { const t = document.querySelector('.top'); if (e.viewTransition && t && inView(t)) mark(t, e.viewTransition); return; } mark($$(`.cov[data-slug="${to}"]`).find(inView), e.viewTransition); });
-addEventListener('pagereveal', (e) => {
-  if (!e.viewTransition) return; const from = navigation.activation?.from?.url; const top = document.querySelector('.top');
-  if (top) return mark(top, e.viewTransition); const s = from && slug(from); if (s) mark($$(`.cov[data-slug="${s}"]`).find(inView), e.viewTransition);
-});
