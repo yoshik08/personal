@@ -18,7 +18,7 @@
   <a href="#tests">Tests</a>
 </p>
 
-<p align="center"><a href="https://yoshik.xyz"><img src="docs/home.webp" width="880" alt="The home page: six lit letters, then the projects"></a></p>
+<p align="center"><a href="https://yoshik.xyz"><img src="docs/home.webp" width="880" alt="The front page: one sentence that reads itself, its films, then all projects"></a></p>
 
 **This is the source for [yoshik.xyz](https://yoshik.xyz), my personal site.** It's plain HTML, CSS and JS; the pages are generated once and committed. Vercel serverless functions in `api/` provide the live parts: Discord status, what I'm playing on Spotify with karaoke lyrics, and the typing-test leaderboard.
 
@@ -32,7 +32,7 @@
 
 | Path | What it is |
 | --- | --- |
-| `/` | Home: six letters that open into projects, the covers, a typing dare, and the last song played with synced lyrics |
+| `/` | Home: one sentence that reads itself with a film for every phrase, all projects, a typing dare, and the last song played with synced lyrics |
 | `/projects` | Every project, each with its own page, films and a demo. How it is made: [`scripts/site/README.md`](scripts/site/README.md) |
 | `/play` | A private library for the songs you own; try it without an account (also served at `play.yoshik.xyz`). See [`play/README.md`](play/README.md) |
 | `/type` | Fifteen seconds of typing against the ghost of my best run, with a global leaderboard |
