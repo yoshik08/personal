@@ -9,15 +9,21 @@ const hero = document.querySelector('.hero');
 if (hero) import('./room.js').then((m) => m.room(hero));
 
 // ---------- covers ----------
-const solo = new ResizeObserver((es) => es.forEach((e) => setCover(e.target, e.contentRect.width, e.contentRect.height, Math.max(16, innerWidth * 0.022))));
+const solo = new ResizeObserver((es) => es.forEach((e) => setCover(e.target, e.contentRect.width, e.contentRect.height, Math.max(18, innerWidth * 0.022))));
 
+/** Covers in one line trade width. Nothing is laid out again while they move: every cover is as wide as it can get from the
+ *  start, and only slides and shows more or less of itself. Films and letters keep their size. */
+function wallOrRows() { return $$('.trade').filter((l) => l.querySelector('.cov')).map((l) => new Trade(l)); }
 class Trade {
   constructor(line) {
-    this.line = line; this.cells = [...line.children];
-    this.base = this.cells.map((c) => +(c.dataset.grow || 1)); this.at = [...this.base]; this.v = this.base.map(() => 0); this.pick = -1; this.raf = 0;
-    this.covs = this.cells.map((c) => c.querySelector('.cov'));
+    this.line = line; this.cells = [...line.children]; this.covs = this.cells.map((c) => c.querySelector('.cov')); this.notes = this.cells.map((c) => c.querySelector('.cov-l'));
+    this.ins = this.covs.map((c) => c.firstElementChild); this.covs.forEach((c) => c.querySelector('.edge') || c.appendChild(Object.assign(document.createElement('i'), { className: 'edge' })));
+    const n = this.cells.length; this.base = this.cells.map((c) => +(c.dataset.grow || 1)); this.at = [...this.base]; this.v = this.base.map(() => 0); this.pick = -1; this.raf = 0;
+    this.tilt = this.cells.map(() => [0, 0, 0, 0, 0, 0]); // x, y, lift: now and wanted
+    this.goals = (p) => this.base.map((b, i) => (p < 0 ? b : i === p ? Math.max(...this.base) * (n > 3 ? 1.75 : 1.5) : b * 0.9));
     this.cells.forEach((c, i) => {
       c.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') this.choose(i); });
+      c.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || reduce || this.stack) return; const w = this.w?.[i] || 1, x = (e.clientX - this.left - this.x[i]) / w - 0.5, y = (e.clientY - this.line.getBoundingClientRect().top) / this.H - 0.5; this.tilt[i][3] = -Math.max(-0.5, Math.min(0.5, y)) * 5; this.tilt[i][4] = Math.max(-0.5, Math.min(0.5, x)) * 6; this.go(); });
       c.addEventListener('focusin', () => { if (c.querySelector(':focus-visible')) this.choose(i); });
     });
     line.addEventListener('pointerleave', () => this.choose(-1));
@@ -25,37 +31,64 @@ class Trade {
     this.ro = new ResizeObserver(() => this.size()); this.ro.observe(line);
   }
   stop() { this.ro.disconnect(); cancelAnimationFrame(this.raf); }
+  widths(at) { const sum = at.reduce((a, b) => a + b, 0), free = this.W - this.gap * (this.cells.length - 1); return at.map((a) => (a / sum) * free); }
   size() {
     const cs = getComputedStyle(this.line);
-    this.stack = cs.flexDirection === 'column' || cs.display === 'grid'; this.W = this.line.clientWidth; this.gap = parseFloat(cs.columnGap) || 0;
+    this.stack = cs.flexDirection === 'column'; this.W = this.line.clientWidth; this.gap = parseFloat(cs.columnGap) || 0; this.H = this.covs[0].clientHeight; this.left = this.line.getBoundingClientRect().left;
     this.line.classList.toggle('run', !this.stack);
-    if (!this.covs[0]) { // pictures: the tallest one sets the height of the line
-      if (!this.stack) { const n = this.cells.length, w = (this.W - this.gap * (n - 1)) / n; const m = this.cells.map((c) => { const x = c.querySelector('.m'); return +x.getAttribute('height') / +x.getAttribute('width'); }); this.line.style.setProperty('--row-h', Math.round(Math.max(...m.map((r) => Math.min(r, this.line.classList.contains('tall') ? 2 : 1.1) * w))) + 'px'); }
-    } else this.H = this.covs[0].clientHeight;
-    this.draw();
-  }
-  choose(i) { if (i === this.pick || this.stack) return; this.pick = i; if (!this.raf) { this.t = 0; this.raf = requestAnimationFrame((t) => this.run(t)); } }
-  run(t) {
-    const dt = this.t ? Math.min(0.04, (t - this.t) / 1000) : 0.016; this.t = t; let still = true;
-    const k = reduce ? 80 : 13, n = this.cells.length;
-    this.at.forEach((a, i) => {
-      const goal = this.pick < 0 ? this.base[i] : i === this.pick ? Math.max(...this.base) * (n > 3 ? 2 : 1.6) : this.base[i] * 0.86;
-      this.v[i] += ((goal - a) * k * k - 2 * k * this.v[i]) * dt; this.at[i] += this.v[i] * dt;
-      if (Math.abs(goal - this.at[i]) > 0.002 || Math.abs(this.v[i]) > 0.01) still = false;
+    const all = this.cells.map((_, p) => this.widths(this.goals(p)));
+    this.rest = this.widths(this.base); this.max = this.rest.map((_, i) => all[i][i] + 1);
+    let x = 0; this.home = this.rest.map((w) => { const q = x; x += w + this.gap; return q; });
+    this.cells.forEach((c, i) => {
+      const m = this.stack ? this.W : this.max[i], low = this.stack ? m : Math.min(...all.map((a) => a[i]));
+      c.style.width = this.stack ? '' : this.rest[i].toFixed(2) + 'px'; this.covs[i].style.width = this.stack ? '' : m.toFixed(2) + 'px'; if (this.notes[i]) this.notes[i].style.width = this.stack ? '' : low.toFixed(0) + 'px';
+      setCover(this.covs[i], m, this.H, undefined, low);
+      if (this.stack) { this.covs[i].style.transform = this.ins[i].style.transform = ''; if (this.notes[i]) this.notes[i].style.transform = ''; }
     });
-    this.draw();
-    this.raf = still ? 0 : requestAnimationFrame((q) => this.run(q));
+    if (!this.stack) this.draw();
+  }
+  choose(i) {
+    if (i === this.pick || this.stack) return; const was = this.pick; this.pick = i; this.left = this.line.getBoundingClientRect().left;
+    this.covs.forEach((c, k) => { c.style.transformOrigin = `${(this.max[k] - (this.w?.[k] || this.rest[k]) * (k === i ? 0.62 : 0.5)).toFixed(0)}px 50%`; });
+    if (was >= 0) { this.cells[was].classList.remove('pick'); this.tilt[was].fill(0, 3); } if (i >= 0) { this.cells[i].classList.add('pick'); this.tilt[i][5] = 1; }
+    look(i >= 0 ? this.cells[i] : null, this.line); this.go();
+  }
+  go() { if (!this.raf) { this.t = 0; this.raf = requestAnimationFrame((t) => this.run(t)); } }
+  run(t) {
+    const dt = this.t ? Math.min(0.032, (t - this.t) / 1000) : 0.008; this.t = t; let still = true;
+    const k = reduce ? 80 : 11.5, goals = this.goals(this.pick);
+    for (let i = 0; i < goals.length; i++) {
+      // exact critically damped spring: the same movement at 60 and at 180 pictures a second
+      const x = this.at[i] - goals[i], q = (this.v[i] + k * x) * dt, e = Math.exp(-k * dt); this.v[i] = (this.v[i] - k * q) * e; this.at[i] = goals[i] + (x + q) * e;
+      if (Math.abs(this.at[i] - goals[i]) > 0.0008 || Math.abs(this.v[i]) > 0.004) still = false; else { this.at[i] = goals[i]; this.v[i] = 0; }
+      const f = this.tilt[i], g = 1 - Math.exp(-dt * 9); for (let j = 0; j < 3; j++) { const d = f[j + 3] - f[j]; if (Math.abs(d) > 0.004) { f[j] += d * g; still = false; } else f[j] = f[j + 3]; }
+    }
+    this.draw(); this.raf = still ? 0 : requestAnimationFrame((q) => this.run(q));
   }
   draw() {
-    const sum = this.at.reduce((a, b) => a + b, 0), free = this.W - this.gap * (this.cells.length - 1);
-    this.cells.forEach((c, i) => {
-      const w = this.stack ? this.W : (this.at[i] / sum) * free;
-      c.style.width = this.stack ? '' : w.toFixed(2) + 'px';
-      if (this.covs[i]) setCover(this.covs[i], w, this.H);
+    this.w = this.widths(this.at); this.x = []; let x = 0;
+    this.w.forEach((w, i) => {
+      this.x[i] = x; const dx = x - this.home[i], [rx, ry, up] = this.tilt[i], c = this.covs[i], tip = Math.abs(rx) + Math.abs(ry) + up > 0.002;
+      // The outside slides to the left and cuts, the inside slides back by as much: the cover stands still and shows less.
+      // Two slides, no new layout and no new paint; the graphics card does all of it.
+      const cut = this.max[i] - w;
+      c.style.transform = `translate3d(${(dx - cut).toFixed(2)}px,0,0)` + (tip ? ` perspective(1300px) translate3d(0,${(-7 * up).toFixed(2)}px,${(9 * up).toFixed(1)}px) rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg)` : '');
+      this.ins[i].style.transform = `translate3d(${cut.toFixed(2)}px,0,0)`;
+      if (this.notes[i]) this.notes[i].style.transform = `translate3d(${dx.toFixed(2)}px,0,0)`;
+      x += w + this.gap;
     });
   }
 }
-let trades = $$('.trade').map((l) => new Trade(l));
+
+// ---------- one film at a time: the cover somebody points at, otherwise the one nearest the middle of the window ----------
+const inSight = new Set(); let running = null, held = null, lookAt = 0;
+function run(cell) { if (cell === running) return; if (running) $$('video', running).forEach((v) => v.pause()); running = cell; if (cell && !thrifty) $$('video', cell).forEach((v) => v.play().catch(() => {})); }
+function nearest() { let best = null, d = 1e9; inSight.forEach((c) => { const r = c.getBoundingClientRect(), q = Math.abs(r.top + r.height / 2 - innerHeight / 2) + r.left * 0.02; if (q < d) { d = q; best = c; } }); return best; }
+function look(cell) { held = cell; clearTimeout(lookAt); if (cell) run(cell); else lookAt = setTimeout(() => run(nearest()), 220); }
+const sight = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? inSight.add(e.target) : inSight.delete(e.target))); if (!held) { clearTimeout(lookAt); lookAt = setTimeout(() => run(nearest()), 160); } }, { threshold: 0.55 });
+$$('.cell').forEach((c) => sight.observe(c)); $$('.next').forEach((c) => sight.observe(c));
+
+let trades = wallOrRows();
 $$('.next .cov').forEach((c) => solo.observe(c));
 
 // ---------- the wall of all projects: as many lines as the window needs, and a filter ----------
@@ -83,7 +116,7 @@ if (wall) {
 
 // ---------- lines that give way to the pointer ----------
 $$('.living').forEach((el) => {
-  const line = new Living(el, el.dataset.living, { gain: el.closest('.top') ? 1.1 : 1.3 });
+  const line = new Living(el, el.dataset.living, { gain: 1.3 }); if (!reduce && el.closest('.top')) line.rise();
   const area = el.closest('.top-t, .more, .foot-mail') || el;
   const ro = new ResizeObserver(() => { const w = el.clientWidth, h = el.clientHeight; el.style.fontSize = h + 'px'; line.size(w, h); });
   ro.observe(el);
@@ -99,14 +132,13 @@ if (films.length) {
     if (e.isIntersecting) { if (!v._held) v.play().catch(() => {}); } else if (!v.paused) v.pause();
   }), { threshold: 0.25 });
   films.forEach((v) => {
-    if (thrifty) { if (!v.closest('.cov')) v.controls = true; return; }
+    if (v.closest('.cov')) return; // covers are looked after above
+    if (thrifty) { v.controls = true; return; }
     io.observe(v);
-    if (v.closest('.cov')) return;
     // A click holds the film, another one lets it go on
     v.addEventListener('click', () => { v._held = !v.paused; if (v.paused) v.play(); else v.pause(); });
   });
 }
-if (thrifty && !reduce) films.forEach((v) => v.closest('.cov')?.addEventListener('pointerenter', () => v.play().catch(() => {})));
 
 // ---------- step by step ----------
 $$('.b-walk').forEach((w) => {

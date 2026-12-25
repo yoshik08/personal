@@ -11,7 +11,7 @@ const alone = (slug) => async (page) => {
     const { setCover } = await import('/js/type.js'); await document.fonts.ready;
     const o = document.querySelector(`.cell .cov[data-slug="${slug}"]`), c = o.cloneNode(true), ground = o.closest('.cell').style.getPropertyValue('--c');
     document.body.replaceChildren(c); document.documentElement.style.cssText = document.body.style.cssText = 'overflow:hidden;margin:0;padding:0';
-    c.style.cssText = 'position:fixed;inset:0;height:auto;border-radius:0;--c:' + ground; delete c.firstElementChild._lines;
+    c.style.cssText = 'position:fixed;inset:0;height:auto;border-radius:0;--c:' + ground; delete c.querySelector('.ti')._lines; c.firstElementChild.style.cssText = '';
     setCover(c, innerWidth, innerHeight, Math.round(innerHeight * 0.045));
     await Promise.all([...c.querySelectorAll('video')].map((v) => { v.preload = 'auto'; v.autoplay = false; v.load(); return new Promise((r) => { v.addEventListener('loadeddata', r, { once: true }); }); }));
   }, slug);

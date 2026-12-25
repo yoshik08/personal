@@ -13,7 +13,7 @@ precision highp float; precision highp sampler2D;
 out vec4 o;
 uniform vec2 uOrg; uniform float uS, uT, uPx, uIn; uniform vec3 uCam;
 uniform vec4 uRect[${N}]; uniform vec4 uCol[${N}]; uniform vec4 uSt[${N}]; /* key, open, power, cover shown */
-uniform sampler2D uSdf, uC0, uC1; uniform ivec2 uSlot; uniform vec4 uDrop[${DROPS}];
+uniform sampler2D uSdf, uC0, uC1, uFl; uniform vec3 uPass; /* 1 while the floor is drawn; otherwise how to look it up */ uniform ivec2 uSlot; uniform vec4 uDrop[${DROPS}];
 const float PAD = .22, RANGE = .2, CELL = 256.;
 /* how wide the ink is in every cell of the picture of letters */
 const float INK[30] = float[30](.638,.793,1.029,1.355,1.859, .652,.790,1.,1.289,1.735, .582,.691,.856,1.104,1.496, .608,.714,.875,1.132,1.545, .276,.304,.347,.411,.512, .624,.742,.921,1.215,1.695);
@@ -48,6 +48,7 @@ float ang(vec2 r, float X, float q){ return (atan((r.y-X)/q)-atan((r.x-X)/q))/q;
 void main(){
   vec2 P = (vec2(gl_FragCoord.x, gl_FragCoord.y)-uOrg)/uS;
   vec3 col = vec3(0.);
+  if(uPass.x < .5 && P.y < 0.){ o = vec4(textureLod(uFl, gl_FragCoord.xy*uPass.yz, 0.).rgb+(hash(gl_FragCoord.xy+fract(uT)*61.)-.5)/255., 1.); return; }
   if(P.y >= 0.){
     for(int i=0;i<${N};i++){
       vec4 r = uRect[i]; if(P.x<r.x-.5||P.x>r.y+.5||P.y<r.z-.5||P.y>r.w+.5) continue;
@@ -106,8 +107,8 @@ export function room(hero) {
   const links = [...hero.querySelectorAll('.lamp')];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
-  const lamps = links.map((a, i) => ({ a, ch: WORD[i], c: lin(a.dataset.c), poster: a.dataset.cover, film: a.dataset.film, w: 0, open: 0, flood: 0, show: 0, power: reduce ? 1 : 0, x: 0, y: 0 }));
-  let W = 0, H = 0, S = 1, dpr = 1, scale = 1, m = 0, rows = 1, orgY = 0, active = -1, dirty = true, visible = true, ready = false; // ready: the picture can be drawn; until then (or without WebGL for good) the letters are text
+  const lamps = links.map((a, i) => ({ a, ch: WORD[i], c: lin(a.dataset.c), poster: a.dataset.cover, film: a.dataset.film, w: 0, open: 0, flood: 0, show: 0, power: reduce ? 1 : 0, x: 0, y: 0, fall: reduce ? 0 : 3, hit: reduce }));
+  let W = 0, H = 0, S = 1, dpr = 1, scale = 1, m = 0, rows = 1, orgY = 0, active = -1, dirty = true, visible = true, settle = true, settled = 0, ready = false; // ready: the picture can be drawn; until then (or without WebGL for good) the letters are text
   const GAP = 0.055;
 
   // ---------- where everything stands (CSS pixels; also used without WebGL) ----------
@@ -118,7 +119,7 @@ export function room(hero) {
     rows = tall ? 3 : 1;
     const inner = W - 2 * m;
     if (tall) { S = Math.min(inner / 2.15, H * 0.18); orgY = Math.min(H * 0.7, 112 + S * 3 + S * GAP * 2); }
-    else { S = Math.min(H * 0.43, inner / 3.75); orgY = Math.max(76 + S, H * 0.575); }
+    else { S = Math.min(H * 0.35, inner / 5.6); orgY = Math.max(96 + S, H * 0.56); }
     dirty = true;
   }
   function place() {
@@ -126,7 +127,8 @@ export function room(hero) {
     for (let r = 0; r < rows; r++) {
       const row = lamps.slice(r * per, r * per + per);
       const free = inner - GAP * (per - 1);
-      const wide = Math.min(1.6, free * (rows > 1 ? 0.76 : 0.56));
+      /* an opened letter takes what the others can spare without getting thin */
+      const wide = Math.min(1.6, rows > 1 ? free * 0.76 : Math.max(free * 0.3, free - row.reduce((s, l) => s + ink(l.ch, 56), 0) * (per - 1) / per));
       const total = (k) => row.reduce((s, l) => s + ink(l.ch, k) * (1 - l.open) + wide * l.open, 0);
       let lo = MIN, hi = MAX;
       for (let k = 0; k < 14; k++) { const q = (lo + hi) / 2; if (total(q) > free) hi = q; else lo = q; }
@@ -136,14 +138,15 @@ export function room(hero) {
       let x = m / S;
       for (const l of row) {
         l.w = ink(l.ch, k) * (1 - l.open) * sx + wide * l.open; l.x = x; l.y = (rows - 1 - r) * (1 + GAP); l.k = k; x += l.w + GAP;
-        l.a.style.transform = `translate(${(l.x * S).toFixed(1)}px, ${(orgY - (l.y + 1) * S).toFixed(1)}px)`;
-        l.a.style.width = (l.w * S).toFixed(1) + 'px'; l.a.style.height = S.toFixed(1) + 'px';
+        /* the links are only places to point at while the picture is drawn: they need not follow every frame */
+        if (!ready || settle) { l.a.style.transform = `translate(${(l.x * S).toFixed(1)}px, ${(orgY - (l.y + l.fall + 1) * S).toFixed(1)}px)`; l.a.style.width = (l.w * S).toFixed(1) + 'px'; l.a.style.height = S.toFixed(1) + 'px'; }
         if (!ready) { const sx = (l.w / ink(l.ch, k)).toFixed(4); l.t.style.fontSize = S.toFixed(1) + 'px'; l.t.style.fontVariationSettings = `"wdth" ${k.toFixed(2)}`; l.t.style.transform = `scaleX(${sx}) translateX(${(-metrics(l.ch, k)[1] * S).toFixed(2)}px)`; l.t.style.opacity = l.power * (1 - l.show); l.a.style.setProperty('--show', l.show.toFixed(3)); }
       }
     }
   }
 
   // ---------- picture ----------
+  let floorTex, floorBuf, floorW = 1, floorH = 1;
   let U = {}, slots = [], drops = [], dropAt = 0;
   /** Translating the shader can take a second or two on Windows. It happens beside the page, never in front of it. */
   async function prepare() {
@@ -159,11 +162,12 @@ export function room(hero) {
       gl.useProgram(pr);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      for (const n of ['uIn', 'uOrg', 'uS', 'uT', 'uPx', 'uCam', 'uRect', 'uCol', 'uSt', 'uSdf', 'uC0', 'uC1', 'uSlot', 'uDrop']) U[n] = gl.getUniformLocation(pr, n);
+      for (const n of ['uIn', 'uOrg', 'uS', 'uT', 'uPx', 'uCam', 'uRect', 'uCol', 'uSt', 'uSdf', 'uC0', 'uC1', 'uFl', 'uPass', 'uSlot', 'uDrop']) U[n] = gl.getUniformLocation(pr, n);
       const tex = (unit, mip) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255])); return t; };
       tex(0, false); gl.uniform1i(U.uSdf, 0); gl.uniform1i(U.uC0, 1); gl.uniform1i(U.uC1, 2);
       // Two covers at most are in sight at once: the one that opens and the one that closes
       slots = [1, 2].map((unit) => ({ unit, tex: tex(unit, true), lamp: -1, used: 0 }));
+      floorTex = tex(3, false); gl.uniform1i(U.uFl, 3); floorBuf = gl.createFramebuffer();
     }
     gl.activeTexture(gl.TEXTURE0); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, im);
     canvas.addEventListener('webglcontextlost', () => { ready = false; hero.classList.remove('gl'); dirty = true; });
@@ -174,7 +178,10 @@ export function room(hero) {
 
   function put(slot, src) {
     gl.activeTexture(gl.TEXTURE0 + slot.unit); gl.bindTexture(gl.TEXTURE_2D, slot.tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D); dirty = true;
+    const w = src.videoWidth || src.naturalWidth, h = src.videoHeight || src.naturalHeight;
+    /* the room for the picture is made once; every further frame of a film is copied into it */
+    if (slot.w === w && slot.h === h) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, src); else { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); slot.w = w; slot.h = h; }
+    gl.generateMipmap(gl.TEXTURE_2D); dirty = true;
   }
   function load(i) {
     const l = lamps[i];
@@ -206,6 +213,7 @@ export function room(hero) {
       const d = links[i].dataset;
       about.querySelector('.tell-n').textContent = d.name; about.querySelector('.tell-l').textContent = d.line; about.querySelector('.tell-a').href = links[i].href;
       hero.style.setProperty('--c', d.c);
+      splash(i, 1.1);
       if (ready) take(i);
     }
     say.toggleAttribute('inert', i >= 0); about.toggleAttribute('inert', i < 0);
@@ -236,6 +244,8 @@ export function room(hero) {
     drops[dropAt] = [x, z, (performance.now() - T0) / 1000, force]; dropAt = (dropAt + 1) % DROPS; dirty = true;
   };
   const CAMZ = 4.2;
+  /** A ring in the water at the foot of a letter. */
+  function splash(i, force) { const l = lamps[i]; if (reduce || !l.w || l.y > 0.01) return; drops[dropAt] = [l.x + l.w / 2, 0.1, (performance.now() - T0) / 1000, force]; dropAt = (dropAt + 1) % DROPS; dirty = true; }
   if (!reduce) hero.addEventListener('pointermove', (e) => {
     const r = hero.getBoundingClientRect();
     cam.gx = (W / 2 / S) + ((e.clientX - r.left) / W - 0.5) * 1.1; cam.gy = 1.25 - ((e.clientY - r.top) / H - 0.5) * 0.35;
@@ -246,14 +256,14 @@ export function room(hero) {
   hero.addEventListener('pointerdown', (e) => { if (!reduce) drop(e.clientX, e.clientY, 1.6); }, { passive: true });
 
   // ---------- time ----------
-  const on = [0.15, 0.42, 0.3, 0.75, 0.55, 0.98];
+  const on = [0.1, 0.34, 0.22, 0.6, 0.46, 0.76], FALL = 0.52; // when each letter lets go, and how long it falls
   const flicker = (t) => (t < 0 ? 0 : t < 0.05 ? 0.7 : t < 0.11 ? 0.06 : t < 0.16 ? 0.9 : t < 0.24 ? 0.25 : Math.min(1, 0.55 + (t - 0.24) * 1.6));
   let prev = 0, slow = 0, born = 0;
   function frame(now) {
     if (!visible) { prev = 0; return; }
     requestAnimationFrame(frame);
     const dt = prev ? Math.min(0.05, (now - prev) / 1000) : 0.016; const raw = now - prev; prev = now;
-    if (!born) { born = now; next = now + 3400; }
+    if (!born) { born = now; next = now + 4200; }
     const t = (now - born) / 1000;
     // Left alone, the room shows its six doors by itself
     if (!hands && !reduce && now > next) { if (active < 0) { turn = (turn + 1) % N; open(turn); next = now + 3600; } else { open(-1); next = now + 1300; } }
@@ -268,7 +278,13 @@ export function room(hero) {
       l.flood = damp(l.flood, goal, goal ? 14 : 7, dt); if (Math.abs(goal - l.flood) < 0.002) l.flood = goal;
       const s = !ready || slots.find((x) => x.lamp === i && x.has) ? Math.min(1, Math.max(0, (l.open - 0.3) / 0.6)) : 0;
       l.show = goal ? damp(l.show, s, 12, dt) : Math.min(l.show, s); if (Math.abs(s - l.show) < 0.002) l.show = s;
-      if (!reduce && l.power < 1) l.power = flicker(t - on[i]);
+      if (!reduce) {
+        const s = (t - on[i]) / FALL; // it falls, lands with a splash, jumps once a little, and its light comes on
+        const up = s < 0 ? 3 : s < 1 ? 3 * (1 - s * s) : s < 1.62 ? 0.16 * (1 - ((s - 1.31) / 0.31) ** 2) : 0;
+        if (up !== l.fall) { l.fall = up; moving = true; }
+        if (s >= 1 && !l.hit) { l.hit = true; splash(i, 2.4); }
+        if (l.power < 1) l.power = s < 1 ? 0.13 : Math.max(0.13, flicker(t - on[i] - FALL));
+      }
       if (Math.abs(l.open + l.flood + l.show + l.power - was) > 1e-5) moving = true;
     });
     if (ready && floor < 1) { floor = Math.min(1, floor + dt / 0.9); moving = true; }
@@ -277,7 +293,7 @@ export function room(hero) {
     if (Math.abs(cam.x - px) + Math.abs(cam.y - py) > 0.0004) moving = true;
     const clock = (now - T0) / 1000;
     if (drops.some((d) => d && clock - d[2] < 2.6)) moving = true;
-    if (moving || dirty) place();
+    if (moving) settled = now; settle = !moving || now - settled > 90 || !ready; if (moving || dirty) place();
     if (!ready) { dirty = false; return; }
     const v = active >= 0 && lamps[active].v, slot = v && slots.find((x) => x.lamp === active);
     if (v && slot && v.readyState >= 2 && !v.paused && v.currentTime !== v._t) { v._t = v.currentTime; put(slot, v); slot.has = true; }
@@ -290,21 +306,30 @@ export function room(hero) {
   let drawn = 0, floor = reduce ? 1 : 0; // the floor comes in slowly once it can be drawn
   function size() {
     dpr = Math.min(devicePixelRatio || 1, 2) * scale;
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); gl.viewport(0, 0, canvas.width, canvas.height); dirty = true;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    const k = 0.56 / Math.max(1, dpr / 1.25); floorW = Math.max(2, Math.round(canvas.width * k)); floorH = Math.max(2, Math.ceil((H - orgY) * dpr * (floorW / canvas.width)) + 1);
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, floorTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, floorW, floorH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, floorBuf); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, floorTex, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); dirty = true;
   }
   const rect = new Float32Array(N * 4), colr = new Float32Array(N * 4), stat = new Float32Array(N * 4), dropv = new Float32Array(DROPS * 4);
   function draw(clock, now) {
     lamps.forEach((l, i) => {
-      rect.set([l.x, l.x + l.w, l.y, l.y + 1], i * 4);
+      rect.set([l.x, l.x + l.w, l.y + l.fall, l.y + l.fall + 1], i * 4);
       colr.set([0, 1, 2].map((c) => 0.93 + (l.c[c] - 0.93) * l.flood).concat(1), i * 4);
       const w = l.k; let a = 0; while (a < 3 && w > KEYS[a + 1]) a++;
       stat.set([a + Math.min(1, Math.max(0, (w - KEYS[a]) / (KEYS[a + 1] - KEYS[a]))), l.open, l.power, l.show], i * 4);
     });
     dropv.fill(0); drops.forEach((d, i) => d && dropv.set(d, i * 4));
-    gl.uniform1f(U.uIn, floor); gl.uniform2f(U.uOrg, 0, (H - orgY) * dpr); gl.uniform1f(U.uS, S * dpr);
-    gl.uniform1f(U.uPx, 0.7 / (S * dpr)); gl.uniform1f(U.uT, clock); gl.uniform3f(U.uCam, cam.x, cam.y, CAMZ);
+    gl.uniform1f(U.uIn, floor); gl.uniform1f(U.uT, clock); gl.uniform3f(U.uCam, cam.x, cam.y, CAMZ);
     gl.uniform4fv(U.uRect, rect); gl.uniform4fv(U.uCol, colr); gl.uniform4fv(U.uSt, stat); gl.uniform4fv(U.uDrop, dropv);
     gl.uniform2i(U.uSlot, slots[0].has ? slots[0].lamp : -1, slots[1].has ? slots[1].lamp : -1);
+    /* the floor is soft, so it is drawn small, once, and laid under the sharp letters */
+    const k = floorW / canvas.width;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, floorBuf); gl.viewport(0, 0, floorW, floorH);
+    gl.uniform3f(U.uPass, 1, 0, 0); gl.uniform2f(U.uOrg, 0, (H - orgY) * dpr * k); gl.uniform1f(U.uS, S * dpr * k); gl.uniform1f(U.uPx, 0.7 / (S * dpr * k));
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, null); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindTexture(gl.TEXTURE_2D, floorTex);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform3f(U.uPass, 0, k / floorW, k / floorH); gl.uniform2f(U.uOrg, 0, (H - orgY) * dpr); gl.uniform1f(U.uS, S * dpr); gl.uniform1f(U.uPx, 0.7 / (S * dpr));
     gl.drawArrays(gl.TRIANGLES, 0, 3); dirty = false; drawn = now;
   }
 

@@ -8,7 +8,8 @@ node scripts/site/build.mjs --draft    # the same, but skips projects that are n
 node scripts/site/serve.mjs            # preview on http://127.0.0.1:7676 (/api goes to the live site)
 ```
 
-**One rule:** a line is always full. Titles are stretched to the width they get by the font's own width axis, covers in one line trade width, the letters in the hero do the same.
+**Two rules.** Letters are big but never stretched past reading. And nothing that moves is laid out again: covers slide and
+show more or less of themselves (`transform`, `clip-path`), the floor of the hero is drawn at half size, one film plays at a time.
 
 | File | What |
 | --- | --- |

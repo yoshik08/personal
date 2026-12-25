@@ -1,5 +1,4 @@
-// The one rule of this site: a line is always full. A title is stretched to exactly the width it is given, by the
-// font's own width axis (25 to 151), not by squashing. In the font "Full" one em is the height of a capital letter.
+// Letters that change their width by the font's own width axis (25 to 151), not by squashing. In the font "Full" one em is the height of a capital letter.
 // widths.js knows every letter's width at eleven stops, so nothing here ever has to measure the page.
 import { AT, G } from './widths.js';
 
@@ -55,15 +54,19 @@ export function setTitle(box, width, height) {
   const h = (height - gap * (lines.length - 1)) / lines.length;
   box.style.setProperty('--h', h.toFixed(2) + 'px');
   box.style.setProperty('--gap', gap.toFixed(2) + 'px');
-  for (const { el, text } of lines) setLine(el, text, width, h);
+  // Never stretched to fill: a comfortable width, and room to lean into while somebody points at the cover (site.css does that)
+  for (const { el, text } of lines) {
+    const w = Math.min(108, solve(text, width / h).w);
+    el.style.fontVariationSettings = `"wdth" ${w.toFixed(1)}`; el.style.setProperty('--x', `${(-metrics(text[0], w)[1] * h).toFixed(2)}px`);
+  }
 }
 
 /** A cover: the title fills the upper part, the window hangs below it. Everything follows from width and height. */
-export function setCover(cov, w, h, pad = Math.round(Math.min(20, Math.max(12, h * 0.038)))) {
-  const t = h * 0.4;
+export function setCover(cov, w, h, pad = Math.round(Math.min(24, Math.max(14, h * 0.048))), narrow = w) {
+  const t = h * (cov.querySelectorAll('.ln').length > 1 ? 0.25 : 0.145);
   cov.style.setProperty('--pad', pad + 'px');
-  cov.style.setProperty('--t', (pad + t + h * 0.045).toFixed(1) + 'px');
-  setTitle(cov.firstElementChild, w - 2 * pad, t);
+  cov.style.setProperty('--t', (pad * 2 + t).toFixed(1) + 'px');
+  setTitle(cov.querySelector('.ti'), narrow - 2 * pad, t);
   cov.classList.add('fit');
 }
 
@@ -82,7 +85,8 @@ export class Living {
     });
     this.x = 0.5; this.on = 0; this.goal = 0; this.gx = 0.5; this.raf = 0; this.last = 0;
   }
-  size(width, height) { this.width = width; this.height = height; this.draw(); }
+  /** The line is as wide as it reads well, never wider. */
+  size(width, height) { this.width = Math.min(width, ink(this.text, 108) * height); this.height = height; this.draw(); }
   draw() {
     const { text, spans, width, height } = this;
     if (!width) return;
@@ -117,6 +121,8 @@ export class Living {
       x += m[0];
     }
   }
+  /** Letters come up from below their own line, one after another. */
+  rise() { this.el.classList.add('up'); this.spans.forEach((s, i) => { s.style.setProperty('--i', i); }); }
   /** Follow a pointer anywhere over `area`. */
   follow(area) {
     const run = (t) => {
@@ -132,7 +138,7 @@ export class Living {
     area.addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch') return;
       const r = this.el.getBoundingClientRect();
-      this.gx = Math.min(1.1, Math.max(-0.1, (e.clientX - r.left) / r.width));
+      this.gx = Math.min(1.1, Math.max(-0.1, (e.clientX - r.left) / (this.width || r.width)));
       if (!this.goal && this.on < 0.02) this.x = this.gx;
       this.goal = 1; go();
     }, { passive: true });

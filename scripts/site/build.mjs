@@ -35,10 +35,10 @@ function shot(p, name) {
     ? `<video class="m" src="${src(p, name + '.mp4')}" poster="${src(p, name + '.webp')}" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>`
     : `<img class="m" src="${src(p, name + '.webp')}" alt="" loading="lazy" decoding="async">`;
 }
-const art = (p) => { const c = p.cover || { win: 'cover' }; return c.phones ? `<div class="ph">${c.phones.map((n) => `<div class="phone">${shot(p, n)}</div>`).join('')}</div>` : `<div class="win">${shot(p, c.win)}</div>`; };
+const art = (p) => { const c = p.cover || { win: 'cover' }; return c.phones ? `<span class="ph">${c.phones.map((n) => `<span class="phone">${shot(p, n)}</span>`).join('')}</span>` : `<span class="win">${shot(p, c.win)}</span>`; };
 const title = (p) => `<span class="ti" aria-hidden="true">${p.lines.map((l) => `<span class="ln">${l}</span>`).join('')}</span>`;
 const cover = (p, { grow = 1, line = true, tag = 'h3' } = {}) => `<article class="cell" style="--c:${p.c}" data-on="${esc(p.on.join('|'))}" data-made="${esc(p.made.join('|'))}"${grow !== 1 ? ` data-grow="${grow}"` : ''}>
-  <a class="cov" href="/projects/${p.slug}" data-slug="${p.slug}">${title(p)}${art(p)}</a>
+  <a class="cov" href="/projects/${p.slug}" data-slug="${p.slug}"><span class="in">${title(p)}${art(p)}</span></a>
   <${tag} class="sr">${p.title}</${tag}>${line ? `<p class="cov-l">${p.line}</p>` : ''}
 </article>`;
 
@@ -160,7 +160,7 @@ for (const [i, p] of work.entries()) {
   <dl class="spec"><div><dt>Runs on</dt><dd>${p.on.join(', ')}</dd></div><div><dt>Made with</dt><dd>${p.made.join(', ')}</dd></div></dl>
 ${blocks}
 </main>
-<div class="next" style="--c:${next.c}"><a class="cov" href="/projects/${next.slug}" data-slug="${next.slug}" aria-label="Next: ${esc(next.title)}">${title(next)}${art(next)}</a></div>
+<div class="next" style="--c:${next.c}"><a class="cov" href="/projects/${next.slug}" data-slug="${next.slug}" aria-label="Next: ${esc(next.title)}"><span class="in">${title(next)}${art(next)}</span></a></div>
 ${foot()}`,
   }));
 }
