@@ -72,8 +72,8 @@ export function kit(p, ROOT) {
     text: (h, body) => `<section class="b b-text"><h2 id="${id(h)}">${h}</h2><div class="prose">${paras(body)}</div></section>`,
     /** One picture or film over the whole width. alt describes it, caption is shown. */
     film: (name, alt, caption) => `<figure class="b b-film"><div class="frame">${media(name, alt)}</div>${cap(caption)}</figure>`,
-    /** Two to four pictures in one line, equally tall. items: [name, alt, caption] */
-    row: (items) => `<div class="b b-row" data-n="${items.length}">${items.map(([n, a, c]) => { const [w, h] = size(real(n + '.webp')); return `<figure style="flex-grow:${(w / h).toFixed(3)}"><div class="frame">${media(n, a)}</div>${cap(c)}</figure>`; }).join('')}</div>`,
+    /** Two to four pictures in one line that trade width when touched. items: [name, alt, caption] */
+    row: (items, { tall = false } = {}) => `<div class="b b-row trade${tall ? ' tall' : ''}" data-n="${items.length}">${items.map(([n, a, c]) => `<figure class="cell"><div class="frame">${media(n, a)}</div>${cap(c)}</figure>`).join('')}</div>`,
     /** Phone screens side by side, at their own proportions. */
     phones: (items) => `<div class="b b-phones" data-n="${items.length}">${items.map(([n, a, c]) => `<figure><div class="phone">${media(n, a)}</div>${cap(c)}</figure>`).join('')}</div>`,
     /** The picture stands still while the text goes by. steps: [heading, text, name, alt] */
