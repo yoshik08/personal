@@ -2,14 +2,14 @@
 // room (the width table and the fitting are the ones of the whole site, /js/type.js). His ghost runs through the text at the speed on the board.
 import { Living, metrics, MIN, MAX } from '/js/type.js';
 
-const TIME = 15, NAME_KEY = 'yoshik-type-name', HIM = 'yoshik';
+const TIME = 15, NAME_KEY = 'yoshik-type-name', HIM = 'yoshik', HIS = 167; // his best run; the board may know a faster one, never a slower one
 const WORDS = [...new Set(('the be to of and in that have it for not on with he as you do at this but his by from they we say her she or an will my one all would there their what so up out if about who get which go me when make can like time no just him know take people into year your good some could them see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most us is are was were been has had said each world still learn should through before move right too mean same tell does set three under while where much might down side own found house ever never always night light great small large big little young old long high low').split(' '))];
 const $ = (id) => document.getElementById(id);
 const wall = $('wall'), inp = $('in'), stage = $('stage'), end = $('end'), say = $('say'), root = document.documentElement;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const store = { get: (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 
-let words, typed, at, lines, line, W, H, state = 'ready', t0 = 0, keys, good, missed, best = 94, scores = [], raf = 0, last = 0, big = null;
+let words, typed, at, lines, line, W, H, state = 'ready', t0 = 0, keys, good, missed, best = HIS, scores = [], raf = 0, last = 0, big = null;
 
 // ---------- the wall ----------
 const caret = Object.assign(document.createElement('i'), { className: 'car idle' });
@@ -158,7 +158,7 @@ function draw() {
 }
 async function load() {
   try {
-    const d = await (await fetch('/api/type-leaderboard', { cache: 'no-store' })).json(); if (!Array.isArray(d.scores)) return; scores = d.scores;
+    const d = await (await fetch('/api/type-leaderboard', { cache: 'no-store' })).json(); if (!Array.isArray(d.scores)) return; scores = d.scores.map((s) => (s.name === HIM && s.wpm < HIS ? { ...s, wpm: HIS } : s)).sort((x, y) => y.wpm - x.wpm);
     const me = scores.find((s) => s.name === HIM); if (me && me.wpm > 0 && state !== 'run') { best = me.wpm; if (state === 'ready') say.textContent = `Start typing. My best is ${best} words a minute.`; } draw();
   } catch {}
 }

@@ -194,7 +194,7 @@
 <meta property="og:url" content="https://yoshik.xyz/projects/type">
 <meta property="og:title" content="Type">
 <meta property="og:description" content="Fifteen seconds, one keyboard, and a leaderboard with my name on it.">
-<meta property="og:image" content="https://yoshik.xyz/assets/work/type/embed.jpg?v=2277d9">
+<meta property="og:image" content="https://yoshik.xyz/assets/work/type/embed.jpg?v=157bd2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -206,13 +206,13 @@
   <header class="nav"><a class="nav-y" href="/">yoshik</a><nav aria-label="Main"><a href="/projects" aria-current="page">Projects</a><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="#contact">Contact</a></nav></header>
   <h1 class="top-t tail" style="--n:1" aria-label="Type"><span class="living" data-living="Type" aria-hidden="true">Type</span></h1>
   <div class="top-l"><p>Fifteen seconds, one keyboard, and a leaderboard with my name on it.</p><div class="top-a"><a class="btn" href="/type">Beat me</a><a class="btn two" href="https://github.com/yoshik08/personal/tree/main/type" target="_blank" rel="noopener">Source</a></div></div>
-  <div class="top-w"><div class="win"><video class="m" src="/assets/work/type/hero.mp4?v=a38247" poster="/assets/work/type/hero.webp?v=d54f17" data-m="/assets/work/type/hero-m.mp4?v=40c41d" data-mp="/assets/work/type/hero-m.webp?v=aed8e1" width="1440" height="900" style="--ar:1440/900;--arm:840/1040" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></div>
+  <div class="top-w"><div class="win"><video class="m" src="/assets/work/type/hero.mp4?v=9cc30b" poster="/assets/work/type/hero.webp?v=9cb100" data-m="/assets/work/type/hero-m.mp4?v=05204e" data-mp="/assets/work/type/hero-m.webp?v=1c47f6" width="1440" height="900" style="--ar:1440/900;--arm:840/1040" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></div>
 </div>
 <main id="main" class="body">
   <dl class="spec"><div><dt>Runs on</dt><dd>Web</dd></div><div><dt>Made with</dt><dd>JavaScript, MongoDB, Vercel Functions</dd></div></dl>
 <section class="b b-text"><h2 id="fifteen-seconds-against-me">Fifteen seconds against me</h2><div class="prose"><p>You type, and a ghost with my name on it runs through the same words at the speed of my best run on the board. The line at the top says who is ahead.</p>
 <p>Start typing and it starts. It only asks for a name afterwards, if you want to be on the board.</p></div></section>
-<figure class="b b-film b-embed"><div class="frame" data-embed="/type"><video class="m" src="/assets/work/type/cover.mp4?v=8c11ed" poster="/assets/work/type/cover.webp?v=ca987b" width="1440" height="900" style="--ar:1440/900" muted loop playsinline preload="none" aria-label="Words as wide as the window, being typed, with a second caret marked yoshik running ahead"></video><button class="btn embed-go" type="button">Race me here</button></div><figcaption>The whole thing, in this frame. It is also at <a href="/type">yoshik.xyz/type</a>.</figcaption></figure>
+<figure class="b b-film b-embed"><div class="frame" data-embed="/type"><video class="m" src="/assets/work/type/cover.mp4?v=efccd2" poster="/assets/work/type/cover.webp?v=69733d" width="1440" height="900" style="--ar:1440/900" muted loop playsinline preload="none" aria-label="Words as wide as the window, being typed, with a second caret marked yoshik running ahead"></video><button class="btn embed-go" type="button">Race me here</button></div><figcaption>The whole thing, in this frame. It is also at <a href="/type">yoshik.xyz/type</a>.</figcaption></figure>
 <section class="b b-text"><h2 id="every-line-is-full">Every line is full</h2><div class="prose"><p>Each line of words is stretched to exactly the width of the window by the font itself. The letter you are on is wide and the others make room, so the line never changes its length while you type.</p>
 <p>Nothing on the page is measured for that. A small table knows how wide every letter is at eleven stops of the font, and the rest is arithmetic, done again for every picture.</p></div></section>
 <figure class="b b-code"><div class="code-t"><div class="prose"><p><b>pull</b> is how much each letter wants to be wider. The search finds the one width for all the others that makes the line fit again.</p></div><p class="code-f"><a href="https://github.com/yoshik08/personal/blob/main/type/script.js" target="_blank" rel="noopener">type/script.js</a></p></div><pre tabindex="0"><code><b>const</b> total = (base) =&gt; {
