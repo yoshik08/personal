@@ -121,13 +121,23 @@ function makeScrub(el, { get, set, step, label, preview }) {
 /* ---------- player ui ---------- */
 let lyricsView;
 let accent = "";
+let light = null; // the cover's own light behind now playing (/light.js); without WebGL the blurred cover stays
+/** the big cover changes like a record is changed: the old one goes, the new one comes up */
+function turnArt(im, art, fb) {
+  if (!motionOK() || $("#np").hidden || !im.getAttribute("src") || !im.offsetWidth) { im.dataset.fb = fb; im.src = art; return; }
+  const old = im.cloneNode(); old.className = "gone"; im.parentNode.append(old); im.dataset.fb = fb; im.src = art;
+  old.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(1.06)" }], { duration: 420, easing: "ease-out", fill: "forwards" }).finished.then(() => old.remove(), () => old.remove());
+  im.animate([{ transform: "scale(.94)", filter: "blur(10px)" }, { transform: "none", filter: "blur(0)" }], { duration: 760, easing: "cubic-bezier(.16, 1, .3, 1)" });
+}
 function syncTrack() {
   const s = player.current;
   root.classList.toggle("has-track", !!s);
   $("#dock").hidden = !s;
   if (!s) { closeNP(); return; }
   const art = artOf(s), fb = fallbackOf(s);
-  $$("#dock img, #np .np-art img, #np .np-thumb, #np .np-bg img").forEach((im) => { if (im.src !== art) { im.dataset.fb = fb; im.src = art; } });
+  $$("#dock img, #np .np-art img:not(.gone), #np .np-thumb, #np .np-bg img").forEach((im) => { if (im.src === art) return; if (im.closest(".np-art")) turnArt(im, art, fb); else { im.dataset.fb = fb; im.src = art; } });
+  $("#np .np-art").style.setProperty("--art", `url("${art}")`);
+  if (light) light.set(art);
   $$(".dk-t, .np-t").forEach((e) => { e.textContent = s.name; });
   $$(".dk-a, .np-a").forEach((e) => { e.textContent = s.artist || "Unknown artist"; });
   $$("[data-act=like]").forEach((b) => { b.classList.toggle("on", !!s.liked); b.setAttribute("aria-pressed", String(!!s.liked)); });
@@ -153,6 +163,7 @@ function syncState() {
   $$("[data-act=repeat]").forEach((b) => { b.classList.toggle("on", player.repeat !== "off"); b.classList.toggle("one", player.repeat === "one"); });
   $("#dock").classList.toggle("err", st === "error");
   $("#np").classList.toggle("paused", st !== "playing" && st !== "loading");
+  if (light) light.play(st === "playing");
 }
 function syncTime() {
   const d = player.duration, t = player.time;
@@ -177,12 +188,20 @@ function openNP(tab) {
   const reopening = !!npClosing;
   npClosing = 0;
   if (np.hidden || reopening) {
+    const from = $("#dock .dk-now img").getBoundingClientRect();
     np.hidden = false;
+    if (light) light.show(true);
     root.classList.add("np-open");
     const a = A();
     if (a) {
       if (phone()) a.animate(np, { translateY: ["100%", "0%"], duration: 520, ease: spring(0, 520) });
-      else a.animate(np, { opacity: [0, 1], duration: 260, ease: "outQuad" });
+      else {
+        a.animate(np, { opacity: [0, 1], duration: 260, ease: "outQuad" });
+        // the small cover in the dock grows into the big one
+        const art = $("#np .np-art"), to = art.getBoundingClientRect();
+        if (to.width && from.width) art.animate([{ transform: `translate(${from.left + from.width / 2 - to.left - to.width / 2}px, ${from.top + from.height / 2 - to.top - to.height / 2}px) scale(${from.width / to.width})` }, { transform: "none" }], { duration: 720, easing: "cubic-bezier(.16, 1, .3, 1)" });
+        const p = $("#np .np-panel:not([hidden])"); if (p) p.animate([{ opacity: 0, translate: "0 34px" }, { opacity: 1, translate: "0 0" }], { duration: 640, delay: 110, easing: "cubic-bezier(.16, 1, .3, 1)", fill: "backwards" });
+      }
     }
   }
   setTab(npTab);
@@ -199,6 +218,7 @@ function closeNP() {
   const done = () => {
     if (npClosing !== token) return; // reopened while closing
     npClosing = 0;
+    if (light) light.show(false);
     np.hidden = true; np.style.transform = ""; np.style.opacity = "";
   };
   if (!a) return done();
@@ -206,6 +226,7 @@ function closeNP() {
   else a.animate(np, { opacity: 0, duration: 200, ease: "inQuad", onComplete: done });
 }
 function setTab(tab) {
+  const was = $("#np").dataset.tab;
   npTab = tab;
   store.set("play_nptab", tab);
   const np = $("#np");
@@ -216,6 +237,8 @@ function setTab(tab) {
   $$("#dock [data-act=lyrics]").forEach((b) => b.classList.toggle("on", !np.hidden && tab === "lyrics"));
   $$("#dock [data-act=queue]").forEach((b) => b.classList.toggle("on", !np.hidden && tab === "queue"));
   lyricsView.setVisible(tab === "lyrics");
+  const p = tab === "cover" ? $("#np .np-art") : $(tab === "lyrics" ? "#lyrics" : "#queue");
+  if (motionOK() && was !== tab && !np.hidden) p.animate([{ opacity: 0, translate: "0 18px", filter: "blur(6px)" }, { opacity: 1, translate: "0 0", filter: "blur(0)" }], { duration: 520, easing: "cubic-bezier(.16, 1, .3, 1)" });
   if (tab === "lyrics") lyricsView.show(player.current); else if (tab === "queue") renderQueue();
 }
 function toggleTabFromDock(tab) {
@@ -235,6 +258,17 @@ function renderQueue() {
   q.innerHTML = `${cur ? `<h3 class="q-h">Now playing</h3>${qrow(cur, player.index, true)}` : ""}
     <div class="q-h-row"><h3 class="q-h">Up next${player.shuffle ? ", shuffled" : ""}</h3>${next.length ? `<button class="txtbtn" data-qclear>Clear</button>` : ""}</div>
     ${next.length ? next.map((s, j) => qrow(s, player.index + 1 + j, false)).join("") : `<p class="q-empty">Nothing queued. ${player.repeat === "all" ? "Repeat is on, so the list starts over." : ""}</p>`}`;
+}
+
+/* the big cover leans towards the pointer, and a light goes along */
+function leanArt(np) {
+  const art = np.querySelector(".np-art");
+  np.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch" || !motionOK() || !art.offsetWidth) return;
+    const r = np.getBoundingClientRect(), b = art.getBoundingClientRect(), x = clamp((e.clientX - b.left - b.width / 2) / r.width * 1.7, -1, 1), y = clamp((e.clientY - b.top - b.height / 2) / r.height * 1.7, -1, 1);
+    art.style.setProperty("--rx", (-y * 7).toFixed(2) + "deg"); art.style.setProperty("--ry", (x * 9).toFixed(2) + "deg"); art.style.setProperty("--lx", (50 + x * 60).toFixed(1) + "%"); art.style.setProperty("--ly", (50 + y * 60).toFixed(1) + "%");
+  }, { passive: true });
+  np.addEventListener("pointerleave", () => ["--rx", "--ry", "--lx", "--ly"].forEach((k) => art.style.removeProperty(k)));
 }
 
 /* swipe down to close on phones */
@@ -428,10 +462,13 @@ function wire() {
   });
   addEventListener("offline", () => toast("You’re offline. Songs you’ve played before still work", { ms: 5000 }));
 
-  swipeToClose($("#np"));
+  swipeToClose($("#np")); leanArt($("#np"));
+  if (window.ykLight) light = window.ykLight.create($("#np .np-bg"), { reduced: () => !motionOK(), level: 1.05 });
   window.addEventListener("hashchange", () => {
     if (auth.mintCode) { auth.mintCode = null; history.replaceState(null, "", location.pathname + location.hash); }
-    route();
+    // the page that goes steps back while the new one comes in (style.css); the bar at the top and the player stand still
+    if (!document.startViewTransition || !motionOK() || document.hidden) return route();
+    const t = document.startViewTransition(route); [t.ready, t.finished].forEach((p) => p.catch(() => {}));
   });
   matchMedia("(max-width: 900px)").addEventListener("change", () => { if (!$("#np").hidden) setTab(npTab); });
 }

@@ -1253,6 +1253,7 @@ function sampleFrom(d, tSend, tArrive) {
     if (spState.image) {
       lyricsArt.src = spState.image;
       lyricsBg.style.backgroundImage = cssUrl(spState.image);
+      if (lyrLight) { lyrLight.set(spState.image); lyrLight.play(spState.playing); }
       if (kTopCover) kTopCover.src = spState.image;
       if (kTopTitle) kTopTitle.textContent = spState.title || "";
       if (kTopArtist) kTopArtist.textContent = spState.artist || "";
@@ -1423,8 +1424,12 @@ function sampleFrom(d, tSend, tArrive) {
   }
   startSyncLoop();
   var karaokeFontsLoaded = false;
+  /* light.js: the cover's own light behind the words; made when the view opens for the first time */
+  var lyrLight = null, lyrLightTried = false;
   function openLyrics() {
     if (!spState.title) return;
+    if (!lyrLightTried && window.ykLight) { lyrLightTried = true; lyrLight = ykLight.create(lyricsBg, { reduced: function () { return !motionOK(); }, level: 0.9 }); lastHeaderKey = null; }
+    if (lyrLight) { lyrLight.show(true); lyrLight.play(spState.playing); }
     setLyricsHeader();
     lyricsOverlay.classList.add("open");
     startSyncLoop();
@@ -1448,6 +1453,7 @@ function sampleFrom(d, tSend, tArrive) {
     lyricsOverlay.classList.remove("open", "idle", "karaoke-mode");
     lyricsOverlay.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
+    if (lyrLight) setTimeout(function () { if (!lyricsOverlay.classList.contains("open")) lyrLight.show(false); }, 600);
   }
   lyricsBtn.addEventListener("click", openLyrics);
   document.getElementById("lyricsClose").addEventListener("click", closeLyrics);

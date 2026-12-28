@@ -102,7 +102,7 @@ const uses = (t) => work.filter((p) => p.made.includes(t) || (t === 'WebGL' && p
 const home = page({
   path: '/', name: 'yoshik', desc: 'Software developer', image: '/assets/embed.png', cls: 'home', open: [{ where: { selector_matches: '.tech dd a' }, eagerness: 'moderate' }], // the page behind a name is ready by the time its dot is
   css: [v('wall.css'), v('lyrics.css')],
-  js: [`<script src="${v('wall.js')}" defer></script>`, `<script src="${v('live.js')}" defer></script>`],
+  js: [`<script src="${v('wall.js')}" defer></script>`, `<script src="${v('light.js')}" defer></script>`, `<script src="${v('live.js')}" defer></script>`],
   head: `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: 'Yoshik', alternateName: 'yoshik08', url: 'https://yoshik.xyz/', jobTitle: 'Software developer', sameAs: LINKS.slice(0, 4).map((l) => l[1]) })}</script>\n`,
   body: `<div class="hero">
   <canvas aria-hidden="true"></canvas>

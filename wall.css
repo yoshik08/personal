@@ -3,12 +3,14 @@
 .yw-col { position: absolute; inset: 0 0 auto; padding-inline: max(20px, calc(50% - 560px)); will-change: transform; }
 .yw-l { font-size: var(--yw-size, clamp(34px, min(8.4vw, 13vh), 120px)); line-height: 1.16; padding: .24em 0; text-wrap: balance; overflow-wrap: break-word; }
 .yw-gap { margin-top: .4em; }
-.yw-l span, .yw-whole { color: color-mix(in srgb, var(--lyric, #fff) 46%, transparent); transition: color .22s ease-out; }
-.yw-l .on { color: var(--highlight, #ff3d8b); transition: none; } .yw-l .sung { color: var(--lyric, #fff); }
+/* one line is in focus, the ones around it lie deeper; while somebody turns the wall by hand all of it is sharp */
+.yw-l { filter: blur(calc(max(0, var(--d, 0) - .6) * .62px)); transform: scale(calc(1 - var(--d, 0) * .008)); transform-origin: var(--yw-side, 0) 50%; transition: filter .6s ease-out, transform .8s cubic-bezier(.16, 1, .3, 1); } .yw-free .yw-l { filter: none; transition-duration: .25s; }
+.yw-l span, .yw-whole { color: color-mix(in srgb, var(--lyric, #fff) 46%, transparent); transition: color .22s ease-out, text-shadow .7s ease-out; } .yw-whole { transition: color .22s ease-out, filter .6s ease-out, transform .8s cubic-bezier(.16, 1, .3, 1); }
+.yw-l .on { color: var(--highlight, #ff3d8b); text-shadow: 0 0 .55em color-mix(in srgb, var(--highlight, #ff3d8b) 55%, transparent), 0 0 1.5em color-mix(in srgb, var(--highlight, #ff3d8b) 38%, transparent); transition: none; } .yw-l .sung { color: var(--lyric, #fff); }
 .yw-l .was, .yw-whole.yw-past { color: color-mix(in srgb, var(--secondary, #d6906c) 52%, transparent); transition: color .6s ease-out; }
 .yw-whole.yw-now { color: var(--lyric, #fff); }
 .yw-tap .yw-l:not(.yw-rest) { cursor: pointer; }
 .yw-free .yw-l span:not(.on), .yw-free .yw-whole:not(.yw-now) { color: color-mix(in srgb, var(--lyric, #fff) 62%, transparent); }
-.yw-rest { display: flex; gap: .2em; padding: .34em 0; opacity: 0; transition: opacity .4s; } .yw-rest.yw-now { opacity: 1; }
+.yw-rest { display: flex; gap: .2em; padding: .34em 0; opacity: 0; transition: opacity .4s, filter .6s; } .yw-rest.yw-now { opacity: 1; }
 .yw-rest i { width: .2em; height: .2em; border-radius: 50%; background: currentColor; opacity: calc(.2 + .8 * clamp(0, var(--p, 0) * 3 - var(--n, 0), 1)); } .yw-rest i:nth-child(2) { --n: 1; } .yw-rest i:nth-child(3) { --n: 2; }
-@media (prefers-reduced-motion: reduce) { .yw * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .yw * { transition: none !important; } .yw-l { transform: none; } }

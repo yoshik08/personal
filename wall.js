@@ -51,6 +51,8 @@
       var lo = 0, hi = L.length - 1, a = -1; while (lo <= hi) { var m = (lo + hi) >> 1; if (L[m].time <= pos) { a = m; lo = m + 1; } else hi = m - 1; } return a;
     }
     function state(l, k) { if (l.k !== k) { l.k = k; l.e.classList.toggle("yw-now", k === "now"); l.e.classList.toggle("yw-past", k === "past"); } }
+    /* how many lines away a line is: wall.css puts the far ones out of focus */
+    function depth(i, all) { var a = all ? 0 : Math.max(0, i - 9), b = all ? L.length : Math.min(L.length, i + 10); for (var k = a; k < b; k++) { var d = Math.min(5, Math.abs(k - Math.max(0, i))); if (L[k].d !== d) { L[k].d = d; L[k].e.style.setProperty("--d", d); } } }
     function light(l, pos, all) {
       if (!l.words) return;
       for (var j = 0; j < l.words.length; j++) { var w = l.words[j], k = all === "past" ? "was" : all === "next" || pos < w.start ? "" : pos < w.end ? "on" : "sung"; if (w.k !== k) { w.k = k; w.e.className = k; } }
@@ -67,6 +69,7 @@
       dt = clamp(dt || 16, 1, 64) / 1000;
       var i = find(pos), changed = i !== cur, was = cur; cur = i;
       if (changed || snap) {
+        depth(i, snap || Math.abs(i - was) > 6);
         for (var k = 0; k < L.length; k++) {
           if (!snap && k < Math.min(i, was) - 1) continue; if (!snap && k > Math.max(i, was) + 1) break;
           state(L[k], k === i ? "now" : k < i ? "past" : ""); if (k !== i) light(L[k], pos, k < i ? "past" : "next");
