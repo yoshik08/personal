@@ -19,7 +19,9 @@ function wallOrRows() { return $$('.trade').filter((l) => l.querySelector('.cov'
 class Trade {
   constructor(line) {
     this.line = line; this.cells = [...line.children]; this.covs = this.cells.map((c) => c.querySelector('.cov')); this.notes = this.cells.map((c) => c.querySelector('.cov-l')); this.ins = this.covs.map((c) => c.firstElementChild);
-    this.covs.forEach((c) => c.querySelector('.edge') || c.appendChild(Object.assign(document.createElement('i'), { className: 'edge' })));
+    const part = (cls) => Object.assign(document.createElement('i'), { className: cls });
+    this.covs.forEach((c, i) => { c.querySelector('.edge') || c.appendChild(part('edge')); this.ins[i].querySelector('.shine') || this.ins[i].appendChild(part('shine')); }); line.append(this.glow = part('spill-c')); // the light a picked cover throws
+    this.lamp = this.ins.map((c) => c.querySelector('.shine')); this.near = this.ins.map((c) => c.querySelector('.win, .ph')); this.far = this.ins.map((c) => c.querySelector('.ti')); this.side = this.covs.map((c) => c.querySelector('.edge'));
     const n = this.cells.length; this.base = this.cells.map((c) => +(c.dataset.grow || 1)); this.pick = -1;
     this.goals = (p) => this.base.map((b, i) => (p < 0 ? b : i === p ? Math.max(...this.base) * (n > 3 ? 1.75 : 1.5) : b * 0.9));
     this.cells.forEach((c, i) => {
@@ -51,20 +53,21 @@ class Trade {
   choose(i) {
     if (window.dot?.on) return this.wake(); // a page is opening out of a cover, or closing into it
     if (i === this.pick || this.stack || !this.home) return; const was = this.pick; this.pick = i;
-    if (was >= 0) { const c = this.cells[was]; c.classList.remove('pick'); c.style.rotate = ''; } if (i >= 0) this.cells[i].classList.add('pick');
+    if (was >= 0) { const c = this.cells[was]; c.classList.remove('pick'); c.style.rotate = this.near[was].style.translate = this.far[was].style.translate = this.side[was].style.translate = ''; this.was = ''; } if (i >= 0) this.cells[i].classList.add('pick');
     this.place(); look(i >= 0 ? this.cells[i] : null);
   }
   place() {
     let x = 0; this.widths(this.goals(this.pick)).forEach((w, i) => {
-      const dx = x - this.home[i], cut = this.max[i] - w; x += w + this.gap;
+      const dx = x - this.home[i], cut = this.max[i] - w; if (i === this.pick) { const g = this.glow.style; g.height = this.H + 'px'; g.transform = `translate(${x.toFixed(1)}px, 26px) scaleX(${(w / 100).toFixed(4)})`; g.setProperty('--g', getComputedStyle(this.cells[i]).getPropertyValue('--c')); } x += w + this.gap;
       this.covs[i].style.transform = `translate3d(${(dx - cut).toFixed(2)}px,0,0)`; this.ins[i].style.transform = `translate3d(${cut.toFixed(2)}px,0,0)`; if (this.notes[i]) this.notes[i].style.transform = `translate3d(${dx.toFixed(2)}px,0,0)`;
     });
   }
-  /** The picked cover leans towards the pointer, in small steps that the compositor joins up. */
+  /** The picked cover leans towards the pointer, in small steps that the compositor joins up. Its window comes nearer than its title does, and a lamp goes along. */
   lean(i, e) {
     if (window.dot?.on || !this.home) return;
-    const q = (v) => Math.round(Math.max(-1, Math.min(1, v)) * 6) / 6, r = this.line.getBoundingClientRect(), w = this.widths(this.goals(i))[i];
+    const q = (v) => Math.round(Math.max(-1, Math.min(1, v)) * 16) / 16, r = this.line.getBoundingClientRect(), w = this.widths(this.goals(i))[i];
     const x = q((e.clientX - r.left - this.home[i]) / w * 2 - 1), y = q((e.clientY - r.top) / this.H * 2 - 1), k = x + '|' + y; if (k === this.was) return; this.was = k;
+    this.near[i].style.translate = `${(x * 5).toFixed(1)}px ${(y * 4).toFixed(1)}px`; this.side[i].style.translate = `0 ${(y * 4).toFixed(1)}px`; this.far[i].style.translate = `${(x * -2.5).toFixed(1)}px ${(y * -2).toFixed(1)}px`; this.lamp[i].style.translate = `${((x + 1) / 2 * w).toFixed(0)}px ${((y + 1) / 2 * this.H).toFixed(0)}px`;
     this.cells[i].style.rotate = x || y ? `${(-y * 0.8).toFixed(3)} ${x.toFixed(3)} 0 ${(Math.hypot(x, y) * 2.6).toFixed(2)}deg` : '';
   }
 }
@@ -121,6 +124,26 @@ $$('.living').forEach((el) => {
   ro.observe(el);
 });
 
+// ---------- pictures come into focus out of their previews ----------
+$$('.m').forEach((m) => {
+  const film = m.tagName === 'VIDEO', i = film ? new Image() : m, come = () => { if (!m.classList.contains('blank')) return; m.classList.remove('blank'); if (!reduce) m.classList.add('come'); };
+  if (film ? !m.poster : m.complete) return; if (film) { i.src = matchMedia('(max-width: 860px)').matches && m.dataset.mp || m.poster; if (i.complete) return; m.addEventListener('playing', come, { once: true }); }
+  m.classList.add('blank'); i.addEventListener('load', come, { once: true }); i.addEventListener('error', come, { once: true });
+});
+
+// ---------- a film lights the wall it hangs on: the same picture, 24 pixels wide, far out of focus behind it ----------
+if (!thrifty) $$('.b-film > .frame, .b-row > figure > .frame, .walk-stack').forEach((f) => {
+  const c = Object.assign(document.createElement('canvas'), { width: 24, height: 15, className: 'glow' }), g = c.getContext('2d'), host = f.parentElement; c.setAttribute('aria-hidden', 'true'); host.prepend(c); let n = 0;
+  const put = (m, k = 1) => { g.globalAlpha = k; try { g.drawImage(m, 0, 0, 24, 15); } catch {} }, of = (m) => f.classList.contains('walk-stack') ? m.closest('.walk-m').classList.contains('on') : true;
+  new ResizeObserver(() => { c.style.cssText = `left:${f.offsetLeft}px;top:${f.offsetTop}px;width:${f.offsetWidth}px;height:${f.offsetHeight}px`; }).observe(f);
+  $$('.m', f).forEach((m, i) => {
+    if (m.tagName === 'IMG') { const once = () => { if (!i || of(m)) put(m); }; if (m.complete && m.naturalWidth) once(); else m.addEventListener('load', once, { once: true }); } else { const p = new Image(); p.onload = () => { if (!i) put(p); }; p.src = m.poster; }
+    // every third picture is mixed into the ones before, so the light swells instead of flickering
+    if (m.requestVideoFrameCallback) { const on = () => { if (n++ % 3 === 0 && of(m)) put(m, 0.22); m.requestVideoFrameCallback(on); }; m.requestVideoFrameCallback(on); }
+  });
+  if (f.classList.contains('walk-stack')) new MutationObserver(() => { const m = f.querySelector('.walk-m.on .m'); let k = 0; const mix = () => { put(m, 0.14); if (++k < 26) requestAnimationFrame(mix); }; if (m) mix(); }).observe(f, { subtree: true, attributeFilter: ['class'] });
+});
+
 // ---------- films ----------
 const films = $$('video.m');
 if (matchMedia('(max-width: 860px)').matches) films.forEach((v) => { if (v.dataset.m) { v.poster = v.dataset.mp; v.src = v.dataset.m; } });
@@ -151,5 +174,6 @@ $$('.b-wipe input').forEach((i) => i.addEventListener('input', () => i.parentEle
 // ---------- frames that load when asked ----------
 $$('[data-embed]').forEach((f) => f.querySelector('.embed-go').addEventListener('click', () => {
   const i = Object.assign(document.createElement('iframe'), { src: f.dataset.embed, allow: 'fullscreen; autoplay; gamepad; accelerometer; gyroscope', title: f.querySelector('.m').getAttribute('aria-label') || f.querySelector('.m').alt || '' });
-  f.textContent = ''; f.append(i); i.focus();
+  // the picture and the button stay until the page in the frame has come
+  f.classList.add('wait'); f.append(i); const there = () => { if (!f.classList.contains('wait')) return; i.style.opacity = 1; setTimeout(() => { f.replaceChildren(i); f.classList.remove('wait'); i.focus(); }, reduce ? 0 : 720); }; i.addEventListener('load', there, { once: true }); setTimeout(there, 12000);
 }));

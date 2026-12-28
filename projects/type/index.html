@@ -10,6 +10,8 @@
 <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 <script>// How a project opens. A name under "what they are made with" closes to a dot, and the page grows out of that dot; a cover (or an opened letter) is a door:
 // it grows until it is the page, its title and its window going to their places. Going back, the page closes into what it came from.
+// Every other way from page to page: the old page steps back into the dark and the new one comes up from below; going back it is the other way round.
+// What both pages have (the links at the top, the name) stays and moves to its new place; the dare grows into the wall of words of /type.
 // Inline in the head, because `pagereveal` comes before any module has run. The browser holds a picture of the old page and shows the new one live
 // (a view transition between documents). The way is worked out once; then the compositor moves everything by transform and opacity, nothing else.
 (() => {
@@ -139,6 +141,14 @@
     let n = 5; return new Promise((ok) => { const f = () => { if (--n) return requestAnimationFrame(f); parts.forEach((x) => x.play()); ok(); }; requestAnimationFrame(f); });
   }
 
+  // ---------- any other way ----------
+  const path = (u) => { try { return new URL(u).pathname.replace(/(.)\/$/, '$1'); } catch { return ''; } };
+  /** Names for what both pages have. They are only there while the browser takes its pictures, so the dot and the door never meet them. */
+  const both = (on, other) => { root.classList.toggle('keep', on); const d = document.querySelector('.dare'); if (d) d.style.viewTransitionName = on && other === '/type' ? 'wall' : ''; };
+  const deep = (u) => { const p = path(u); return p === '/' ? 0 : p === '/projects' ? 1 : 2; };
+  /** back: towards the front page, or with the browser's own button to an earlier page. */
+  const turn = (a) => a && (a.navigationType === 'traverse' ? a.entry.index < (a.from?.index ?? 0) : deep(a.entry.url) < deep(a.from?.url));
+
   // ---------- leaving ----------
   addEventListener('pageswap', (e) => {
     clearTimeout(timer); dot.on = false; if (going) { dot.on = true; if (e.viewTransition) going.querySelectorAll('i')[1].style.viewTransitionName = 'dot'; return; }
@@ -146,7 +156,7 @@
     const here = slug(location.href), m = here && note(here), to = e.activation?.entry?.url;
     if (e.viewTransition && m && to && new URL(to).pathname === m.p && e.activation.navigationType === 'traverse') { // back to where it came from
       dot.on = true; const t = ink(); root.classList.add('dot-page'); if (t) root.classList.add('dot-name'); note('back', { ...m, slug: here, title: t, at: Date.now() });
-    }
+    } else if (e.viewTransition) { both(true, path(to)); root.classList.toggle('way-back', !!turn(e.activation)); }
   });
 
   // ---------- arriving ----------
@@ -172,7 +182,9 @@
         await Promise.race([Promise.all([set, pic?.decode().catch(() => {})]), wait(m.kind === 'door' ? 220 : 500)]); if (!dot.on) return; const grow = () => root.classList.replace('dot-wait', 'dot-grow'); if (m.kind === 'door') { const go = swing(false, m, ink()); root.classList.add('dot-set-up'); await go; root.classList.remove('dot-set-up'); } else run(false, ink(), m); grow(); hold.cancel();
       }).catch(done);
       dot.over = vt.finished.then(done, done);
-    }
+    } else if (vt) { // any other way
+      const a = window.navigation?.activation, calm = hurry(vt), done = () => { calm(); both(false); root.classList.remove('way-back'); }; both(true, path(a?.from?.url)); root.classList.toggle('way-back', !!turn(a)); vt.finished.then(done, done);
+    } else { both(false); root.classList.remove('way-back'); }
   });
 
   // ---------- browsers without transitions between documents ----------
@@ -183,13 +195,13 @@
     addEventListener('pageshow', (e) => { if (e.persisted) { ball.parentNode?.removeChild(ball); plain(a); } });
   }
 })();</script>
-<script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a.cov, .lamp"},"eagerness":"conservative"}]}</script>
+<script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a.cov, .lamp, .nav a[href^=\"/\"], .more"},"eagerness":"conservative"}]}</script>
 <link rel="canonical" href="https://yoshik.xyz/projects/type">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/full.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/text.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/feel.css?v=8780f51a">
-<link rel="stylesheet" href="/site.css?v=1548d6ed">
+<link rel="stylesheet" href="/feel.css?v=b9f55a1e">
+<link rel="stylesheet" href="/site.css?v=bbeef163">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yoshik.xyz/projects/type">
 <meta property="og:title" content="Type">
@@ -206,13 +218,13 @@
   <header class="nav"><a class="nav-y" href="/">yoshik</a><nav aria-label="Main"><a href="/projects" aria-current="page">Projects</a><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="#contact">Contact</a></nav></header>
   <h1 class="top-t tail" style="--n:1" aria-label="Type"><span class="living" data-living="Type" aria-hidden="true">Type</span></h1>
   <div class="top-l"><p>Fifteen seconds, one keyboard, and a leaderboard with my name on it.</p><div class="top-a"><a class="btn" href="/type">Beat me</a><a class="btn two" href="https://github.com/yoshik08/personal/tree/main/type" target="_blank" rel="noopener">Source</a></div></div>
-  <div class="top-w"><div class="win"><video class="m" src="/assets/work/type/hero.mp4?v=9cc30b" poster="/assets/work/type/hero.webp?v=9cb100" data-m="/assets/work/type/hero-m.mp4?v=05204e" data-mp="/assets/work/type/hero-m.webp?v=1c47f6" width="1440" height="900" style="--ar:1440/900;--arm:840/1040" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></div>
+  <div class="top-w"><div class="win"><video class="m" src="/assets/work/type/hero.mp4?v=9cc30b" poster="/assets/work/type/hero.webp?v=9cb100" data-m="/assets/work/type/hero-m.mp4?v=05204e" data-mp="/assets/work/type/hero-m.webp?v=1c47f6" width="1440" height="900" style="--ar:1440/900;--arm:840/1040;--pre:url(data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAACwAwCdASoUAAwAPwFqrU8rJaQiMAgBYCAJaQAAXdO1l6brUXy+QAD+qh77b4sEsHm0go/WR5iVY/TPQZ+5iHZjjZ+nnKDJ9AjoU6yN77XY0zm0s7tY8CcFerVv7ll2xgUMTVj3I5TPiN87ePz44ft5lIORhAAA)" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></div>
 </div>
 <main id="main" class="body">
   <dl class="spec"><div><dt>Runs on</dt><dd>Web</dd></div><div><dt>Made with</dt><dd>JavaScript, MongoDB, Vercel Functions</dd></div></dl>
 <section class="b b-text"><h2 id="fifteen-seconds-against-me">Fifteen seconds against me</h2><div class="prose"><p>You type, and a ghost with my name on it runs through the same words at the speed of my best run on the board. The line at the top says who is ahead.</p>
 <p>Start typing and it starts. It only asks for a name afterwards, if you want to be on the board.</p></div></section>
-<figure class="b b-film b-embed"><div class="frame" data-embed="/type"><video class="m" src="/assets/work/type/cover.mp4?v=efccd2" poster="/assets/work/type/cover.webp?v=69733d" width="1440" height="900" style="--ar:1440/900" muted loop playsinline preload="none" aria-label="Words as wide as the window, being typed, with a second caret marked yoshik running ahead"></video><button class="btn embed-go" type="button">Race me here</button></div><figcaption>The whole thing, in this frame. It is also at <a href="/type">yoshik.xyz/type</a>.</figcaption></figure>
+<figure class="b b-film b-embed"><div class="frame" data-embed="/type"><video class="m" src="/assets/work/type/cover.mp4?v=efccd2" poster="/assets/work/type/cover.webp?v=69733d" width="1440" height="900" style="--ar:1440/900;--pre:url(data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAADwAwCdASoUAAwAPwFsrU8rJiQiMAgBYCAJaQAFEALc69rx5cpuHtfQAP7a1yP0FBMn0tVTT9GA8piUf3sjdws5h9y1OfWuUOj4wf9KpfjIqUgTHHqdSj/kEbZ7USjiJQWrMYYbEfME/Mf7SS/LJJSQjo5L3sPvkWDQAAAA)" muted loop playsinline preload="none" aria-label="Words as wide as the window, being typed, with a second caret marked yoshik running ahead"></video><button class="btn embed-go" type="button">Race me here</button></div><figcaption>The whole thing, in this frame. It is also at <a href="/type">yoshik.xyz/type</a>.</figcaption></figure>
 <section class="b b-text"><h2 id="every-line-is-full">Every line is full</h2><div class="prose"><p>Each line of words is stretched to exactly the width of the window by the font itself. The letter you are on is wide and the others make room, so the line never changes its length while you type.</p>
 <p>Nothing on the page is measured for that. A small table knows how wide every letter is at eleven stops of the font, and the rest is arithmetic, done again for every picture.</p></div></section>
 <figure class="b b-code"><div class="code-t"><div class="prose"><p><b>pull</b> is how much each letter wants to be wider. The search finds the one width for all the others that makes the line fit again.</p></div><p class="code-f"><a href="https://github.com/yoshik08/personal/blob/main/type/script.js" target="_blank" rel="noopener">type/script.js</a></p></div><pre tabindex="0"><code><b>const</b> total = (base) =&gt; {
@@ -232,12 +244,12 @@
   { upsert: <b>true</b> }
 );</code></pre></figure>
 </main>
-<div class="next" style="--c:#e2b714"><a class="cov" href="/projects/weakword" data-slug="weakword" aria-label="Next: Weakword Coach"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Weak</span><span class="ln">word</span></span><span class="win"><video class="m" src="/assets/work/weakword/cover.mp4?v=52ad68" poster="/assets/work/weakword/cover.webp?v=0e4912" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a></div>
+<div class="next" style="--c:#e2b714"><a class="cov" href="/projects/weakword" data-slug="weakword" aria-label="Next: Weakword Coach"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Weak</span><span class="ln">word</span></span><span class="win"><video class="m" style="--pre:url(data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAACwAwCdASoUAAwAPwFurU+rJqQiMAgBYCAJYgCw7CHMeoevhePyAAD+7QzB7uySsyjMrh9JVsP00LbS2WFFxu6PbUyY0mpI0QUOgjGXWGFkgEdYuys94KoKhgTU28d3TZ/6+e/cnmQAzPc6m++j0OIAAAA=)" src="/assets/work/weakword/cover.mp4?v=52ad68" poster="/assets/work/weakword/cover.webp?v=0e4912" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a></div>
 <footer class="foot" id="contact">
   <a class="foot-mail" href="mailto:me@yoshik.xyz" aria-label="me@yoshik.xyz"><span class="living" data-living="me@yoshik.xyz" aria-hidden="true">me@yoshik.xyz</span></a>
   <div class="foot-r"><nav aria-label="Elsewhere"><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/a-yoshik-212a75362/" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/yoshik767" target="_blank" rel="noopener">X</a><a href="https://www.instagram.com/yoshik767/" target="_blank" rel="noopener">Instagram</a><a href="https://discord.com/users/746561388612157460" target="_blank" rel="noopener">Discord</a></nav></div>
 </footer>
-<script type="module" src="/js/site.js?v=078dbf19"></script>
+<script type="module" src="/js/site.js?v=58189291"></script>
 
 </body>
 </html>

@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { front, lamps, work } from './catalog.mjs';
-import { esc, ext, kit, moving, stamp, strip } from './kit.mjs';
+import { esc, ext, kit, moving, pre, stamp, strip } from './kit.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
@@ -31,9 +31,10 @@ const has = (p, f) => existsSync(join(ROOT, 'assets/work', p.slug, f));
 const src = (p, f) => stamp(ROOT, `/assets/work/${p.slug}/${f}`);
 function shot(p, name) {
   if (!has(p, name + '.webp')) { if (draft) return '<div class="m none"></div>'; throw new Error(`${p.slug}: no ${name}.webp`); }
+  const st = ` style="${pre(`/assets/work/${p.slug}/${name}.webp`)}"`;
   return has(p, name + '.mp4')
-    ? `<video class="m" src="${src(p, name + '.mp4')}" poster="${src(p, name + '.webp')}" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>`
-    : `<img class="m" src="${src(p, name + '.webp')}" alt="" loading="lazy" decoding="async">`;
+    ? `<video class="m"${st} src="${src(p, name + '.mp4')}" poster="${src(p, name + '.webp')}" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>`
+    : `<img class="m"${st} src="${src(p, name + '.webp')}" alt="" loading="lazy" decoding="async">`;
 }
 const art = (p) => { const c = p.cover || { win: 'cover' }; return c.phones ? `<span class="ph">${c.phones.map((n) => `<span class="phone">${shot(p, n)}</span>`).join('')}</span>` : `<span class="win">${shot(p, c.win)}</span>`; };
 const title = (p) => `<span class="ti" aria-hidden="true">${p.lines.map((l) => `<span class="ln">${l}</span>`).join('')}</span>`;
@@ -58,7 +59,7 @@ function page({ path, name, desc, image, body, css = [], js = [], cls = '', head
 <meta name="color-scheme" content="dark">
 <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 <script>${DOT}</script>
-<script type="speculationrules">${JSON.stringify({ prerender: [...open, { where: { selector_matches: 'a.cov, .lamp' }, eagerness: 'conservative' }] })}</script>
+<script type="speculationrules">${JSON.stringify({ prerender: [...open, { where: { selector_matches: 'a.cov, .lamp, .nav a[href^="/"], .more' }, eagerness: 'conservative' }] })}</script>
 <link rel="canonical" href="${url}">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/full.woff2" as="font" type="font/woff2" crossorigin>

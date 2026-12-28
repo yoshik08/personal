@@ -21,6 +21,10 @@ export function size(file) {
 /** The address of a file with its own fingerprint, because /assets is cached for a year. */
 export const stamp = (ROOT, url) => `${url}?v=${createHash('md5').update(readFileSync(join(ROOT, url))).digest('hex').slice(0, 6)}`;
 
+/** What stands there until the picture has come (media/previews.mjs). */
+const PRE = JSON.parse(readFileSync(new URL('./media/previews.json', import.meta.url), 'utf8'));
+export const pre = (url) => (PRE[url] ? `--pre:url(data:image/webp;base64,${PRE[url]})` : '');
+
 const KEY = {
   rust: 'as async await break const continue crate dyn else enum extern false fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait true type unsafe use where while',
   ts: 'as async await break case catch class const continue default delete do else enum export extends false finally for from function if implements import in instanceof interface let new null of private public readonly return static super switch this throw true try type typeof undefined var void while yield',
@@ -49,7 +53,7 @@ export function moving(ROOT, path, { alt = '', eager = false, fit = '', small, h
   const has = (f) => existsSync(join(ROOT, f)), url = (f) => stamp(ROOT, f);
   const [w, h] = size(join(ROOT, path + '.webp')), film = has(path + '.mp4');
   const m = has(path + '-m.webp') ? path + '-m' : small && has(small + '.webp') ? small : '', [mw, mh] = m ? size(join(ROOT, m + '.webp')) : [];
-  const st = ` style="--ar:${w}/${h}${m ? `;--arm:${mw}/${mh}` : ''}${fit}"`, who = hidden ? 'tabindex="-1" aria-hidden="true"' : `aria-label="${esc(alt)}"`;
+  const st = ` style="--ar:${w}/${h}${m ? `;--arm:${mw}/${mh}` : ''}${fit};${pre(path + '.webp')}"`, who = hidden ? 'tabindex="-1" aria-hidden="true"' : `aria-label="${esc(alt)}"`;
   if (film) return `<video class="m" src="${url(path + '.mp4')}" poster="${url(path + '.webp')}"${m && has(m + '.mp4') ? ` data-m="${url(m + '.mp4')}" data-mp="${url(m + '.webp')}"` : ''} width="${w}" height="${h}"${st} muted loop playsinline preload="none" ${who}></video>`;
   const img = `<img class="m" src="${url(path + '.webp')}" alt="${esc(alt)}" width="${w}" height="${h}"${st} ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
   return m ? `<picture><source media="(max-width: 860px)" srcset="${url(m + '.webp')}">${img}</picture>` : img;

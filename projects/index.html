@@ -10,6 +10,8 @@
 <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 <script>// How a project opens. A name under "what they are made with" closes to a dot, and the page grows out of that dot; a cover (or an opened letter) is a door:
 // it grows until it is the page, its title and its window going to their places. Going back, the page closes into what it came from.
+// Every other way from page to page: the old page steps back into the dark and the new one comes up from below; going back it is the other way round.
+// What both pages have (the links at the top, the name) stays and moves to its new place; the dare grows into the wall of words of /type.
 // Inline in the head, because `pagereveal` comes before any module has run. The browser holds a picture of the old page and shows the new one live
 // (a view transition between documents). The way is worked out once; then the compositor moves everything by transform and opacity, nothing else.
 (() => {
@@ -139,6 +141,14 @@
     let n = 5; return new Promise((ok) => { const f = () => { if (--n) return requestAnimationFrame(f); parts.forEach((x) => x.play()); ok(); }; requestAnimationFrame(f); });
   }
 
+  // ---------- any other way ----------
+  const path = (u) => { try { return new URL(u).pathname.replace(/(.)\/$/, '$1'); } catch { return ''; } };
+  /** Names for what both pages have. They are only there while the browser takes its pictures, so the dot and the door never meet them. */
+  const both = (on, other) => { root.classList.toggle('keep', on); const d = document.querySelector('.dare'); if (d) d.style.viewTransitionName = on && other === '/type' ? 'wall' : ''; };
+  const deep = (u) => { const p = path(u); return p === '/' ? 0 : p === '/projects' ? 1 : 2; };
+  /** back: towards the front page, or with the browser's own button to an earlier page. */
+  const turn = (a) => a && (a.navigationType === 'traverse' ? a.entry.index < (a.from?.index ?? 0) : deep(a.entry.url) < deep(a.from?.url));
+
   // ---------- leaving ----------
   addEventListener('pageswap', (e) => {
     clearTimeout(timer); dot.on = false; if (going) { dot.on = true; if (e.viewTransition) going.querySelectorAll('i')[1].style.viewTransitionName = 'dot'; return; }
@@ -146,7 +156,7 @@
     const here = slug(location.href), m = here && note(here), to = e.activation?.entry?.url;
     if (e.viewTransition && m && to && new URL(to).pathname === m.p && e.activation.navigationType === 'traverse') { // back to where it came from
       dot.on = true; const t = ink(); root.classList.add('dot-page'); if (t) root.classList.add('dot-name'); note('back', { ...m, slug: here, title: t, at: Date.now() });
-    }
+    } else if (e.viewTransition) { both(true, path(to)); root.classList.toggle('way-back', !!turn(e.activation)); }
   });
 
   // ---------- arriving ----------
@@ -172,7 +182,9 @@
         await Promise.race([Promise.all([set, pic?.decode().catch(() => {})]), wait(m.kind === 'door' ? 220 : 500)]); if (!dot.on) return; const grow = () => root.classList.replace('dot-wait', 'dot-grow'); if (m.kind === 'door') { const go = swing(false, m, ink()); root.classList.add('dot-set-up'); await go; root.classList.remove('dot-set-up'); } else run(false, ink(), m); grow(); hold.cancel();
       }).catch(done);
       dot.over = vt.finished.then(done, done);
-    }
+    } else if (vt) { // any other way
+      const a = window.navigation?.activation, calm = hurry(vt), done = () => { calm(); both(false); root.classList.remove('way-back'); }; both(true, path(a?.from?.url)); root.classList.toggle('way-back', !!turn(a)); vt.finished.then(done, done);
+    } else { both(false); root.classList.remove('way-back'); }
   });
 
   // ---------- browsers without transitions between documents ----------
@@ -183,13 +195,13 @@
     addEventListener('pageshow', (e) => { if (e.persisted) { ball.parentNode?.removeChild(ball); plain(a); } });
   }
 })();</script>
-<script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a.cov, .lamp"},"eagerness":"conservative"}]}</script>
+<script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a.cov, .lamp, .nav a[href^=\"/\"], .more"},"eagerness":"conservative"}]}</script>
 <link rel="canonical" href="https://yoshik.xyz/projects">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/full.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/text.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/feel.css?v=8780f51a">
-<link rel="stylesheet" href="/site.css?v=1548d6ed">
+<link rel="stylesheet" href="/feel.css?v=b9f55a1e">
+<link rel="stylesheet" href="/site.css?v=bbeef163">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yoshik.xyz/projects">
 <meta property="og:title" content="Projects by yoshik">
@@ -207,79 +219,79 @@
   <div class="filter" role="group" aria-label="Show only"><button type="button" aria-pressed="true" data-k="">All <span>19</span></button><button type="button" aria-pressed="false" data-k="Web">Web <span>10</span></button><button type="button" aria-pressed="false" data-k="Windows">Windows <span>3</span></button><button type="button" aria-pressed="false" data-k="Android">Android <span>3</span></button><button type="button" aria-pressed="false" data-k="Browser extension">Browser extension <span>3</span></button><button type="button" aria-pressed="false" data-k="Game">Game <span>2</span></button><button type="button" aria-pressed="false" data-k="Machine learning">Machine learning <span>1</span></button><button type="button" aria-pressed="false" data-k="Terminal">Terminal <span>1</span></button><button type="button" aria-pressed="false" data-k="Server">Server <span>2</span></button></div>
   <div class="wall" data-wall>
 <article class="cell" style="--c:#9763ff" data-on="Web|Game" data-made="TypeScript|Three.js|WebGL|Web Audio|Vite">
-  <a class="cov" href="/projects/fever-road" data-slug="fever-road"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Fever</span><span class="ln">Road</span></span><span class="win"><video class="m" src="/assets/work/fever-road/cover.mp4?v=517836" poster="/assets/work/fever-road/cover.webp?v=14a519" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
+  <a class="cov" href="/projects/fever-road" data-slug="fever-road"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Fever</span><span class="ln">Road</span></span><span class="win"><video class="m" style="--pre:url(data:image/webp;base64,UklGRrAAAABXRUJQVlA4IKQAAADwAwCdASoUAAwAPwFsrU8rJiQiMAgBYCAJbACdMoRwAA1FT5wRGCoAAP6mkUnb1M0WyZohKLOvG6lvl6AJBCX88vVzRNrdcBYnXDsMKu0z/FhqXYempRYHtQ9WP9xyF7gs4ERDumEXR4JBuzkwBG+a7uv/5PxOjrKXoM1ThaTmayYdrPrXOOKQV8m5ooXL2sIOoy4YoM4q2quf/9SQQrHhgAAAAA==)" src="/assets/work/fever-road/cover.mp4?v=517836" poster="/assets/work/fever-road/cover.webp?v=14a519" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
   <h2 class="sr">Fever Road</h2><p class="cov-l">A dream-driving game in the browser. Every picture, sound and letter in it is made by code.</p>
 </article>
 <article class="cell" style="--c:#ff4655" data-on="Windows|Android|Web" data-made="TypeScript|React|Electron|Tailwind CSS">
-  <a class="cov" href="/projects/sexyval" data-slug="sexyval"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">SexyVal</span></span><span class="win"><video class="m" src="/assets/work/sexyval/cover.mp4?v=d8ad88" poster="/assets/work/sexyval/cover.webp?v=3ba6e2" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
+  <a class="cov" href="/projects/sexyval" data-slug="sexyval"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">SexyVal</span></span><span class="win"><video class="m" style="--pre:url(data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAABwAwCdASoUAAwAPwFsrU8rJiQiMAgBYCAJZQAAUz7/hhpCjAAA/uxXobs3sJs+lJht/nsLPTTr6NKB0wr60ndSBiaBiGDCmRMF02EVmduIAA==)" src="/assets/work/sexyval/cover.mp4?v=d8ad88" poster="/assets/work/sexyval/cover.webp?v=3ba6e2" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
   <h2 class="sr">SexyVal</h2><p class="cov-l">A free Valorant companion: your store, your ranks and the match you are in, without opening the game.</p>
 </article>
 <article class="cell" style="--c:#1ed760" data-on="Windows" data-made="Rust|Slint|OpenGL|Spotify API">
-  <a class="cov" href="/projects/cadence" data-slug="cadence"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Cadence</span></span><span class="win"><video class="m" src="/assets/work/cadence/cover.mp4?v=651b5b" poster="/assets/work/cadence/cover.webp?v=f2cf6a" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
+  <a class="cov" href="/projects/cadence" data-slug="cadence"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Cadence</span></span><span class="win"><video class="m" style="--pre:url(data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAABQAwCdASoUAAwAPwFsrU8rJiQiMAgBYCAJaQAAQeHOmIkCAAD+7ovIaXBwcv/7rLSpFYVCvnBxKNaHAhdGr/RXKT2BsCAA)" src="/assets/work/cadence/cover.mp4?v=651b5b" poster="/assets/work/cadence/cover.webp?v=f2cf6a" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
   <h2 class="sr">Cadence</h2><p class="cov-l">A native Spotify client for Windows, written in Rust. No browser engine inside.</p>
 </article>
 <article class="cell" style="--c:#4590ff" data-on="Web|Android" data-made="TypeScript|Next.js|MongoDB|Tailwind CSS|ONNX">
-  <a class="cov" href="/projects/attenly" data-slug="attenly"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Attenly</span></span><span class="win"><video class="m" src="/assets/work/attenly/cover.mp4?v=c52c3e" poster="/assets/work/attenly/cover.webp?v=f5afa2" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
+  <a class="cov" href="/projects/attenly" data-slug="attenly"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Attenly</span></span><span class="win"><video class="m" style="--pre:url(data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAACQAwCdASoUAAwAPwFurU+rJqQiMAgBYCAJaQAAW9wxy7Ye+6rwAP7uplx6B578DL+JTPYrIGSWcWc5+IRyO6NZusNyaQa1p3OAAA==)" src="/assets/work/attenly/cover.mp4?v=c52c3e" poster="/assets/work/attenly/cover.webp?v=f5afa2" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
   <h2 class="sr">Attenly</h2><p class="cov-l">University attendance without the university website. It even reads the captcha for you.</p>
 </article>
 <article class="cell" style="--c:#c9b8ff" data-on="Android" data-made="Kotlin|Android SDK">
-  <a class="cov" href="/projects/flick" data-slug="flick"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Flick</span></span><span class="ph"><span class="phone"><video class="m" src="/assets/work/flick/a.mp4?v=4e5c13" poster="/assets/work/flick/a.webp?v=70bf12" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span><span class="phone"><video class="m" src="/assets/work/flick/b.mp4?v=16afa6" poster="/assets/work/flick/b.webp?v=364c99" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span><span class="phone"><video class="m" src="/assets/work/flick/c.mp4?v=8a9faf" poster="/assets/work/flick/c.webp?v=66a5a3" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></span></a>
+  <a class="cov" href="/projects/flick" data-slug="flick"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Flick</span></span><span class="ph"><span class="phone"><video class="m" style="--pre:url(data:image/webp;base64,UklGRtQAAABXRUJQVlA4IMgAAACQBgCdASoUACgAPwF0rFCrJyQiqrgN+WAgCWUAzJcuWcFD9tpFNzPcDncPcS+T0sLmKi5SSlq6QHXO9GQAAP7uc5WX4geo2SjX3TSXYlEZaOsFy9VKYNLuQ+N2tWBmwmnktxXGjt6wcPcyfhM0cVaFk2KVECLxe+ZPB8ipTvfVVMPWb4s9dHcSZgAM0NYVsIZW1HcU9Zyzw5okLQWUtA+fWDTU5YUDfrzF61YXnp84K4n9GZRTYZ2iAnw2St4w8W+MN/XGOEEAAA==)" src="/assets/work/flick/a.mp4?v=4e5c13" poster="/assets/work/flick/a.webp?v=70bf12" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span><span class="phone"><video class="m" style="--pre:url(data:image/webp;base64,UklGRrYAAABXRUJQVlA4IKoAAABQBQCdASoUACgAPwFwrlArJqQiqqwBYCAJZwDCCBI3ZZGPj7ing72Kx1sCgnSUQJ4c5QAA/sG/CCH31rBvXtBiY4dE7ZAYu+XHzDUEwhGAi1/udFineFUWPyz53kw2i7WxqP8yg2vh4Bmd4hGGhg4tMY9ocqiGAnXOr0HYeJzNdGGKWRJsRmwUWFyJ+kqZbvA8q537vo2aH6VcA2/jAhDSG7zRqrjLwAAAAA==)" src="/assets/work/flick/b.mp4?v=16afa6" poster="/assets/work/flick/b.webp?v=364c99" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span><span class="phone"><video class="m" style="--pre:url(data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAAAQBgCdASoUACgAPwFuslErJiSiqrgMAWAgCWUAxgQitqFqKUFM/G6PrUMU9jc6Z3AMK5QjNrWC3AAA/vDEimofMOkIfYJuw4qJN3YSqCRRoaP1muwBc7rHOonXT4pWL3kehN58avfxP4WdXEymvfskh5uZDE0FkD45oVzjNMOE7yQ9vgIELlSdRQztZ1zi+guWb2Sb3C1PCLBAAAA=)" src="/assets/work/flick/c.mp4?v=8a9faf" poster="/assets/work/flick/c.webp?v=66a5a3" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></span></a>
   <h2 class="sr">Flick</h2><p class="cov-l">Spotlight for Android. Swipe in from a corner, type, gone.</p>
 </article>
 <article class="cell" style="--c:#ff6a1f" data-on="Browser extension" data-made="JavaScript|WebExtensions">
-  <a class="cov" href="/projects/rosint" data-slug="rosint"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Rosint</span></span><span class="win"><video class="m" src="/assets/work/rosint/cover.mp4?v=94c6f9" poster="/assets/work/rosint/cover.webp?v=94320f" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
+  <a class="cov" href="/projects/rosint" data-slug="rosint"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Rosint</span></span><span class="win"><video class="m" style="--pre:url(data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACQAwCdASoUAAwAPwFsrk8rJiQiMAgBYCAJZQAAXlu7kSS28TMAAP7o+FeECoOz/KWWT74pvvBo2P0vzV94AA==)" src="/assets/work/rosint/cover.mp4?v=94c6f9" poster="/assets/work/rosint/cover.webp?v=94320f" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
   <h2 class="sr">Rosint</h2><p class="cov-l">Fills hidden Reddit profiles back in from public archives, right on the profile.</p>
 </article>
 <article class="cell" style="--c:#ff5fb4" data-on="Browser extension" data-made="TypeScript|WebExtensions">
-  <a class="cov" href="/projects/thegram" data-slug="thegram"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">The</span><span class="ln">Gram</span></span><span class="win"><video class="m" src="/assets/work/thegram/cover.mp4?v=7e9993" poster="/assets/work/thegram/cover.webp?v=b128ea" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
+  <a class="cov" href="/projects/thegram" data-slug="thegram"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">The</span><span class="ln">Gram</span></span><span class="win"><video class="m" style="--pre:url(data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAAAQBACdASoUAAwAPwFsrU8rJiQiMAgBYCAJagCw7CF5aiebbZAoY7LOoAD+eNNxu7fqAk7c1Ezohp5LFQgXnKqm06Tp09h6DAULoqN34X4QgRpwp5U1dCpQCandXAHDR4QoyMnlJGTQogecPHKX0i+P1T4jxpNuREMAAA==)" src="/assets/work/thegram/cover.mp4?v=7e9993" poster="/assets/work/thegram/cover.webp?v=b128ea" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
   <h2 class="sr">TheGram</h2><p class="cov-l">Instagram on the web, the way you want it. Every feature is a switch.</p>
 </article>
 <article class="cell" style="--c:#ffd23c" data-on="Web" data-made="TypeScript|Next.js|Canvas|MongoDB">
-  <a class="cov" href="/projects/notely" data-slug="notely"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Notely</span></span><span class="win"><video class="m" src="/assets/work/notely/cover.mp4?v=a63aae" poster="/assets/work/notely/cover.webp?v=d9c6f5" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
+  <a class="cov" href="/projects/notely" data-slug="notely"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Notely</span></span><span class="win"><video class="m" style="--pre:url(data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADQAwCdASoUAAwAPwFsrk8rJaQiMAgBYCAJaQAAXfT+iQGPjTtRvcgA/rQmxvQMEwmXsuIV8e7uhF3OoJLcx5m3NuzwA2Jk4owkXiwAAAA=)" src="/assets/work/notely/cover.mp4?v=a63aae" poster="/assets/work/notely/cover.webp?v=d9c6f5" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
   <h2 class="sr">Notely</h2><p class="cov-l">Handwriting on an endless page, in the browser, made for Apple Pencil.</p>
 </article>
 <article class="cell" style="--c:#a7f03c" data-on="Web" data-made="JavaScript|WebAssembly|Vite|Google Drive API">
-  <a class="cov" href="/projects/gba" data-slug="gba"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">GBA</span></span><span class="win"><video class="m" src="/assets/work/gba/cover.mp4?v=ab2d59" poster="/assets/work/gba/cover.webp?v=5e38d3" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
+  <a class="cov" href="/projects/gba" data-slug="gba"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">GBA</span></span><span class="win"><video class="m" style="--pre:url(data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADwAwCdASoUAAwAPwFurU+rJqQiMAgBYCAJYwAAXE9OFwt0U7pI8C6AAP7yqoYihvnumdgiuCU8pIjJw40XoX8n++jl6WXlsquKkAAA)" src="/assets/work/gba/cover.mp4?v=ab2d59" poster="/assets/work/gba/cover.webp?v=5e38d3" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
   <h2 class="sr">GBA</h2><p class="cov-l">A Game Boy Advance in a browser tab, with saves that follow you to every device.</p>
 </article>
 <article class="cell" style="--c:#4fd98a" data-on="Web|Game" data-made="TypeScript|WebGL|Web Audio">
-  <a class="cov" href="/projects/meadow" data-slug="meadow"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Meadow</span></span><span class="win"><video class="m" src="/assets/work/meadow/cover.mp4?v=76d998" poster="/assets/work/meadow/cover.webp?v=194c60" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
+  <a class="cov" href="/projects/meadow" data-slug="meadow"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Meadow</span></span><span class="win"><video class="m" style="--pre:url(data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADQAwCdASoUAAwAPwFqrU8rJiQiMAgBYCAJZgCdMoMYACyzPIskuAAA2cAurfaGQIWhvVp9Q/3pAR4TgGTU13lRK3p7faGnkC/FcLt11aW3YY5YAAA=)" src="/assets/work/meadow/cover.mp4?v=76d998" poster="/assets/work/meadow/cover.webp?v=194c60" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
   <h2 class="sr">MEADOW</h2><p class="cov-l">A quiet, endless 2D nature world where every sprite and sound is made by code.</p>
 </article>
 <article class="cell" style="--c:#8f9bff" data-on="Web" data-made="JavaScript|Node.js|Express|MongoDB">
-  <a class="cov" href="/projects/play" data-slug="play"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Play</span></span><span class="win"><video class="m" src="/assets/work/play/cover.mp4?v=d8ad2c" poster="/assets/work/play/cover.webp?v=95c517" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
+  <a class="cov" href="/projects/play" data-slug="play"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Play</span></span><span class="win"><video class="m" style="--pre:url(data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAwCdASoUAAwAPwFsrk+rJiQiMAgBYCAJYgDCgCHerSSM4CK7GoAA/tmbIii3YjVhtVigEhlPTJyiYvsa/Y2FISTiUoIGpAAAAA==)" src="/assets/work/play/cover.mp4?v=d8ad2c" poster="/assets/work/play/cover.webp?v=95c517" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
   <h2 class="sr">Play</h2><p class="cov-l">A private library for the songs you own, with the words on the wall as they are sung.</p>
 </article>
 <article class="cell" style="--c:#ff3d8b" data-on="Web" data-made="JavaScript|Spotify API|Vercel Functions">
-  <a class="cov" href="/projects/lyrics" data-slug="lyrics"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Lyrics</span></span><span class="win"><video class="m" src="/assets/work/lyrics/cover.mp4?v=44c117" poster="/assets/work/lyrics/cover.webp?v=a467af" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
+  <a class="cov" href="/projects/lyrics" data-slug="lyrics"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Lyrics</span></span><span class="win"><video class="m" style="--pre:url(data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAABwAwCdASoUAAwAPwFsrU8rJiQiMAgBYCAJQBOgBH/fqtZIwwAA/tnPD1wnRpb4097ZctpdLH7F02QquWVd22AA)" src="/assets/work/lyrics/cover.mp4?v=44c117" poster="/assets/work/lyrics/cover.webp?v=a467af" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
   <h2 class="sr">Lyrics</h2><p class="cov-l">Search a song and read it, or connect Spotify and watch every word light up as it is sung.</p>
 </article>
 <article class="cell" style="--c:#5cc8ff" data-on="Terminal" data-made="TypeScript|Node.js|npm">
-  <a class="cov" href="/projects/geminiswitcher" data-slug="geminiswitcher"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Gemini</span><span class="ln">Switcher</span></span><span class="win"><video class="m" src="/assets/work/geminiswitcher/cover.mp4?v=667faf" poster="/assets/work/geminiswitcher/cover.webp?v=e7ab66" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
+  <a class="cov" href="/projects/geminiswitcher" data-slug="geminiswitcher"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Gemini</span><span class="ln">Switcher</span></span><span class="win"><video class="m" style="--pre:url(data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAACwAgCdASoUAAwAPwFqrU8rJaQiMAgBYCAJaQAAeyAA/vBZY2sbq6b2+Caql/vou7TYp3CykAA=)" src="/assets/work/geminiswitcher/cover.mp4?v=667faf" poster="/assets/work/geminiswitcher/cover.webp?v=e7ab66" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
   <h2 class="sr">GeminiSwitcher</h2><p class="cov-l">One terminal, several Google accounts. When one hits its limit, the next takes over.</p>
 </article>
 <article class="cell" style="--c:#ffb01f" data-on="Browser extension" data-made="JavaScript|WebExtensions">
-  <a class="cov" href="/projects/mcq-lens" data-slug="mcq-lens"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">MCQ</span><span class="ln">Lens</span></span><span class="win"><video class="m" src="/assets/work/mcq-lens/cover.mp4?v=fdc704" poster="/assets/work/mcq-lens/cover.webp?v=23ab99" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
+  <a class="cov" href="/projects/mcq-lens" data-slug="mcq-lens"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">MCQ</span><span class="ln">Lens</span></span><span class="win"><video class="m" style="--pre:url(data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAABQAwCdASoUAAwAPwFwr0+rJqQiMAgBYCAJaQAAXBXDDInEAAD+6oIpZ/L23Z0HCCBwPRcAAAA=)" src="/assets/work/mcq-lens/cover.mp4?v=fdc704" poster="/assets/work/mcq-lens/cover.webp?v=23ab99" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
   <h2 class="sr">MCQ Lens</h2><p class="cov-l">Highlights the likely answer on practice quizzes. It never ticks a box for you.</p>
 </article>
 <article class="cell" style="--c:#f3f3f1" data-on="Web" data-made="JavaScript|MongoDB|Vercel Functions">
-  <a class="cov" href="/projects/type" data-slug="type"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Type</span></span><span class="win"><video class="m" src="/assets/work/type/cover.mp4?v=efccd2" poster="/assets/work/type/cover.webp?v=69733d" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
+  <a class="cov" href="/projects/type" data-slug="type"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Type</span></span><span class="win"><video class="m" style="--pre:url(data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAADwAwCdASoUAAwAPwFsrU8rJiQiMAgBYCAJaQAFEALc69rx5cpuHtfQAP7a1yP0FBMn0tVTT9GA8piUf3sjdws5h9y1OfWuUOj4wf9KpfjIqUgTHHqdSj/kEbZ7USjiJQWrMYYbEfME/Mf7SS/LJJSQjo5L3sPvkWDQAAAA)" src="/assets/work/type/cover.mp4?v=efccd2" poster="/assets/work/type/cover.webp?v=69733d" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
   <h2 class="sr">Type</h2><p class="cov-l">Fifteen seconds, one keyboard, and a leaderboard with my name on it.</p>
 </article>
 <article class="cell" style="--c:#e2b714" data-on="Windows" data-made="TypeScript|Electron|SQLite">
-  <a class="cov" href="/projects/weakword" data-slug="weakword"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Weak</span><span class="ln">word</span></span><span class="win"><video class="m" src="/assets/work/weakword/cover.mp4?v=52ad68" poster="/assets/work/weakword/cover.webp?v=0e4912" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
+  <a class="cov" href="/projects/weakword" data-slug="weakword"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Weak</span><span class="ln">word</span></span><span class="win"><video class="m" style="--pre:url(data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAACwAwCdASoUAAwAPwFurU+rJqQiMAgBYCAJYgCw7CHMeoevhePyAAD+7QzB7uySsyjMrh9JVsP00LbS2WFFxu6PbUyY0mpI0QUOgjGXWGFkgEdYuys94KoKhgTU28d3TZ/6+e/cnmQAzPc6m++j0OIAAAA=)" src="/assets/work/weakword/cover.mp4?v=52ad68" poster="/assets/work/weakword/cover.webp?v=0e4912" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
   <h2 class="sr">Weakword Coach</h2><p class="cov-l">Finds the letters you keep missing on Monkeytype and trains exactly those.</p>
 </article>
 <article class="cell" style="--c:#f09cff" data-on="Server|Machine learning" data-made="Python|ONNX|CRNN">
-  <a class="cov" href="/projects/captcha-solver" data-slug="captcha-solver"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Captcha</span><span class="ln">Solver</span></span><span class="win"><video class="m" src="/assets/work/captcha-solver/cover.mp4?v=7d0fbb" poster="/assets/work/captcha-solver/cover.webp?v=8a3f28" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
+  <a class="cov" href="/projects/captcha-solver" data-slug="captcha-solver"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Captcha</span><span class="ln">Solver</span></span><span class="win"><video class="m" style="--pre:url(data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAACwAwCdASoUAAwAPwFqrU8rJaQiMAgBYCAJYx8AAZrASbxtLOJ+AAD+ZN4RkuHc2+USfV1SK3oCIZ6d8TAODBePTRb/8+VZrKXqKwW1trrjj8/XOmreX77kfbHmaGCCEk6AAA==)" src="/assets/work/captcha-solver/cover.mp4?v=7d0fbb" poster="/assets/work/captcha-solver/cover.webp?v=8a3f28" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
   <h2 class="sr">KLU Captcha Solver</h2><p class="cov-l">A neural network that reads the captcha in front of the university login. It runs in this page too.</p>
 </article>
 <article class="cell" style="--c:#ff8a7a" data-on="Web" data-made="TypeScript|Next.js|Express|MongoDB">
-  <a class="cov" href="/projects/val-web" data-slug="val-web"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Val</span><span class="ln">Web</span></span><span class="win"><video class="m" src="/assets/work/val-web/cover.mp4?v=42d268" poster="/assets/work/val-web/cover.webp?v=e03e72" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
+  <a class="cov" href="/projects/val-web" data-slug="val-web"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Val</span><span class="ln">Web</span></span><span class="win"><video class="m" style="--pre:url(data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAAAQAwCdASoUAAwAPwFsrk+rJiQiMAgBYCAJZwAAetHUP6AA/u/mAUr/j5Sj30cVsKJo6/BCwSAV7Hl0QJnaXqSlzAAAAA==)" src="/assets/work/val-web/cover.mp4?v=42d268" poster="/assets/work/val-web/cover.webp?v=e03e72" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
   <h2 class="sr">Val for the web</h2><p class="cov-l">The web-only store checker that SexyVal grew out of.</p>
 </article>
 <article class="cell" style="--c:#a9b6c6" data-on="Server" data-made="Python|Flask">
-  <a class="cov" href="/projects/erp-proxy" data-slug="erp-proxy"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">ERP</span><span class="ln">Proxy</span></span><span class="win"><video class="m" src="/assets/work/erp-proxy/cover.mp4?v=ebd350" poster="/assets/work/erp-proxy/cover.webp?v=e92c95" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
+  <a class="cov" href="/projects/erp-proxy" data-slug="erp-proxy"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">ERP</span><span class="ln">Proxy</span></span><span class="win"><video class="m" style="--pre:url(data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAADQAwCdASoUAAwAPwFsrk+rJiQiMAgBYCAJZQC7ACHiD9lWq4cyRAAA/lWx1yXMGL7hUF/rvZUR9I0/BtA5nbc1dSTXPjDthuX0X5QR3DImAI8p9w3B+cNw1NMhwAAA)" src="/assets/work/erp-proxy/cover.mp4?v=ebd350" poster="/assets/work/erp-proxy/cover.webp?v=e92c95" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a>
   <h2 class="sr">ERP Proxy</h2><p class="cov-l">One Flask file that lets another app talk to a website that only half wants to talk.</p>
 </article>
   </div>
@@ -288,7 +300,7 @@
   <a class="foot-mail" href="mailto:me@yoshik.xyz" aria-label="me@yoshik.xyz"><span class="living" data-living="me@yoshik.xyz" aria-hidden="true">me@yoshik.xyz</span></a>
   <div class="foot-r"><nav aria-label="Elsewhere"><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/a-yoshik-212a75362/" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/yoshik767" target="_blank" rel="noopener">X</a><a href="https://www.instagram.com/yoshik767/" target="_blank" rel="noopener">Instagram</a><a href="https://discord.com/users/746561388612157460" target="_blank" rel="noopener">Discord</a></nav></div>
 </footer>
-<script type="module" src="/js/site.js?v=078dbf19"></script>
+<script type="module" src="/js/site.js?v=58189291"></script>
 
 </body>
 </html>

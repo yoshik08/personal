@@ -1,5 +1,7 @@
 // How a project opens. A name under "what they are made with" closes to a dot, and the page grows out of that dot; a cover (or an opened letter) is a door:
 // it grows until it is the page, its title and its window going to their places. Going back, the page closes into what it came from.
+// Every other way from page to page: the old page steps back into the dark and the new one comes up from below; going back it is the other way round.
+// What both pages have (the links at the top, the name) stays and moves to its new place; the dare grows into the wall of words of /type.
 // Inline in the head, because `pagereveal` comes before any module has run. The browser holds a picture of the old page and shows the new one live
 // (a view transition between documents). The way is worked out once; then the compositor moves everything by transform and opacity, nothing else.
 (() => {
@@ -129,6 +131,14 @@
     let n = 5; return new Promise((ok) => { const f = () => { if (--n) return requestAnimationFrame(f); parts.forEach((x) => x.play()); ok(); }; requestAnimationFrame(f); });
   }
 
+  // ---------- any other way ----------
+  const path = (u) => { try { return new URL(u).pathname.replace(/(.)\/$/, '$1'); } catch { return ''; } };
+  /** Names for what both pages have. They are only there while the browser takes its pictures, so the dot and the door never meet them. */
+  const both = (on, other) => { root.classList.toggle('keep', on); const d = document.querySelector('.dare'); if (d) d.style.viewTransitionName = on && other === '/type' ? 'wall' : ''; };
+  const deep = (u) => { const p = path(u); return p === '/' ? 0 : p === '/projects' ? 1 : 2; };
+  /** back: towards the front page, or with the browser's own button to an earlier page. */
+  const turn = (a) => a && (a.navigationType === 'traverse' ? a.entry.index < (a.from?.index ?? 0) : deep(a.entry.url) < deep(a.from?.url));
+
   // ---------- leaving ----------
   addEventListener('pageswap', (e) => {
     clearTimeout(timer); dot.on = false; if (going) { dot.on = true; if (e.viewTransition) going.querySelectorAll('i')[1].style.viewTransitionName = 'dot'; return; }
@@ -136,7 +146,7 @@
     const here = slug(location.href), m = here && note(here), to = e.activation?.entry?.url;
     if (e.viewTransition && m && to && new URL(to).pathname === m.p && e.activation.navigationType === 'traverse') { // back to where it came from
       dot.on = true; const t = ink(); root.classList.add('dot-page'); if (t) root.classList.add('dot-name'); note('back', { ...m, slug: here, title: t, at: Date.now() });
-    }
+    } else if (e.viewTransition) { both(true, path(to)); root.classList.toggle('way-back', !!turn(e.activation)); }
   });
 
   // ---------- arriving ----------
@@ -162,7 +172,9 @@
         await Promise.race([Promise.all([set, pic?.decode().catch(() => {})]), wait(m.kind === 'door' ? 220 : 500)]); if (!dot.on) return; const grow = () => root.classList.replace('dot-wait', 'dot-grow'); if (m.kind === 'door') { const go = swing(false, m, ink()); root.classList.add('dot-set-up'); await go; root.classList.remove('dot-set-up'); } else run(false, ink(), m); grow(); hold.cancel();
       }).catch(done);
       dot.over = vt.finished.then(done, done);
-    }
+    } else if (vt) { // any other way
+      const a = window.navigation?.activation, calm = hurry(vt), done = () => { calm(); both(false); root.classList.remove('way-back'); }; both(true, path(a?.from?.url)); root.classList.toggle('way-back', !!turn(a)); vt.finished.then(done, done);
+    } else { both(false); root.classList.remove('way-back'); }
   });
 
   // ---------- browsers without transitions between documents ----------

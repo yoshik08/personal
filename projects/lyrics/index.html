@@ -10,6 +10,8 @@
 <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 <script>// How a project opens. A name under "what they are made with" closes to a dot, and the page grows out of that dot; a cover (or an opened letter) is a door:
 // it grows until it is the page, its title and its window going to their places. Going back, the page closes into what it came from.
+// Every other way from page to page: the old page steps back into the dark and the new one comes up from below; going back it is the other way round.
+// What both pages have (the links at the top, the name) stays and moves to its new place; the dare grows into the wall of words of /type.
 // Inline in the head, because `pagereveal` comes before any module has run. The browser holds a picture of the old page and shows the new one live
 // (a view transition between documents). The way is worked out once; then the compositor moves everything by transform and opacity, nothing else.
 (() => {
@@ -139,6 +141,14 @@
     let n = 5; return new Promise((ok) => { const f = () => { if (--n) return requestAnimationFrame(f); parts.forEach((x) => x.play()); ok(); }; requestAnimationFrame(f); });
   }
 
+  // ---------- any other way ----------
+  const path = (u) => { try { return new URL(u).pathname.replace(/(.)\/$/, '$1'); } catch { return ''; } };
+  /** Names for what both pages have. They are only there while the browser takes its pictures, so the dot and the door never meet them. */
+  const both = (on, other) => { root.classList.toggle('keep', on); const d = document.querySelector('.dare'); if (d) d.style.viewTransitionName = on && other === '/type' ? 'wall' : ''; };
+  const deep = (u) => { const p = path(u); return p === '/' ? 0 : p === '/projects' ? 1 : 2; };
+  /** back: towards the front page, or with the browser's own button to an earlier page. */
+  const turn = (a) => a && (a.navigationType === 'traverse' ? a.entry.index < (a.from?.index ?? 0) : deep(a.entry.url) < deep(a.from?.url));
+
   // ---------- leaving ----------
   addEventListener('pageswap', (e) => {
     clearTimeout(timer); dot.on = false; if (going) { dot.on = true; if (e.viewTransition) going.querySelectorAll('i')[1].style.viewTransitionName = 'dot'; return; }
@@ -146,7 +156,7 @@
     const here = slug(location.href), m = here && note(here), to = e.activation?.entry?.url;
     if (e.viewTransition && m && to && new URL(to).pathname === m.p && e.activation.navigationType === 'traverse') { // back to where it came from
       dot.on = true; const t = ink(); root.classList.add('dot-page'); if (t) root.classList.add('dot-name'); note('back', { ...m, slug: here, title: t, at: Date.now() });
-    }
+    } else if (e.viewTransition) { both(true, path(to)); root.classList.toggle('way-back', !!turn(e.activation)); }
   });
 
   // ---------- arriving ----------
@@ -172,7 +182,9 @@
         await Promise.race([Promise.all([set, pic?.decode().catch(() => {})]), wait(m.kind === 'door' ? 220 : 500)]); if (!dot.on) return; const grow = () => root.classList.replace('dot-wait', 'dot-grow'); if (m.kind === 'door') { const go = swing(false, m, ink()); root.classList.add('dot-set-up'); await go; root.classList.remove('dot-set-up'); } else run(false, ink(), m); grow(); hold.cancel();
       }).catch(done);
       dot.over = vt.finished.then(done, done);
-    }
+    } else if (vt) { // any other way
+      const a = window.navigation?.activation, calm = hurry(vt), done = () => { calm(); both(false); root.classList.remove('way-back'); }; both(true, path(a?.from?.url)); root.classList.toggle('way-back', !!turn(a)); vt.finished.then(done, done);
+    } else { both(false); root.classList.remove('way-back'); }
   });
 
   // ---------- browsers without transitions between documents ----------
@@ -183,13 +195,13 @@
     addEventListener('pageshow', (e) => { if (e.persisted) { ball.parentNode?.removeChild(ball); plain(a); } });
   }
 })();</script>
-<script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a.cov, .lamp"},"eagerness":"conservative"}]}</script>
+<script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a.cov, .lamp, .nav a[href^=\"/\"], .more"},"eagerness":"conservative"}]}</script>
 <link rel="canonical" href="https://yoshik.xyz/projects/lyrics">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/full.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/text.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/feel.css?v=8780f51a">
-<link rel="stylesheet" href="/site.css?v=1548d6ed">
+<link rel="stylesheet" href="/feel.css?v=b9f55a1e">
+<link rel="stylesheet" href="/site.css?v=bbeef163">
 <link rel="stylesheet" href="/projects/lyrics/page.css?v=3fd99c42">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yoshik.xyz/projects/lyrics">
@@ -207,14 +219,14 @@
   <header class="nav"><a class="nav-y" href="/">yoshik</a><nav aria-label="Main"><a href="/projects" aria-current="page">Projects</a><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="#contact">Contact</a></nav></header>
   <h1 class="top-t tail" style="--n:1" aria-label="Lyrics"><span class="living" data-living="Lyrics" aria-hidden="true">Lyrics</span></h1>
   <div class="top-l"><p>Search a song and read it, or connect Spotify and watch every word light up as it is sung.</p><div class="top-a"><a class="btn" href="/lyrics">Open Lyrics</a><a class="btn two" href="https://github.com/yoshik08/lyrics" target="_blank" rel="noopener">Source</a></div></div>
-  <div class="top-w"><div class="win"><video class="m" src="/assets/work/lyrics/hero.mp4?v=088487" poster="/assets/work/lyrics/hero.webp?v=8a7de9" data-m="/assets/work/lyrics/hero-m.mp4?v=9a6f93" data-mp="/assets/work/lyrics/hero-m.webp?v=95c897" width="1440" height="900" style="--ar:1440/900;--arm:840/1280" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></div>
+  <div class="top-w"><div class="win"><video class="m" src="/assets/work/lyrics/hero.mp4?v=088487" poster="/assets/work/lyrics/hero.webp?v=8a7de9" data-m="/assets/work/lyrics/hero-m.mp4?v=9a6f93" data-mp="/assets/work/lyrics/hero-m.webp?v=95c897" width="1440" height="900" style="--ar:1440/900;--arm:840/1280;--pre:url(data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAwAwCdASoUAAwAPwFsrU8rJiQiMAgBYCAJZwAAVJab3E8AAP7Q7eG9q0+hZjWiB9Voy4JxiI+om7MeVP2jPgc0JveUIwBC4e1qjhZggAA=)" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></div>
 </div>
 <main id="main" class="body">
   <dl class="spec"><div><dt>Runs on</dt><dd>Web</dd></div><div><dt>Made with</dt><dd>JavaScript, Spotify API, Vercel Functions</dd></div></dl>
 <section class="b b-text"><h2 id="any-song-and-its-words">Any song, and its words</h2><div class="prose"><p>Search for a song and read it, large and clean, split into verses. No account. Press one button when the song starts, or tap the line that is being sung, and the page follows along.</p>
 <p>Connect Spotify and there is nothing to press. The page watches what is playing, on any device, and lights every word as it is sung.</p></div></section>
-<figure class="b b-film"><div class="frame"><video class="m" src="/assets/work/lyrics/wall.mp4?v=2c8706" poster="/assets/work/lyrics/wall.webp?v=8844b6" width="1440" height="900" style="--ar:1440/900" muted loop playsinline preload="none" aria-label="The whole song on one wall, the word being sung in colour, then the sheet with every style and a switch to Poster"></video></div><figcaption>The wall, and twelve other ways to show the same song. Songs and words here are invented.</figcaption></figure>
-<div class="b b-row" data-n="3"><figure style="flex-grow:1.333"><div class="frame"><video class="m" src="/assets/work/lyrics/visual.mp4?v=6e973d" poster="/assets/work/lyrics/visual.webp?v=e37bd2" data-m="/assets/work/lyrics/visual-m.mp4?v=f507c7" data-mp="/assets/work/lyrics/visual-m.webp?v=5c665e" width="800" height="600" style="--ar:800/600;--arm:840/960" muted loop playsinline preload="none" aria-label="One large word on a pink box, earlier words fading above"></video></div><figcaption>Visual. A small drawing turns up beside some words.</figcaption></figure><figure style="flex-grow:1.333"><div class="frame"><video class="m" src="/assets/work/lyrics/ship.mp4?v=21c1c0" poster="/assets/work/lyrics/ship.webp?v=79cd90" data-m="/assets/work/lyrics/ship-m.mp4?v=90fafa" data-mp="/assets/work/lyrics/ship-m.webp?v=6962d8" width="800" height="600" style="--ar:800/600;--arm:840/960" muted loop playsinline preload="none" aria-label="Words stacked into a wall that drifts in depth"></video></div><figcaption>Ship. What was sung stacks into a wall.</figcaption></figure><figure style="flex-grow:1.333"><div class="frame"><video class="m" src="/assets/work/lyrics/fisheye.mp4?v=7d967d" poster="/assets/work/lyrics/fisheye.webp?v=432e0a" data-m="/assets/work/lyrics/fisheye-m.mp4?v=ff8153" data-mp="/assets/work/lyrics/fisheye-m.webp?v=d7fad0" width="800" height="600" style="--ar:800/600;--arm:840/960" muted loop playsinline preload="none" aria-label="Words on a curved stack, the current one nearest"></video></div><figcaption>Fisheye. The stack bends around a lens.</figcaption></figure></div>
+<figure class="b b-film"><div class="frame"><video class="m" src="/assets/work/lyrics/wall.mp4?v=2c8706" poster="/assets/work/lyrics/wall.webp?v=8844b6" width="1440" height="900" style="--ar:1440/900;--pre:url(data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAACQAwCdASoUAAwAPwFsrU8rJiQiMAgBYCAJQBWABDmjGBDmT4BgAP7Y68RpqfU/PeKOdZLi8dj2S7/E0Z34w0CMfn9IAAAA)" muted loop playsinline preload="none" aria-label="The whole song on one wall, the word being sung in colour, then the sheet with every style and a switch to Poster"></video></div><figcaption>The wall, and twelve other ways to show the same song. Songs and words here are invented.</figcaption></figure>
+<div class="b b-row" data-n="3"><figure style="flex-grow:1.333"><div class="frame"><video class="m" src="/assets/work/lyrics/visual.mp4?v=6e973d" poster="/assets/work/lyrics/visual.webp?v=e37bd2" data-m="/assets/work/lyrics/visual-m.mp4?v=f507c7" data-mp="/assets/work/lyrics/visual-m.webp?v=5c665e" width="800" height="600" style="--ar:800/600;--arm:840/960;--pre:url(data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAAAwAwCdASoUABAAPwFsrU8rJiQiMAgBYCAJYwAAW+pdNB6gAP7wvdzCOTJNo+HKDjCyc4rb+yvt7cOnb9wf+aQAAAA=)" muted loop playsinline preload="none" aria-label="One large word on a pink box, earlier words fading above"></video></div><figcaption>Visual. A small drawing turns up beside some words.</figcaption></figure><figure style="flex-grow:1.333"><div class="frame"><video class="m" src="/assets/work/lyrics/ship.mp4?v=21c1c0" poster="/assets/work/lyrics/ship.webp?v=79cd90" data-m="/assets/work/lyrics/ship-m.mp4?v=90fafa" data-mp="/assets/work/lyrics/ship-m.webp?v=6962d8" width="800" height="600" style="--ar:800/600;--arm:840/960;--pre:url(data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAACQAwCdASoUABAAPwFqrU8rJaQiMAgBYCAJYwBUfoeiCHYizqAAAP7wvfxiZnyB68wjZzyxcoazfRa4B6hVF7RnhwAAAA==)" muted loop playsinline preload="none" aria-label="Words stacked into a wall that drifts in depth"></video></div><figcaption>Ship. What was sung stacks into a wall.</figcaption></figure><figure style="flex-grow:1.333"><div class="frame"><video class="m" src="/assets/work/lyrics/fisheye.mp4?v=7d967d" poster="/assets/work/lyrics/fisheye.webp?v=432e0a" data-m="/assets/work/lyrics/fisheye-m.mp4?v=ff8153" data-mp="/assets/work/lyrics/fisheye-m.webp?v=d7fad0" width="800" height="600" style="--ar:800/600;--arm:840/960;--pre:url(data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAABQAwCdASoUABAAPwFsrU8rJiQiMAgBYCAJYwAAW+qzPPEHgAD+8L3+RpSekl4PS9jv7vsHVWXgKyvaav6L9qKhmgAAAA==)" muted loop playsinline preload="none" aria-label="Words on a curved stack, the current one nearest"></video></div><figcaption>Fisheye. The stack bends around a lens.</figcaption></figure></div>
 <section class="b b-demo"><div class="demo-t"><h2 id="put-your-own-words-on-stage">Put your own words on stage</h2><div class="prose"><p>This is the karaoke engine from the page, with four of its looks. Type a line and it gets sung.</p></div></div><div class="demo-b" id="demo"><div class="ly">
   <form class="ly-say"><label class="sr" for="ly-in">A line to sing</label><input id="ly-in" type="text" maxlength="90" autocomplete="off" placeholder="type a line, press enter"><button class="btn" type="submit">Sing it</button></form>
   <div class="ly-stage"><div class="vk" data-style="visual"><div class="vk-glow"></div><div class="vk-world"></div></div></div>
@@ -240,12 +252,12 @@
 <p>So the sources are asked in parallel, and a word-timed set is checked, when it can be, against ordinary line timings from another source. Matching lines are paired up, the middle of the differences becomes the correction, and a set that disagrees with itself or needs more than a second and a half is thrown away. If nothing passes, the wall goes line by line.</p>
 <p>Each source also runs a little early or late, always by about the same amount. That was measured on 24 songs against syllable timings, and is taken off before a word is shown.</p></div></section>
 </main>
-<div class="next" style="--c:#5cc8ff"><a class="cov" href="/projects/geminiswitcher" data-slug="geminiswitcher" aria-label="Next: GeminiSwitcher"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Gemini</span><span class="ln">Switcher</span></span><span class="win"><video class="m" src="/assets/work/geminiswitcher/cover.mp4?v=667faf" poster="/assets/work/geminiswitcher/cover.webp?v=e7ab66" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a></div>
+<div class="next" style="--c:#5cc8ff"><a class="cov" href="/projects/geminiswitcher" data-slug="geminiswitcher" aria-label="Next: GeminiSwitcher"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Gemini</span><span class="ln">Switcher</span></span><span class="win"><video class="m" style="--pre:url(data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAACwAgCdASoUAAwAPwFqrU8rJaQiMAgBYCAJaQAAeyAA/vBZY2sbq6b2+Caql/vou7TYp3CykAA=)" src="/assets/work/geminiswitcher/cover.mp4?v=667faf" poster="/assets/work/geminiswitcher/cover.webp?v=e7ab66" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a></div>
 <footer class="foot" id="contact">
   <a class="foot-mail" href="mailto:me@yoshik.xyz" aria-label="me@yoshik.xyz"><span class="living" data-living="me@yoshik.xyz" aria-hidden="true">me@yoshik.xyz</span></a>
   <div class="foot-r"><nav aria-label="Elsewhere"><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/a-yoshik-212a75362/" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/yoshik767" target="_blank" rel="noopener">X</a><a href="https://www.instagram.com/yoshik767/" target="_blank" rel="noopener">Instagram</a><a href="https://discord.com/users/746561388612157460" target="_blank" rel="noopener">Discord</a></nav></div>
 </footer>
-<script type="module" src="/js/site.js?v=078dbf19"></script>
+<script type="module" src="/js/site.js?v=58189291"></script>
 <script type="module" src="/projects/lyrics/page.js?v=f23b2852"></script>
 </body>
 </html>

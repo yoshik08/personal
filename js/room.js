@@ -61,7 +61,7 @@ export function room(hero) {
   about.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') leave(); }); about.addEventListener('pointerenter', () => clearTimeout(leaving));
   hero.addEventListener('focusout', (e) => { if (!hero.contains(e.relatedTarget) && hands) open(-1); });
   pause?.addEventListener('click', () => { stop(); open(-1); });
-  const at = (e, drop) => tell({ type: 'move', x: e.clientX, y: e.clientY + scrollY, drop }); // the worker draws the wake between two of these
+  const at = (e, drop) => { const r = canvas.getBoundingClientRect(); tell({ type: 'move', x: e.clientX - r.left, y: e.clientY - r.top, drop }); }; // the worker draws the wake between two of these
   if (!reduce) { hero.addEventListener('pointermove', (e) => at(e, 0), { passive: true }); hero.addEventListener('pointerdown', (e) => at(e, 1.6), { passive: true }); }
   // Left alone, the room shows its six doors by itself
   const next = (ms) => { clearTimeout(timer); if (!hands && !reduce) timer = setTimeout(() => { if (!visible || document.hidden) return next(1500); if (active < 0) { turn = (turn + 1) % N; open(turn); next(4200); } else { open(-1); next(1300); } }, ms); };

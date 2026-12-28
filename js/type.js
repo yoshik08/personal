@@ -58,6 +58,7 @@ export function setTitle(box, width, height) {
   for (const { el, text } of lines) {
     const w = Math.min(108, solve(text, width / h).w);
     el.style.fontVariationSettings = `"wdth" ${w.toFixed(1)}`; el.style.setProperty('--x', `${(-metrics(text[0], w)[1] * h).toFixed(2)}px`);
+    el.style.setProperty('--sq', Math.min(1, width / h / ink(text, w)).toFixed(4)); // how much it has to give when a neighbour takes its room
   }
 }
 

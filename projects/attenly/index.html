@@ -10,6 +10,8 @@
 <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 <script>// How a project opens. A name under "what they are made with" closes to a dot, and the page grows out of that dot; a cover (or an opened letter) is a door:
 // it grows until it is the page, its title and its window going to their places. Going back, the page closes into what it came from.
+// Every other way from page to page: the old page steps back into the dark and the new one comes up from below; going back it is the other way round.
+// What both pages have (the links at the top, the name) stays and moves to its new place; the dare grows into the wall of words of /type.
 // Inline in the head, because `pagereveal` comes before any module has run. The browser holds a picture of the old page and shows the new one live
 // (a view transition between documents). The way is worked out once; then the compositor moves everything by transform and opacity, nothing else.
 (() => {
@@ -139,6 +141,14 @@
     let n = 5; return new Promise((ok) => { const f = () => { if (--n) return requestAnimationFrame(f); parts.forEach((x) => x.play()); ok(); }; requestAnimationFrame(f); });
   }
 
+  // ---------- any other way ----------
+  const path = (u) => { try { return new URL(u).pathname.replace(/(.)\/$/, '$1'); } catch { return ''; } };
+  /** Names for what both pages have. They are only there while the browser takes its pictures, so the dot and the door never meet them. */
+  const both = (on, other) => { root.classList.toggle('keep', on); const d = document.querySelector('.dare'); if (d) d.style.viewTransitionName = on && other === '/type' ? 'wall' : ''; };
+  const deep = (u) => { const p = path(u); return p === '/' ? 0 : p === '/projects' ? 1 : 2; };
+  /** back: towards the front page, or with the browser's own button to an earlier page. */
+  const turn = (a) => a && (a.navigationType === 'traverse' ? a.entry.index < (a.from?.index ?? 0) : deep(a.entry.url) < deep(a.from?.url));
+
   // ---------- leaving ----------
   addEventListener('pageswap', (e) => {
     clearTimeout(timer); dot.on = false; if (going) { dot.on = true; if (e.viewTransition) going.querySelectorAll('i')[1].style.viewTransitionName = 'dot'; return; }
@@ -146,7 +156,7 @@
     const here = slug(location.href), m = here && note(here), to = e.activation?.entry?.url;
     if (e.viewTransition && m && to && new URL(to).pathname === m.p && e.activation.navigationType === 'traverse') { // back to where it came from
       dot.on = true; const t = ink(); root.classList.add('dot-page'); if (t) root.classList.add('dot-name'); note('back', { ...m, slug: here, title: t, at: Date.now() });
-    }
+    } else if (e.viewTransition) { both(true, path(to)); root.classList.toggle('way-back', !!turn(e.activation)); }
   });
 
   // ---------- arriving ----------
@@ -172,7 +182,9 @@
         await Promise.race([Promise.all([set, pic?.decode().catch(() => {})]), wait(m.kind === 'door' ? 220 : 500)]); if (!dot.on) return; const grow = () => root.classList.replace('dot-wait', 'dot-grow'); if (m.kind === 'door') { const go = swing(false, m, ink()); root.classList.add('dot-set-up'); await go; root.classList.remove('dot-set-up'); } else run(false, ink(), m); grow(); hold.cancel();
       }).catch(done);
       dot.over = vt.finished.then(done, done);
-    }
+    } else if (vt) { // any other way
+      const a = window.navigation?.activation, calm = hurry(vt), done = () => { calm(); both(false); root.classList.remove('way-back'); }; both(true, path(a?.from?.url)); root.classList.toggle('way-back', !!turn(a)); vt.finished.then(done, done);
+    } else { both(false); root.classList.remove('way-back'); }
   });
 
   // ---------- browsers without transitions between documents ----------
@@ -183,13 +195,13 @@
     addEventListener('pageshow', (e) => { if (e.persisted) { ball.parentNode?.removeChild(ball); plain(a); } });
   }
 })();</script>
-<script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a.cov, .lamp"},"eagerness":"conservative"}]}</script>
+<script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a.cov, .lamp, .nav a[href^=\"/\"], .more"},"eagerness":"conservative"}]}</script>
 <link rel="canonical" href="https://yoshik.xyz/projects/attenly">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/full.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/text.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/feel.css?v=8780f51a">
-<link rel="stylesheet" href="/site.css?v=1548d6ed">
+<link rel="stylesheet" href="/feel.css?v=b9f55a1e">
+<link rel="stylesheet" href="/site.css?v=bbeef163">
 <link rel="stylesheet" href="/projects/attenly/page.css?v=da88a9dc">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yoshik.xyz/projects/attenly">
@@ -207,7 +219,7 @@
   <header class="nav"><a class="nav-y" href="/">yoshik</a><nav aria-label="Main"><a href="/projects" aria-current="page">Projects</a><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="#contact">Contact</a></nav></header>
   <h1 class="top-t tail" style="--n:1" aria-label="Attenly"><span class="living" data-living="Attenly" aria-hidden="true">Attenly</span></h1>
   <div class="top-l"><p>University attendance without the university website. It even reads the captcha for you.</p><div class="top-a"><a class="btn" href="/attenly">Open Attenly</a><a class="btn two" href="https://github.com/yoshik08/attenly" target="_blank" rel="noopener">Source</a></div></div>
-  <div class="top-w"><div class="win"><video class="m" src="/assets/work/attenly/hero.mp4?v=589f15" poster="/assets/work/attenly/hero.webp?v=32c0ef" data-m="/assets/work/attenly/hero-m.mp4?v=a912fd" data-mp="/assets/work/attenly/hero-m.webp?v=de5877" width="1280" height="800" style="--ar:1280/800;--arm:420/640" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></div>
+  <div class="top-w"><div class="win"><video class="m" src="/assets/work/attenly/hero.mp4?v=589f15" poster="/assets/work/attenly/hero.webp?v=32c0ef" data-m="/assets/work/attenly/hero-m.mp4?v=a912fd" data-mp="/assets/work/attenly/hero-m.webp?v=de5877" width="1280" height="800" style="--ar:1280/800;--arm:420/640;--pre:url(data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAACQAwCdASoUAAwAPwFsrk8rJaQiMAgBYCAJaQAASaHyH1LxshIAAP7xPMFBQNlsvOktbiBZfWGKexAkssYxtFIZl79mqAur9z1Hl4AA)" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></div>
 </div>
 <main id="main" class="body">
   <dl class="spec"><div><dt>Runs on</dt><dd>Web, Android</dd></div><div><dt>Made with</dt><dd>TypeScript, Next.js, MongoDB, Tailwind CSS, ONNX</dd></div></dl>
@@ -221,17 +233,17 @@
 }</code></pre></figure>
 <section class="b b-text"><h2 id="a-slow-website-behind-it">A slow website behind it</h2><div class="prose"><p>ERP pages can take 30 to 45 seconds each. A background job syncs accounts every 10 minutes, so the app usually has an answer before you open it. If a page fails, the last good copy stays.</p>
 <p>Sync now answers within 5 seconds. Force sync waits up to four and a half minutes instead of giving up.</p></div></section>
-<figure class="b b-film"><div class="frame"><video class="m" src="/assets/work/attenly/forecast.mp4?v=09c4ae" poster="/assets/work/attenly/forecast.webp?v=5f0e27" data-m="/assets/work/attenly/forecast-m.mp4?v=9db87a" data-mp="/assets/work/attenly/forecast-m.webp?v=cef8d4" width="1280" height="800" style="--ar:1280/800;--arm:420/640" muted loop playsinline preload="none" aria-label="The forecast screen"></video></div><figcaption>Forecast marks days ahead, up to the last instruction day, and shows where each course lands.</figcaption></figure>
-<figure class="b b-film"><div class="frame"><video class="m" src="/assets/work/attenly/plan.mp4?v=e1f612" poster="/assets/work/attenly/plan.webp?v=8b574b" width="1280" height="800" style="--ar:1280/800" muted loop playsinline preload="none" aria-label="The day planner"></video></div><figcaption>Plan the day.</figcaption></figure>
-<figure class="b b-film"><div class="frame"><img class="m" src="/assets/work/attenly/timetable.webp?v=c93131" alt="The weekly timetable" width="1440" height="894" style="--ar:1440/894" loading="lazy" decoding="async"></div><figcaption>The timetable also works as a calendar feed for Apple or Google Calendar.</figcaption></figure>
+<figure class="b b-film"><div class="frame"><video class="m" src="/assets/work/attenly/forecast.mp4?v=09c4ae" poster="/assets/work/attenly/forecast.webp?v=5f0e27" data-m="/assets/work/attenly/forecast-m.mp4?v=9db87a" data-mp="/assets/work/attenly/forecast-m.webp?v=cef8d4" width="1280" height="800" style="--ar:1280/800;--arm:420/640;--pre:url(data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAAAwAwCdASoUAAwAPwFsrU8rJaQiMAgBYCAJaV2AADc1aTegAP7wI/ddeKqOuraqRt1BOiwXOxxhOauQmhoGwKAAAAA=)" muted loop playsinline preload="none" aria-label="The forecast screen"></video></div><figcaption>Forecast marks days ahead, up to the last instruction day, and shows where each course lands.</figcaption></figure>
+<figure class="b b-film"><div class="frame"><video class="m" src="/assets/work/attenly/plan.mp4?v=e1f612" poster="/assets/work/attenly/plan.webp?v=8b574b" width="1280" height="800" style="--ar:1280/800;--pre:url(data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADwAgCdASoUAAwAPwFqrU8rJiQiMAgBYCAJaWR5ADdYAAD+8D4MI9JcRpi/u94c78WAzPdKPY0b7YEfCQ35uTsy72pDgAAA)" muted loop playsinline preload="none" aria-label="The day planner"></video></div><figcaption>Plan the day.</figcaption></figure>
+<figure class="b b-film"><div class="frame"><img class="m" src="/assets/work/attenly/timetable.webp?v=c93131" alt="The weekly timetable" width="1440" height="894" style="--ar:1440/894;--pre:url(data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAACQAwCdASoUAAwAPwFsrk8rJaQiMAgBYCAJZQAASoSlV45RGvxAAP7w33fnjocec0IEH+uxAIrZpuQQi4B1sBi8NKy+CK8n/iD3ADLkAQIAAA==)" loading="lazy" decoding="async"></div><figcaption>The timetable also works as a calendar feed for Apple or Google Calendar.</figcaption></figure>
 <section class="b b-facts"><h2 id="in-numbers">In numbers</h2><dl><div><dt>4</dt><dd>kinds of class, each with its own weight.</dd></div><div><dt>85%</dt><dd>is the default target. Any course can have its own.</dd></div><div><dt>10 min</dt><dd>between background syncs.</dd></div><div><dt>AES-256-GCM</dt><dd>encrypts the ERP password before it is stored.</dd></div></dl></section>
 </main>
-<div class="next" style="--c:#c9b8ff"><a class="cov" href="/projects/flick" data-slug="flick" aria-label="Next: Flick"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Flick</span></span><span class="ph"><span class="phone"><video class="m" src="/assets/work/flick/a.mp4?v=4e5c13" poster="/assets/work/flick/a.webp?v=70bf12" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span><span class="phone"><video class="m" src="/assets/work/flick/b.mp4?v=16afa6" poster="/assets/work/flick/b.webp?v=364c99" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span><span class="phone"><video class="m" src="/assets/work/flick/c.mp4?v=8a9faf" poster="/assets/work/flick/c.webp?v=66a5a3" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></span></a></div>
+<div class="next" style="--c:#c9b8ff"><a class="cov" href="/projects/flick" data-slug="flick" aria-label="Next: Flick"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Flick</span></span><span class="ph"><span class="phone"><video class="m" style="--pre:url(data:image/webp;base64,UklGRtQAAABXRUJQVlA4IMgAAACQBgCdASoUACgAPwF0rFCrJyQiqrgN+WAgCWUAzJcuWcFD9tpFNzPcDncPcS+T0sLmKi5SSlq6QHXO9GQAAP7uc5WX4geo2SjX3TSXYlEZaOsFy9VKYNLuQ+N2tWBmwmnktxXGjt6wcPcyfhM0cVaFk2KVECLxe+ZPB8ipTvfVVMPWb4s9dHcSZgAM0NYVsIZW1HcU9Zyzw5okLQWUtA+fWDTU5YUDfrzF61YXnp84K4n9GZRTYZ2iAnw2St4w8W+MN/XGOEEAAA==)" src="/assets/work/flick/a.mp4?v=4e5c13" poster="/assets/work/flick/a.webp?v=70bf12" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span><span class="phone"><video class="m" style="--pre:url(data:image/webp;base64,UklGRrYAAABXRUJQVlA4IKoAAABQBQCdASoUACgAPwFwrlArJqQiqqwBYCAJZwDCCBI3ZZGPj7ing72Kx1sCgnSUQJ4c5QAA/sG/CCH31rBvXtBiY4dE7ZAYu+XHzDUEwhGAi1/udFineFUWPyz53kw2i7WxqP8yg2vh4Bmd4hGGhg4tMY9ocqiGAnXOr0HYeJzNdGGKWRJsRmwUWFyJ+kqZbvA8q537vo2aH6VcA2/jAhDSG7zRqrjLwAAAAA==)" src="/assets/work/flick/b.mp4?v=16afa6" poster="/assets/work/flick/b.webp?v=364c99" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span><span class="phone"><video class="m" style="--pre:url(data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAAAQBgCdASoUACgAPwFuslErJiSiqrgMAWAgCWUAxgQitqFqKUFM/G6PrUMU9jc6Z3AMK5QjNrWC3AAA/vDEimofMOkIfYJuw4qJN3YSqCRRoaP1muwBc7rHOonXT4pWL3kehN58avfxP4WdXEymvfskh5uZDE0FkD45oVzjNMOE7yQ9vgIELlSdRQztZ1zi+guWb2Sb3C1PCLBAAAA=)" src="/assets/work/flick/c.mp4?v=8a9faf" poster="/assets/work/flick/c.webp?v=66a5a3" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></span></a></div>
 <footer class="foot" id="contact">
   <a class="foot-mail" href="mailto:me@yoshik.xyz" aria-label="me@yoshik.xyz"><span class="living" data-living="me@yoshik.xyz" aria-hidden="true">me@yoshik.xyz</span></a>
   <div class="foot-r"><nav aria-label="Elsewhere"><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/a-yoshik-212a75362/" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/yoshik767" target="_blank" rel="noopener">X</a><a href="https://www.instagram.com/yoshik767/" target="_blank" rel="noopener">Instagram</a><a href="https://discord.com/users/746561388612157460" target="_blank" rel="noopener">Discord</a></nav></div>
 </footer>
-<script type="module" src="/js/site.js?v=078dbf19"></script>
+<script type="module" src="/js/site.js?v=58189291"></script>
 <script type="module" src="/projects/attenly/page.js?v=f62348b3"></script>
 </body>
 </html>

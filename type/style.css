@@ -1,6 +1,13 @@
 /* /type: a wall of words, every line exactly as wide as the window. Colours: white is you, grey is to come, green ahead, red behind. */
 @font-face { font-family: Full; src: url(/assets/fonts/full.woff2) format("woff2"); font-weight: 900; font-stretch: 25% 151%; font-display: block; }
 @font-face { font-family: Text; src: url(/assets/fonts/text.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+/* it comes and goes like every page (site.css); the wall of words grows out of the dare on the front page */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+main, #end { view-transition-name: wall; } header > a { view-transition-name: mark; }
+::view-transition { background: #000; } ::view-transition-old(root) { animation: leave .38s cubic-bezier(.4, 0, .8, .5) both; } ::view-transition-new(root) { animation: arrive .72s cubic-bezier(.16, 1, .3, 1) .1s both; }
+@keyframes leave { to { opacity: 0; transform: scale(.955); filter: blur(9px); } } @keyframes arrive { from { opacity: 0; transform: translateY(52px) scale(1.014); filter: blur(9px); } }
+::view-transition-group(mark), ::view-transition-group(wall) { animation-duration: .62s; animation-timing-function: cubic-bezier(.16, 1, .3, 1); } ::view-transition-old(mark), ::view-transition-new(mark) { height: 100%; width: auto; }
+::view-transition-group(wall) { overflow: clip; border-radius: 10px; } ::view-transition-old(wall), ::view-transition-new(wall) { width: 100%; height: 100%; object-fit: cover; animation-duration: .4s; }
 :root { --side: max(16px, 2.2vw); --go: #1ed760; --no: #ff4655; --rest: #565656; --c: #fff; color-scheme: dark; }
 * { box-sizing: border-box; margin: 0; }
 html, body { background: #000; color: #fff; }

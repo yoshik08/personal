@@ -10,6 +10,8 @@
 <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 <script>// How a project opens. A name under "what they are made with" closes to a dot, and the page grows out of that dot; a cover (or an opened letter) is a door:
 // it grows until it is the page, its title and its window going to their places. Going back, the page closes into what it came from.
+// Every other way from page to page: the old page steps back into the dark and the new one comes up from below; going back it is the other way round.
+// What both pages have (the links at the top, the name) stays and moves to its new place; the dare grows into the wall of words of /type.
 // Inline in the head, because `pagereveal` comes before any module has run. The browser holds a picture of the old page and shows the new one live
 // (a view transition between documents). The way is worked out once; then the compositor moves everything by transform and opacity, nothing else.
 (() => {
@@ -139,6 +141,14 @@
     let n = 5; return new Promise((ok) => { const f = () => { if (--n) return requestAnimationFrame(f); parts.forEach((x) => x.play()); ok(); }; requestAnimationFrame(f); });
   }
 
+  // ---------- any other way ----------
+  const path = (u) => { try { return new URL(u).pathname.replace(/(.)\/$/, '$1'); } catch { return ''; } };
+  /** Names for what both pages have. They are only there while the browser takes its pictures, so the dot and the door never meet them. */
+  const both = (on, other) => { root.classList.toggle('keep', on); const d = document.querySelector('.dare'); if (d) d.style.viewTransitionName = on && other === '/type' ? 'wall' : ''; };
+  const deep = (u) => { const p = path(u); return p === '/' ? 0 : p === '/projects' ? 1 : 2; };
+  /** back: towards the front page, or with the browser's own button to an earlier page. */
+  const turn = (a) => a && (a.navigationType === 'traverse' ? a.entry.index < (a.from?.index ?? 0) : deep(a.entry.url) < deep(a.from?.url));
+
   // ---------- leaving ----------
   addEventListener('pageswap', (e) => {
     clearTimeout(timer); dot.on = false; if (going) { dot.on = true; if (e.viewTransition) going.querySelectorAll('i')[1].style.viewTransitionName = 'dot'; return; }
@@ -146,7 +156,7 @@
     const here = slug(location.href), m = here && note(here), to = e.activation?.entry?.url;
     if (e.viewTransition && m && to && new URL(to).pathname === m.p && e.activation.navigationType === 'traverse') { // back to where it came from
       dot.on = true; const t = ink(); root.classList.add('dot-page'); if (t) root.classList.add('dot-name'); note('back', { ...m, slug: here, title: t, at: Date.now() });
-    }
+    } else if (e.viewTransition) { both(true, path(to)); root.classList.toggle('way-back', !!turn(e.activation)); }
   });
 
   // ---------- arriving ----------
@@ -172,7 +182,9 @@
         await Promise.race([Promise.all([set, pic?.decode().catch(() => {})]), wait(m.kind === 'door' ? 220 : 500)]); if (!dot.on) return; const grow = () => root.classList.replace('dot-wait', 'dot-grow'); if (m.kind === 'door') { const go = swing(false, m, ink()); root.classList.add('dot-set-up'); await go; root.classList.remove('dot-set-up'); } else run(false, ink(), m); grow(); hold.cancel();
       }).catch(done);
       dot.over = vt.finished.then(done, done);
-    }
+    } else if (vt) { // any other way
+      const a = window.navigation?.activation, calm = hurry(vt), done = () => { calm(); both(false); root.classList.remove('way-back'); }; both(true, path(a?.from?.url)); root.classList.toggle('way-back', !!turn(a)); vt.finished.then(done, done);
+    } else { both(false); root.classList.remove('way-back'); }
   });
 
   // ---------- browsers without transitions between documents ----------
@@ -183,13 +195,13 @@
     addEventListener('pageshow', (e) => { if (e.persisted) { ball.parentNode?.removeChild(ball); plain(a); } });
   }
 })();</script>
-<script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a.cov, .lamp"},"eagerness":"conservative"}]}</script>
+<script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a.cov, .lamp, .nav a[href^=\"/\"], .more"},"eagerness":"conservative"}]}</script>
 <link rel="canonical" href="https://yoshik.xyz/projects/play">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/full.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/text.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/feel.css?v=8780f51a">
-<link rel="stylesheet" href="/site.css?v=1548d6ed">
+<link rel="stylesheet" href="/feel.css?v=b9f55a1e">
+<link rel="stylesheet" href="/site.css?v=bbeef163">
 <link rel="stylesheet" href="/projects/play/page.css?v=03115ed6">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yoshik.xyz/projects/play">
@@ -207,12 +219,12 @@
   <header class="nav"><a class="nav-y" href="/">yoshik</a><nav aria-label="Main"><a href="/projects" aria-current="page">Projects</a><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="#contact">Contact</a></nav></header>
   <h1 class="top-t tail" style="--n:1" aria-label="Play"><span class="living" data-living="Play" aria-hidden="true">Play</span></h1>
   <div class="top-l"><p>A private library for the songs you own, with the words on the wall as they are sung.</p><div class="top-a"><a class="btn" href="/play">Open Play</a></div></div>
-  <div class="top-w"><div class="win"><video class="m" src="/assets/work/play/hero.mp4?v=17416b" poster="/assets/work/play/hero.webp?v=2fced3" data-m="/assets/work/play/hero-m.mp4?v=3462ac" data-mp="/assets/work/play/hero-m.webp?v=2eb9d0" width="1440" height="900" style="--ar:1440/900;--arm:840/1280" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></div>
+  <div class="top-w"><div class="win"><video class="m" src="/assets/work/play/hero.mp4?v=17416b" poster="/assets/work/play/hero.webp?v=2fced3" data-m="/assets/work/play/hero-m.mp4?v=3462ac" data-mp="/assets/work/play/hero-m.webp?v=2eb9d0" width="1440" height="900" style="--ar:1440/900;--arm:840/1280;--pre:url(data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADwAwCdASoUAAwAPwFsrU8rJiQiMAgBYCAJYgC7ACPOocfwZmb+p3oAAP7N9YxGZcCr/zK3Tllc04STaubI1AEUPtEXwVr/GxsSavqEI0q19UtO+DAAAA==)" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div></div>
 </div>
 <main id="main" class="body">
   <dl class="spec"><div><dt>Runs on</dt><dd>Web</dd></div><div><dt>Made with</dt><dd>JavaScript, Node.js, Express, MongoDB</dd></div></dl>
 <section class="b b-text"><h2 id="the-words-find-themselves">The words find themselves</h2><div class="prose"><p>When a song is added, its words are looked up in open sources and kept with it. They stand on a wall and light up one at a time as they are sung, or a line at a time when nobody has timed the words.</p></div></section>
-<figure class="b b-film"><div class="frame"><video class="m" src="/assets/work/play/queue.mp4?v=decbc5" poster="/assets/work/play/queue.webp?v=dd38b2" width="1440" height="900" style="--ar:1440/900" muted loop playsinline preload="none" aria-label="A favourite is marked, the queue opens, a song is moved up and played"></video></div><figcaption>The queue. A song without a cover gets one drawn from its name. Songs here are invented, and Play opens with them for anyone without an account.</figcaption></figure>
+<figure class="b b-film"><div class="frame"><video class="m" src="/assets/work/play/queue.mp4?v=decbc5" poster="/assets/work/play/queue.webp?v=dd38b2" width="1440" height="900" style="--ar:1440/900;--pre:url(data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQBACdASoUAAwAPwFsrk8rJaQiMAgBYCAJZAAASruL0vrskPZ8AYIVQAD+6U6QQJCVGnpcnvWBunRGdfmM2U06f//3T1KBQ/SkLhtJnn+7BTYbzvQa0KAA)" muted loop playsinline preload="none" aria-label="A favourite is marked, the queue opens, a song is moved up and played"></video></div><figcaption>The queue. A song without a cover gets one drawn from its name. Songs here are invented, and Play opens with them for anyone without an account.</figcaption></figure>
 <section class="b b-demo"><div class="demo-t"><h2 id="three-songs-that-do-not-exist">Three songs that do not exist</h2><div class="prose"><p>The queue and shuffle work as they do in Play. Shuffle only reorders what is still to come, and turning it off puts the old order back around the current song.</p>
 <p>The songs are made in the page when you press play. The covers come from Play's own code for files that arrive without one.</p></div></div><div class="demo-b" id="demo"><div class="pl">
 <div class="pl-now"><img class="pl-art" alt="" width="200" height="200"><div class="pl-side"><b class="pl-name"></b><span class="pl-sub"></span>
@@ -236,12 +248,12 @@
 }</code></pre></figure>
 <section class="b b-facts"><h2 id="in-numbers">In numbers</h2><dl><div><dt>1</dt><dd>audio element plays everything.</dd></div><div><dt>300 MB</dt><dd>of songs kept on the device, oldest dropped first.</dd></div><div><dt>0</dt><dd>build steps in the front end. Plain modules.</dd></div></dl></section>
 </main>
-<div class="next" style="--c:#ff3d8b"><a class="cov" href="/projects/lyrics" data-slug="lyrics" aria-label="Next: Lyrics"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Lyrics</span></span><span class="win"><video class="m" src="/assets/work/lyrics/cover.mp4?v=44c117" poster="/assets/work/lyrics/cover.webp?v=a467af" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a></div>
+<div class="next" style="--c:#ff3d8b"><a class="cov" href="/projects/lyrics" data-slug="lyrics" aria-label="Next: Lyrics"><span class="in"><span class="ti" aria-hidden="true"><span class="ln">Lyrics</span></span><span class="win"><video class="m" style="--pre:url(data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAABwAwCdASoUAAwAPwFsrU8rJiQiMAgBYCAJQBOgBH/fqtZIwwAA/tnPD1wnRpb4097ZctpdLH7F02QquWVd22AA)" src="/assets/work/lyrics/cover.mp4?v=44c117" poster="/assets/work/lyrics/cover.webp?v=a467af" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></span></span></a></div>
 <footer class="foot" id="contact">
   <a class="foot-mail" href="mailto:me@yoshik.xyz" aria-label="me@yoshik.xyz"><span class="living" data-living="me@yoshik.xyz" aria-hidden="true">me@yoshik.xyz</span></a>
   <div class="foot-r"><nav aria-label="Elsewhere"><a href="https://github.com/yoshik08" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/a-yoshik-212a75362/" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/yoshik767" target="_blank" rel="noopener">X</a><a href="https://www.instagram.com/yoshik767/" target="_blank" rel="noopener">Instagram</a><a href="https://discord.com/users/746561388612157460" target="_blank" rel="noopener">Discord</a></nav></div>
 </footer>
-<script type="module" src="/js/site.js?v=078dbf19"></script>
+<script type="module" src="/js/site.js?v=58189291"></script>
 <script type="module" src="/projects/play/page.js?v=f28ffe86"></script>
 </body>
 </html>

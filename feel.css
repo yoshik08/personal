@@ -2,7 +2,8 @@
    and drains to where it left. Only `scale`, `translate` and `opacity` move, so the compositor does it. */
 :root { --spring: linear(0, .029, .108, .224, .361, .503, .638, .757, .857, .935, .992, 1.03, 1.052, 1.062, 1.062, 1.056, 1.046, 1.035, 1.025, 1.015, 1.008, 1.002, .998, .996, .996, .997, 1); --out: cubic-bezier(.16, 1, .3, 1); }
 a, button, input { -webkit-tap-highlight-color: transparent; } a, button { touch-action: manipulation; }
-button, .btn, .dare, .tell-a, .tech dd a { transition: scale .55s var(--spring), color .22s; }
+button, .btn, .dare, .tell-a, .tech dd a { transition: scale .55s var(--spring), color .22s, box-shadow .45s; }
+@media (hover: hover) { .dare:hover, .tell-a:hover { box-shadow: 0 8px 40px -8px color-mix(in srgb, var(--lit, var(--c, #fff)) 70%, transparent); } }
 button.down, .btn.down, .dare.down, .tell-a.down, .tech dd a.down { scale: .93; transition: scale .09s ease-out, color .22s; }
 .inky { position: relative; isolation: isolate; overflow: clip; } .btn.embed-go.inky { position: absolute; }
 .ink { position: absolute; z-index: -2; border-radius: 50%; background: var(--ink, #fff); scale: 0; transition: scale .42s cubic-bezier(.4, 0, .2, 1); pointer-events: none; }
