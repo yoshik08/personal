@@ -127,8 +127,8 @@ $$('.living').forEach((el) => {
 // ---------- pictures come into focus out of their previews ----------
 const small = matchMedia('(max-width: 860px)').matches;
 $$('.m').forEach((m) => {
-  const film = m.tagName === 'VIDEO', i = film ? new Image() : m, poster = film && (small && m.dataset.mp || m.poster), come = () => { if (!m.classList.contains('blank')) return; m.classList.remove('blank'); if (!reduce) m.classList.add('come'); };
-  if (film ? !poster : m.complete) return; if (film) { i.src = poster; if (i.complete) return; m.addEventListener('playing', come, { once: true }); }
+  const film = m.tagName === 'VIDEO', i = film ? new Image() : m, poster = film && (small && m.dataset.mp || m.poster), sharp = () => { if (film && i.naturalWidth) m.style.setProperty('--pre', `url("${poster}")`); }, /* behind a film that is still fetching its first picture */ come = () => { sharp(); if (!m.classList.contains('blank')) return; m.classList.remove('blank'); if (!reduce) m.classList.add('come'); };
+  if (film ? !poster : m.complete) return; if (film) { i.src = poster; if (i.complete) return sharp(); m.addEventListener('playing', come, { once: true }); }
   m.classList.add('blank'); i.addEventListener('load', come, { once: true }); i.addEventListener('error', come, { once: true });
 });
 

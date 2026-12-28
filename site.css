@@ -72,7 +72,7 @@ img, video, canvas { display: block; } picture { display: contents; }
 .win, .ph { position: absolute; left: var(--pad, 16px); right: var(--pad, 16px); top: var(--t, 46%); }
 .win, .phone { display: block; } .win { bottom: calc(-1 * var(--r)); min-height: 0; overflow: hidden; border-radius: 9px; background: #000; box-shadow: var(--hang); }
 .win::after, .phone::after { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .09), inset 0 1px 0 rgb(255 255 255 / .12); pointer-events: none; } /* the edge catches a little light */
-.win .m { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
+.win .m { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; background-position: 0 0; }
 .ph { bottom: 0; display: flex; justify-content: center; gap: 5cqw; }
 .ph .phone { flex: 0 1 34cqh; }
 .phone { position: relative; overflow: hidden; border-radius: 22px; background: #000; box-shadow: var(--hang); align-self: flex-start; }
