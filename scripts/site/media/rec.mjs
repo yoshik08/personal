@@ -58,7 +58,7 @@ class Hands {
     const ms = 1000 / this.fps;
     if (this.clock) await this.page.clock.runFor(Math.round((this.n + 1) * ms) - Math.round(this.n * ms));
     await this.page.evaluate(async (ms) => {
-      for (const a of document.getAnimations()) { if (a.playState === 'running' || a._rec) { if (!a._rec) { a.pause(); a._rec = 1; } const end = a.effect?.getComputedTiming().endTime ?? Infinity; const t = (+a.currentTime || 0) + ms; if (t >= end) a.finish(); else a.currentTime = t; } }
+      for (const a of document.getAnimations()) { if (a.timeline !== document.timeline) continue; /* moved by scrolling, not by time */ if (a.playState === 'running' || a._rec) { if (!a._rec) { a.pause(); a._rec = 1; } const end = a.effect?.getComputedTiming().endTime ?? Infinity; const t = (+a.currentTime || 0) + ms; if (t >= end) a.finish(); else a.currentTime = t; } }
       await Promise.all([...document.querySelectorAll('video')].map((v) => { if (v._rec === undefined) { v._rec = v.currentTime; v.pause(); v.play = () => Promise.resolve(); } if (!v.duration) return; v._rec = (v._rec + ms / 1000) % v.duration; return new Promise((r) => { const ok = () => { clearTimeout(q); r(); }; const q = window.__st ? window.__st(ok, 400) : 0; v.addEventListener('seeked', ok, { once: true }); v.currentTime = v._rec; if (!q) r(); }); }));
     }, ms).catch(() => {});
     await this.shoot(this.n++);

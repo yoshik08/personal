@@ -125,9 +125,10 @@ $$('.living').forEach((el) => {
 });
 
 // ---------- pictures come into focus out of their previews ----------
+const small = matchMedia('(max-width: 860px)').matches;
 $$('.m').forEach((m) => {
-  const film = m.tagName === 'VIDEO', i = film ? new Image() : m, come = () => { if (!m.classList.contains('blank')) return; m.classList.remove('blank'); if (!reduce) m.classList.add('come'); };
-  if (film ? !m.poster : m.complete) return; if (film) { i.src = matchMedia('(max-width: 860px)').matches && m.dataset.mp || m.poster; if (i.complete) return; m.addEventListener('playing', come, { once: true }); }
+  const film = m.tagName === 'VIDEO', i = film ? new Image() : m, poster = film && (small && m.dataset.mp || m.poster), come = () => { if (!m.classList.contains('blank')) return; m.classList.remove('blank'); if (!reduce) m.classList.add('come'); };
+  if (film ? !poster : m.complete) return; if (film) { i.src = poster; if (i.complete) return; m.addEventListener('playing', come, { once: true }); }
   m.classList.add('blank'); i.addEventListener('load', come, { once: true }); i.addEventListener('error', come, { once: true });
 });
 
@@ -137,7 +138,7 @@ if (!thrifty) $$('.b-film > .frame, .b-row > figure > .frame, .walk-stack').forE
   const put = (m, k = 1) => { g.globalAlpha = k; try { g.drawImage(m, 0, 0, 24, 15); } catch {} }, of = (m) => f.classList.contains('walk-stack') ? m.closest('.walk-m').classList.contains('on') : true;
   new ResizeObserver(() => { c.style.cssText = `left:${f.offsetLeft}px;top:${f.offsetTop}px;width:${f.offsetWidth}px;height:${f.offsetHeight}px`; }).observe(f);
   $$('.m', f).forEach((m, i) => {
-    if (m.tagName === 'IMG') { const once = () => { if (!i || of(m)) put(m); }; if (m.complete && m.naturalWidth) once(); else m.addEventListener('load', once, { once: true }); } else { const p = new Image(); p.onload = () => { if (!i) put(p); }; p.src = m.poster; }
+    if (m.tagName === 'IMG') { const once = () => { if (!i || of(m)) put(m); }; if (m.complete && m.naturalWidth) once(); else m.addEventListener('load', once, { once: true }); } else { const p = new Image(); p.onload = () => { if (!i) put(p); }; p.src = small && m.dataset.mp || m.poster; }
     // every third picture is mixed into the ones before, so the light swells instead of flickering
     if (m.requestVideoFrameCallback) { const on = () => { if (n++ % 3 === 0 && of(m)) put(m, 0.22); m.requestVideoFrameCallback(on); }; m.requestVideoFrameCallback(on); }
   });
@@ -146,7 +147,7 @@ if (!thrifty) $$('.b-film > .frame, .b-row > figure > .frame, .walk-stack').forE
 
 // ---------- films ----------
 const films = $$('video.m');
-if (matchMedia('(max-width: 860px)').matches) films.forEach((v) => { if (v.dataset.m) { v.poster = v.dataset.mp; v.src = v.dataset.m; } });
+if (small) films.forEach((v) => { if (v.dataset.m) { v.poster = v.dataset.mp; v.src = v.dataset.m; } });
 if (films.length) {
   const io = new IntersectionObserver((es) => es.forEach((e) => {
     const v = e.target;
@@ -175,5 +176,6 @@ $$('.b-wipe input').forEach((i) => i.addEventListener('input', () => i.parentEle
 $$('[data-embed]').forEach((f) => f.querySelector('.embed-go').addEventListener('click', () => {
   const i = Object.assign(document.createElement('iframe'), { src: f.dataset.embed, allow: 'fullscreen; autoplay; gamepad; accelerometer; gyroscope', title: f.querySelector('.m').getAttribute('aria-label') || f.querySelector('.m').alt || '' });
   // the picture and the button stay until the page in the frame has come
-  f.classList.add('wait'); f.append(i); const there = () => { if (!f.classList.contains('wait')) return; i.style.opacity = 1; setTimeout(() => { f.replaceChildren(i); f.classList.remove('wait'); i.focus(); }, reduce ? 0 : 720); }; i.addEventListener('load', there, { once: true }); setTimeout(there, 12000);
+  f.classList.add('wait'); f.append(i); new MutationObserver((_, o) => { if (!i.isConnected) { f.classList.remove('wait'); o.disconnect(); } }).observe(f, { childList: true }); // closed again before it came
+  const there = () => { if (!i.isConnected || !f.classList.contains('wait')) return; i.style.opacity = 1; setTimeout(() => { if (!i.isConnected) return; [...f.children].forEach((x) => x !== i && x.remove()); /* the frame itself is not moved: that would load it again */ f.classList.remove('wait'); i.focus(); }, reduce ? 0 : 720); }; i.addEventListener('load', there, { once: true }); setTimeout(there, 12000);
 }));

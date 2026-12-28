@@ -195,10 +195,9 @@ pre code { font-size: inherit; line-height: inherit; } pre b { font-weight: 400;
 .b-embed .m { opacity: .55; transition: opacity .6s, scale 1.2s var(--ease), filter .8s; } @media (hover: hover) { .b-embed .frame:has(.embed-go:hover) .m { opacity: .72; scale: 1.02; } }
 .embed-go { position: absolute; z-index: 2; inset: 0; margin: auto; width: max-content; height: max-content; background: var(--c); color: #000; font-size: 20px; padding: 16px 28px; }
 .b-embed iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: #000; }
-/* asked for, not there yet: the picture stays and a ring runs round the button; then the frame fades in over it */
+/* asked for, not there yet: the picture stays and rings go out from the button; then the frame fades in over it */
 .frame.wait .m { opacity: .4; filter: blur(12px); scale: 1.04; } .frame.wait iframe { position: absolute; inset: 0; height: 100%; opacity: 0; } .b-embed iframe { transition: opacity .7s; }
-.frame.wait .embed-go { pointer-events: none; overflow: visible; } .frame.wait .embed-go::after { content: ""; position: absolute; inset: -7px; border-radius: 16px; padding: 2.5px; background: conic-gradient(from var(--turn), transparent 40%, var(--c)); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: turn 1s linear infinite; }
-@property --turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; } @keyframes turn { to { --turn: 360deg; } }
+.frame.wait .embed-go { pointer-events: none; animation: call 1.15s cubic-bezier(.2, .6, .3, 1) infinite; } @keyframes call { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 75%, transparent); } to { box-shadow: 0 0 0 26px transparent; } }
 .wipe-b { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--x)); } .b-wipe .frame::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--x); width: 3px; margin-left: -1.5px; background: var(--c); box-shadow: 0 0 22px 2px color-mix(in srgb, var(--c) 60%, transparent), 0 0 0 1px rgb(0 0 0 / .25); pointer-events: none; }
 .b-wipe input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; } .b-wipe .frame:focus-within { outline: 3px solid var(--c); outline-offset: 3px; }
 .next { margin-top: clamp(70px, 9vw, 150px); --cov-h: clamp(300px, 36vw, 620px); } .next .cov, .next .in { border-radius: 0; } .next .cov { --pad: var(--side); }

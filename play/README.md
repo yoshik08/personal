@@ -27,7 +27,7 @@ js/
   app.js      shell, router, dock, now playing, sleep timer, keyboard
   views.js    songs, favourites, playlists, settings, landing
   player.js   one <audio>, queue, shuffle, repeat, media session, resume
-  lyrics.js   the wall (/wall.js) on the clock of the audio element
+  lyrics.js   the wall (/wall.js) on the clock of the audio element; the light behind it is /light.js
   demo.js     the made-up library: songs synthesised in the page, answers the API's calls
   upload.js   tags, file names, cover matching, review, upload tray
   auth.js     Google sign-in (redirect, state checked), Drive code screen
