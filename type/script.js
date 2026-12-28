@@ -46,7 +46,7 @@ function more() {
   l.first = lines.length ? lines[lines.length - 1].first + lines[lines.length - 1].text.length : 0;
   lines.push(l); wall.append(el); share(l); return l;
 }
-function stand() { lines.forEach((l, i) => { const k = i - line; l.el.classList.toggle('gone', k < 0); l.el.style.transform = `translateY(${((k + 0.32) * step()).toFixed(1)}px)`; }); }
+function stand() { lines.forEach((l, i) => { const k = i - line; l.el.classList.toggle('gone', k < 0); l.el.style.setProperty('--far', k < 2 ? 1 : k < 3 ? 0.72 : 0.42); /* what is still far off lies deeper */ l.el.style.transform = `translateY(${((k + 0.32) * step()).toFixed(1)}px)`; }); }
 function paint(i) {
   const l = lines.find((x) => i >= x.from && i < x.to); if (!l) return;
   const s = l.start[i - l.from], w = words[i], t = typed[i] || '';
@@ -137,7 +137,7 @@ function finish() {
   state = 'over'; inp.blur(); const wpm = Math.round(countCorrect() / 5 / (TIME / 60)), acc = keys ? Math.round((good / keys) * 100) : 100, d = wpm - best;
   $('clock').style.transform = 'scaleX(0)'; root.style.setProperty('--c', d > 0 ? 'var(--go)' : '#fff'); say.textContent = 'Time'; $('again').hidden = true;
   stage.hidden = true; end.hidden = false; scrollTo(0, 0); requestAnimationFrame(() => requestAnimationFrame(() => scrollTo(0, 0))); // a phone's keyboard leaves the page scrolled
-  const text = wpm + ' wpm', num = $('num'); num.setAttribute('aria-label', wpm + ' words a minute'); big = new Living(num, text, { gain: 1.2 }); num.style.fontSize = num.clientHeight + 'px'; big.size(num.clientWidth, num.clientHeight);
+  const text = wpm + ' wpm', num = $('num'); num.setAttribute('aria-label', wpm + ' words a minute'); big = new Living(num, text, { gain: 1.2 }); num.style.fontSize = num.clientHeight + 'px'; big.size(num.clientWidth, num.clientHeight); big.spans.forEach((s, i) => s.style.setProperty('--i', i));
   $('verdict').textContent = d > 0 ? `That beats my ${best}. Fine.` : d === 0 ? `Exactly my ${best}. Again.` : d > -10 ? `I do ${best}. You were ${-d} short.` : `I do ${best}. Take your time.`;
   const worst = Object.entries(missed).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0]);
   $('fine').textContent = `${acc}% of your keys were right.` + (worst.length ? ` You missed ${worst.join(', ')} most.` : ' Not one miss.');
@@ -154,7 +154,7 @@ document.addEventListener('keydown', () => { if (state === 'over') rest(); });
 let result = null;
 function draw() {
   const who = store.get(NAME_KEY), b = $('board'); b.textContent = '';
-  scores.slice(0, 8).forEach((s, i) => { const li = document.createElement('li'); if (s.name === who) li.className = 'you'; for (const [tag, v] of [['span', i + 1], ['span', s.name], ['b', s.wpm], ['span', s.acc + '%']]) li.append(Object.assign(document.createElement(tag), { textContent: v })); b.append(li); });
+  scores.slice(0, 8).forEach((s, i) => { const li = document.createElement('li'); li.style.setProperty('--i', i); if (s.name === who) li.className = 'you'; for (const [tag, v] of [['span', i + 1], ['span', s.name], ['b', s.wpm], ['span', s.acc + '%']]) li.append(Object.assign(document.createElement(tag), { textContent: v })); b.append(li); });
 }
 async function load() {
   try {

@@ -181,7 +181,7 @@ function frame(now) {
   draw();
 }
 new ResizeObserver(() => {
-  dpr = Math.min(2, devicePixelRatio || 1);
+  dpr = Math.min(3, devicePixelRatio || 1);
   W = c.clientWidth; H = c.clientHeight;
   c.width = W * dpr; c.height = H * dpr;
   draw();

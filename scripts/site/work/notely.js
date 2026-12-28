@@ -36,7 +36,7 @@ if (c) {
     if (dots) for (const [px, py] of s.pts) { x.beginPath(); x.arc(px, py, 2.5, 0, 7); x.fillStyle = '#ff3b30'; x.fill(); }
   };
   const draw = () => {
-    const w = c.clientWidth, h = c.clientHeight, d = Math.min(devicePixelRatio || 1, 2);
+    const w = c.clientWidth, h = c.clientHeight, d = Math.min(devicePixelRatio || 1, 3);
     if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
     x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
     x.fillStyle = '#0001'; for (let y = 48; y < h; y += 48) x.fillRect(0, y, w, 1);

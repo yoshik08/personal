@@ -11,12 +11,13 @@
   @font-face { font-family: "JetBrains Mono"; font-weight: 400 500; font-display: swap; src: url("/assets/fonts/JetBrainsMono-400.woff2") format("woff2"); }
   html, body { margin: 0; height: 100%; background: #050507; overflow: hidden; }
   .transport { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 12px;
-    width: min(560px, calc(100% - 24px)); padding: 8px 14px; border-radius: 99px; background: rgba(20,20,24,.72); border: 1px solid rgba(255,255,255,.1);
-    backdrop-filter: blur(14px); color: rgba(255,255,255,.75); font: 500 12px "JetBrains Mono", monospace; transition: opacity .35s; }
-  .transport button { width: 34px; height: 34px; border-radius: 50%; border: 0; background: #fff; color: #08080a; cursor: pointer; font-size: 13px; }
-  .transport input[type=range] { flex: 1; accent-color: #ff3d8b; }
+    box-sizing: border-box; width: min(590px, calc(100% - 24px)); padding: 8px 14px; border-radius: 99px; background: rgba(20,20,24,.66); border: 1px solid rgba(255,255,255,.1); box-shadow: inset 0 1px 0 rgb(255 255 255 / .07), 0 18px 50px -14px rgb(0 0 0 / .8);
+    -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); color: rgba(255,255,255,.75); font: 500 12px "JetBrains Mono", monospace; transition: opacity .35s; }
+  .transport button { width: 34px; height: 34px; border-radius: 50%; border: 0; background: #fff; color: #08080a; cursor: pointer; flex: none; display: grid; place-items: center; padding: 0; transition: scale .5s cubic-bezier(.16, 1, .3, 1), box-shadow .4s; } .transport button:hover { scale: 1.08; box-shadow: 0 0 26px -2px rgb(255 61 139 / .75); } .transport button:active { scale: .9; transition-duration: .08s; } .transport svg { width: 16px; height: 16px; fill: currentColor; }
+  .transport input[type=range] { flex: 1; min-width: 0; accent-color: #ff3d8b; cursor: pointer; }
   .transport output { min-width: 78px; text-align: right; font-variant-numeric: tabular-nums; }
-  body.idle .transport, body.idle .vk-settings { opacity: 0; }
+  body.idle .transport, body.idle .vk-settings { opacity: 0; } .transport, .vk-settings { transition: opacity .5s, translate .8s cubic-bezier(.16, 1, .3, 1); } body.idle .transport { translate: 0 -12px; } body.idle .vk-settings { translate: 0 12px; }
+  @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
 </style>
 <link rel="stylesheet" href="/karaoke.css">
 </head>
@@ -24,7 +25,7 @@
 <div class="vk" id="stage" data-style="visual"><div class="vk-glow"></div><div class="vk-world"></div></div>
 
 <div class="transport" id="transport">
-  <button id="play" aria-label="play / pause">❚❚</button>
+  <button id="play" aria-label="play / pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg></button>
   <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="scrub">
   <output id="clock">0:00 / 0:00</output>
 </div>
@@ -87,7 +88,8 @@ paint();
 var pos = 0, playing = true, last = performance.now(), snap = false;
 var play = document.getElementById("play"), scrub = document.getElementById("scrub"), clock = document.getElementById("clock");
 function fmt(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
-play.onclick = function () { playing = !playing; play.textContent = playing ? "❚❚" : "▶"; };
+var PAUSE = play.innerHTML, PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2v15.6a.8.8 0 0 0 1.22.68l12.5-7.8a.8.8 0 0 0 0-1.36L8.22 3.52A.8.8 0 0 0 7 4.2z"/></svg>';
+play.onclick = function () { playing = !playing; play.innerHTML = playing ? PAUSE : PLAY; };
 scrub.oninput = function () { pos = scrub.value / 1000 * DURATION; snap = true; };
 function frame(now) {
   var dt = now - last; last = now;

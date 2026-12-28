@@ -12,6 +12,7 @@
     radial-gradient(44% 38% at 50% 48%, color-mix(in srgb, var(--highlight) 26%, transparent), transparent 74%),
     radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, .55));
 }
+@media (prefers-reduced-motion: no-preference) { .vk-glow { animation: vk-air 9s ease-in-out infinite alternate; } } @keyframes vk-air { from { transform: scale(.96) translate(-1.5%, 1%); opacity: .82; } to { transform: scale(1.12) translate(1.5%, -1%); opacity: 1; } }
 .vk-world { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
 .vk-w {
   position: absolute; left: 50%; top: 50%;
@@ -26,7 +27,8 @@
 .vk-w.s-past .vk-t { color: var(--secondary); }
 .vk-hl {
   position: absolute; inset: .03em .05em .05em; border-radius: .22em;
-  background: var(--highlight); opacity: 0; transform-origin: 28% 60%;
+  background: linear-gradient(color-mix(in srgb, var(--highlight), #fff 13%), var(--highlight) 46%, color-mix(in srgb, var(--highlight), #000 9%)); opacity: 0; transform-origin: 28% 60%;
+  box-shadow: inset 0 .012em 0 rgb(255 255 255 / .34), 0 .05em .12em rgb(0 0 0 / .4), 0 .16em .62em -.06em color-mix(in srgb, var(--highlight) 62%, transparent), 0 .1em 1.5em -.1em color-mix(in srgb, var(--highlight) 46%, transparent);
 }
 .vk-ic {
   position: absolute; top: 50%; width: .82em; height: .82em; margin-top: -.41em;

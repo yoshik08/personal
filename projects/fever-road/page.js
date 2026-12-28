@@ -1,6 +1,8 @@
 // The road of Fever Road in small: positions and turns are summed up along the way, exactly as src/render/path.ts does it, and
 // everything that stands on the straight strip is sent through them.
 const c = document.querySelector('.fr-c'), g = c.getContext('2d'), W = c.width, H = c.height;
+// drawn in its own units, as fine as the screen is
+const fine = () => { const k = Math.min(3, Math.max(1, c.clientWidth * (devicePixelRatio || 1) / W)); if (c.width !== Math.round(W * k)) { c.width = Math.round(W * k); c.height = Math.round(H * k); } g.setTransform(c.width / W, 0, 0, c.height / H, 0, 0); };
 const N = 150, DS = 1.5, INK = '#9763ff';
 let yaw = 0.35, pitch = 0.1, gy = 0.35, gp = 0.1, way = 'calm', mix = { loop: 0, screw: 0 }, run = 0, seen = false, last = 0;
 const mul = (a, b) => { const o = []; for (let r = 0; r < 3; r++) for (let q = 0; q < 3; q++) o.push(a[r * 3] * b[q] + a[r * 3 + 1] * b[q + 3] + a[r * 3 + 2] * b[q + 6]); return o; };
@@ -25,7 +27,7 @@ const see = (q) => { const z = -(q[2] - 7.5), y = q[1] - 4.1; if (z < 0.4) retur
 const quad = (a, b, d, e, col) => { if (!a || !b || !d || !e) return; g.fillStyle = col; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(d[0], d[1]); g.lineTo(e[0], e[1]); g.fill(); };
 const things = (i) => { const k = i + Math.floor(run); return k % 23 === 0 ? [-2.4, 1.6] : k % 23 === 11 ? [1.6, 2.4] : null; };
 function draw() {
-  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  fine(); g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
   const t = table(), w = 5, f = run % 1;
   const at = (i, x, y) => { const a = t[i], b = t[Math.min(N - 1, i + 1)], p = put(a[0], a[1], x, y), q = put(b[0], b[1], x, y); return see([p[0] + (q[0] - p[0]) * (1 - f), p[1] + (q[1] - p[1]) * (1 - f), p[2] + (q[2] - p[2]) * (1 - f)]); };
   const parts = [];
