@@ -61,8 +61,8 @@ export function room(hero) {
   about.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') leave(); }); about.addEventListener('pointerenter', () => clearTimeout(leaving));
   hero.addEventListener('focusout', (e) => { if (!hero.contains(e.relatedTarget) && hands) open(-1); });
   pause?.addEventListener('click', () => { stop(); open(-1); });
-  let last = 0; const at = (e, drop) => tell({ type: 'move', x: e.clientX, y: e.clientY + scrollY, drop });
-  if (!reduce) { hero.addEventListener('pointermove', (e) => { const now = performance.now(), d = now - last > 170; if (d) last = now; at(e, d ? 0.55 : 0); }, { passive: true }); hero.addEventListener('pointerdown', (e) => at(e, 1.6), { passive: true }); }
+  const at = (e, drop) => tell({ type: 'move', x: e.clientX, y: e.clientY + scrollY, drop }); // the worker draws the wake between two of these
+  if (!reduce) { hero.addEventListener('pointermove', (e) => at(e, 0), { passive: true }); hero.addEventListener('pointerdown', (e) => at(e, 1.6), { passive: true }); }
   // Left alone, the room shows its six doors by itself
   const next = (ms) => { clearTimeout(timer); if (!hands && !reduce) timer = setTimeout(() => { if (!visible || document.hidden) return next(1500); if (active < 0) { turn = (turn + 1) % N; open(turn); next(4200); } else { open(-1); next(1300); } }, ms); };
 
@@ -75,7 +75,7 @@ export function room(hero) {
     const plain = () => { thread = null; drawn = false; hero.classList.remove('gl', 'wait'); stand(); };
     thread.onmessage = ({ data }) => { if (data === 'ready') { drawn = true; hero.classList.add('gl'); hero.classList.remove('wait'); if (active >= 0) tell({ type: 'open', i: active }); } else plain(); };
     thread.onerror = plain;
-    thread.postMessage({ type: 'start', canvas: off, sdf: url(hero.dataset.sdf), reduce, W: g.W, H: g.H, dpr: devicePixelRatio || 1, late: Date.now() + LATE - 60, lamps: links.map((a) => ({ c: lin(a.dataset.c), poster: url(a.dataset.cover) })) }, [off]);
+    thread.postMessage({ type: 'start', canvas: off, reduce, W: g.W, H: g.H, dpr: devicePixelRatio || 1, late: Date.now() + LATE - 60, lamps: links.map((a) => ({ c: lin(a.dataset.c), poster: url(a.dataset.cover) })) }, [off]);
   } catch { thread = null; hero.classList.remove('wait'); }
   new ResizeObserver(() => { if (hero.clientWidth !== g.W || hero.clientHeight !== g.H) fit(); }).observe(hero);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; tell({ type: 'visible', on: visible }); const l = lamps[active]; if (l?.v) visible ? roll(l) : still(l); }).observe(hero);

@@ -102,9 +102,8 @@ const home = page({
   path: '/', name: 'yoshik', desc: 'Software developer', image: '/assets/embed.png', cls: 'home', open: [{ where: { selector_matches: '.tech dd a' }, eagerness: 'moderate' }], // the page behind a name is ready by the time its dot is
   css: [v('wall.css'), v('lyrics.css')],
   js: [`<script src="${v('wall.js')}" defer></script>`, `<script src="${v('live.js')}" defer></script>`],
-  preload: '<link rel="preload" href="/assets/room/letters.png" as="image">\n',
   head: `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: 'Yoshik', alternateName: 'yoshik08', url: 'https://yoshik.xyz/', jobTitle: 'Software developer', sameAs: LINKS.slice(0, 4).map((l) => l[1]) })}</script>\n`,
-  body: `<div class="hero" data-sdf="/assets/room/letters.png">
+  body: `<div class="hero">
   <canvas aria-hidden="true"></canvas>
   ${nav('', true)}
   <h1 class="sr">yoshik, software developer</h1>
