@@ -40,11 +40,11 @@ const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 /** Pictures (jpg/png pattern or list pipe) or another film -> <out>.mp4 + <out>.webp */
 export function encode({ input, fps = 30, out, crf = 25, width, poster = 0, vf = '', args = [] }) {
   out = abs(out); mkdirSync(dirname(out), { recursive: true });
-  const f = [vf, width ? `scale=${width}:-2:flags=lanczos` : 'scale=trunc(iw/2)*2:trunc(ih/2)*2', 'format=yuv420p'].filter(Boolean).join(',');
+  const f = [vf, 'format=gbrp', /* by way of rgb, or some versions of ffmpeg mix up the two ways of writing down a colour */ width ? `scale=${width}:-2:flags=lanczos:out_color_matrix=bt709:out_range=tv` : 'scale=trunc(iw/2)*2:trunc(ih/2)*2:out_color_matrix=bt709:out_range=tv', 'format=yuv420p'].filter(Boolean).join(',');
   const inp = input.includes('%') ? ['-framerate', String(fps), '-i', input] : ['-i', input];
-  let r = spawnSync(FFMPEG, ['-y', '-loglevel', 'error', ...args, ...inp, '-an', '-vf', f, '-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf), '-profile:v', 'high', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', out + '.mp4'], { encoding: 'utf8' });
+  let r = spawnSync(FFMPEG, ['-y', '-loglevel', 'error', ...args, ...inp, '-an', '-vf', f, '-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf), '-profile:v', 'high', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', out + '.mp4'], { encoding: 'utf8' });
   if (r.status) throw new Error(r.stderr);
-  r = spawnSync(FFMPEG, ['-y', '-loglevel', 'error', '-ss', String(poster), '-i', out + '.mp4', '-frames:v', '1', '-c:v', 'libwebp', '-quality', '82', out + '.webp'], { encoding: 'utf8' });
+  r = spawnSync(FFMPEG, ['-y', '-loglevel', 'error', '-ss', String(poster), '-i', out + '.mp4', '-frames:v', '1', '-vf', 'scale=in_color_matrix=bt709:in_range=tv,format=bgra', '-c:v', 'libwebp', '-quality', '84', out + '.webp'], { encoding: 'utf8' });
   if (r.status) throw new Error(r.stderr);
   console.log(out.split(/[\\/]/).slice(-2).join('/'), (statSync(out + '.mp4').size / 1024).toFixed(0) + ' KB film,', (statSync(out + '.webp').size / 1024).toFixed(0) + ' KB picture');
 }

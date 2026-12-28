@@ -16,7 +16,7 @@
     "float v=.78+.22*sin(p.x*2.3+p.y*1.7+t*.13);m*=v*k.z*(1.-.45*smoothstep(.35,1.05,length((u-.5)*vec2(1.15,1.))));" +
     "gl_FragColor=vec4(m+(h(gl_FragCoord.xy+fract(t)*91.)+h(gl_FragCoord.yx+fract(t)*37.)-1.)/255.,1.);}";
   function create(host, opts) {
-    opts = opts || {}; var level = 0.34 * (opts.level || 1), c = document.createElement("canvas"), g = c.getContext("webgl", { alpha: false, antialias: false, depth: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: true }); if (!g) return null;
+    opts = opts || {}; var level = 0.34 * (opts.level || 1), c = document.createElement("canvas"), g = c.getContext("webgl", { alpha: false, antialias: false, depth: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: true }), info = g && g.getExtension("WEBGL_debug_renderer_info"); if (!g || (info && /swiftshader|llvmpipe|software|basic render/i.test(g.getParameter(info.UNMASKED_RENDERER_WEBGL)))) return null;
     function sh(t, s) { var x = g.createShader(t); g.shaderSource(x, s); g.compileShader(x); return x; }
     var pr = g.createProgram(); g.attachShader(pr, sh(g.VERTEX_SHADER, VS)); g.attachShader(pr, sh(g.FRAGMENT_SHADER, FS)); g.linkProgram(pr); if (!g.getProgramParameter(pr, g.LINK_STATUS)) return null; g.useProgram(pr);
     g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); var l = g.getAttribLocation(pr, "p"); g.enableVertexAttribArray(l); g.vertexAttribPointer(l, 2, g.FLOAT, false, 0, 0);
